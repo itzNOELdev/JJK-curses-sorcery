@@ -1,0 +1,20 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.import.gradle.enabled": true,
+  "java.import.gradle.wrapper.enabled": true,
+  "java.compile.nullAnalysis.mode": "off",
+  "java.errors.incompleteClasspath.severity": "ignore",
+  "java.import.exclusions": ["**/run/**", "**/build/**", "**/.gradle/**"],
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/run/**": true,
+    "**/.gradle/**": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/run": true,
+    "**/.gradle": true
+  },
+  "gradle.autoDetect": "on",
+  "files.eol": "\n"
+}
