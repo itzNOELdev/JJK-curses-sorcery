@@ -1,13 +1,10 @@
 package radon.jujutsu_kaisen.event;
 
-
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.binding_vow.JJKBindingVows;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
@@ -17,10 +14,10 @@ import radon.jujutsu_kaisen.data.contract.IContractData;
 import radon.jujutsu_kaisen.pact.JJKPacts;
 
 public class PactEventHandler {
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
-        public static void onLivingDamage(LivingDamageEvent event) {
+        public static void onLivingDamage(JJKDamageEvent.BeforeHealth event) {
             LivingEntity victim = event.getEntity();
 
             if (victim.level().isClientSide) return;
@@ -45,7 +42,7 @@ public class PactEventHandler {
         }
 
         @SubscribeEvent
-        public static void onLivingAttack(LivingAttackEvent event) {
+        public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
             if (victim.level().isClientSide) return;

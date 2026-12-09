@@ -8,6 +8,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -32,9 +33,9 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import java.util.HashMap;
 import java.util.Map;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
 public class SkyHandler {
-    private static final ResourceLocation SUN_LOCATION = new ResourceLocation("textures/environment/sun.png");
+    private static final ResourceLocation SUN_LOCATION = ResourceLocation.parse("textures/environment/sun.png");
 
     private static ClientLevel overworld;
     private static TextureTarget horizonOfTheCaptivatingSkandhaTarget;
@@ -62,6 +63,7 @@ public class SkyHandler {
 
     private static final class Cloud {
         VertexBuffer buffer;
+        CloudStatus mode;
         int x = Integer.MIN_VALUE;
         int y = Integer.MIN_VALUE;
         int z = Integer.MIN_VALUE;
@@ -72,7 +74,7 @@ public class SkyHandler {
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            render(event.getProjectionMatrix(), event.getModelViewMatrix(), event.getPartialTick());
+            render(event.getProjectionMatrix(), event.getModelViewMatrix(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
         }
     }
 
@@ -86,11 +88,8 @@ public class SkyHandler {
 
     private static VertexBuffer getLightSky() {
         if (lightBuffer == null) {
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder buffer = tesselator.getBuilder();
-
             lightBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-            BufferBuilder.RenderedBuffer rendered = buildSkyDisc(buffer, 16.0F);
+            MeshData rendered = buildSkyDisc(16.0F);
             lightBuffer.bind();
             lightBuffer.upload(rendered);
             VertexBuffer.unbind();
@@ -98,21 +97,21 @@ public class SkyHandler {
         return lightBuffer;
     }
 
-    private static BufferBuilder.RenderedBuffer buildSkyDisc(BufferBuilder builder, float y) {
+    private static MeshData buildSkyDisc(float y) {
         float f = Math.signum(y) * 512.0F;
 
         RenderSystem.setShader(GameRenderer::getPositionShader);
-        builder.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION);
-        builder.vertex(0.0D, y, 0.0D).endVertex();
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION);
+        builder.addVertex(0.0F, y, 0.0F);
 
         for (int i = -180; i <= 180; i += 45) {
-            builder.vertex(
+            builder.addVertex(
                     f * Mth.cos((float) i * ((float) Math.PI / 180.0F)),
                     y,
                     512.0F * Mth.sin((float) i * ((float) Math.PI / 180.0F))
-            ).endVertex();
+            );
         }
-        return builder.end();
+        return builder.buildOrThrow();
     }
 
     public static void render(Matrix4f projectionMatrix, Matrix4f modelViewMatrix, float partialTick) {
@@ -217,7 +216,6 @@ public class SkyHandler {
         RenderSystem.setShader(GameRenderer::getPositionShader);
 
         RenderSystem.setShaderFogColor(fogR, fogG, fogB);
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         RenderSystem.depthMask(false);
         RenderSystem.setShaderColor(skyR, skyG, skyB, 1.0F);
 
@@ -248,22 +246,20 @@ public class SkyHandler {
 
             Matrix4f matrix4f = poseStack.last().pose();
 
-            buffer.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
+            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
 
-            buffer.vertex(matrix4f, 0.0F, 100.0F, 0.0F)
-                    .color(sunrise[0], sunrise[1], sunrise[2], sunrise[3])
-                    .endVertex();
+            buffer.addVertex(matrix4f, 0.0F, 100.0F, 0.0F)
+                    .setColor(sunrise[0], sunrise[1], sunrise[2], sunrise[3]);
 
             for (int j = 0; j <= 16; ++j) {
                 float rad = (float) j * ((float) Math.PI * 2.0F) / 16.0F;
                 float sin = Mth.sin(rad);
                 float cos = Mth.cos(rad);
-                buffer.vertex(matrix4f, sin * 120.0F, cos * 120.0F, -cos * 40.0F * sunrise[3])
-                        .color(sunrise[0], sunrise[1], sunrise[2], 0.0F)
-                        .endVertex();
+                buffer.addVertex(matrix4f, sin * 120.0F, cos * 120.0F, -cos * 40.0F * sunrise[3])
+                        .setColor(sunrise[0], sunrise[1], sunrise[2], 0.0F);
             }
 
-            BufferUploader.drawWithShader(buffer.end());
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
 
             poseStack.popPose();
         }
@@ -285,22 +281,18 @@ public class SkyHandler {
 
         Matrix4f matrix4f1 = poseStack.last().pose();
 
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
 
-        buffer.vertex(matrix4f1, -30.0F, 100.0F, -30.0F)
-                .uv(0.0F, 0.0F)
-                .endVertex();
-        buffer.vertex(matrix4f1, 30.0F, 100.0F, -30.0F)
-                .uv(1.0F, 0.0F)
-                .endVertex();
-        buffer.vertex(matrix4f1, 30.0F, 100.0F, 30.0F)
-                .uv(1.0F, 1.0F)
-                .endVertex();
-        buffer.vertex(matrix4f1, -30.0F, 100.0F, 30.0F)
-                .uv(0.0F, 1.0F)
-                .endVertex();
+        buffer.addVertex(matrix4f1, -30.0F, 100.0F, -30.0F)
+                .setUv(0.0F, 0.0F);
+        buffer.addVertex(matrix4f1, 30.0F, 100.0F, -30.0F)
+                .setUv(1.0F, 0.0F);
+        buffer.addVertex(matrix4f1, 30.0F, 100.0F, 30.0F)
+                .setUv(1.0F, 1.0F);
+        buffer.addVertex(matrix4f1, -30.0F, 100.0F, 30.0F)
+                .setUv(0.0F, 1.0F);
 
-        BufferUploader.drawWithShader(buffer.end());
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
@@ -323,6 +315,9 @@ public class SkyHandler {
 
     private static void renderClouds(Minecraft mc, Matrix4f projectionMatrix, Matrix4f modelViewMatrix,
                                      SkyStyle style, Vec3 camPos, float partialTick) {
+        CloudStatus mode = mc.options.getCloudsType();
+        if (mode == CloudStatus.OFF) return;
+
         int ticks = mc.levelRenderer.getTicks();
         double d1 = (ticks + partialTick) * 0.03F;
         double x = (camPos.x + d1) / 12.0D;
@@ -342,16 +337,14 @@ public class SkyHandler {
 
         Cloud cache = CLOUDS.computeIfAbsent(style, s -> new Cloud());
 
-        if (cache.buffer == null || cellX != cache.x || cellY != cache.y || cellZ != cache.z) {
-            BufferBuilder builder = Tesselator.getInstance().getBuilder();
-
+        if (cache.buffer == null || mode != cache.mode || cellX != cache.x || cellY != cache.y || cellZ != cache.z) {
             int cloudColor = style.cloudColor();
             Vec3 cloudColorVec = new Vec3(
                     (float) ((cloudColor >> 16) & 0xFF) / 255.0F,
                     (float) ((cloudColor >> 8) & 0xFF) / 255.0F,
                     (float) (cloudColor & 0xFF) / 255.0F
             );
-            BufferBuilder.RenderedBuffer rendered = mc.levelRenderer.buildClouds(builder, x, y, z, cloudColorVec);
+            MeshData rendered = mc.levelRenderer.buildClouds(Tesselator.getInstance(), x, y, z, cloudColorVec);
 
             if (cache.buffer != null) {
                 cache.buffer.close();
@@ -361,6 +354,7 @@ public class SkyHandler {
             cache.buffer.upload(rendered);
             VertexBuffer.unbind();
 
+            cache.mode = mode;
             cache.x = cellX;
             cache.y = cellY;
             cache.z = cellZ;
@@ -374,7 +368,7 @@ public class SkyHandler {
 
         cache.buffer.bind();
 
-        boolean fancy = mc.options.getCloudsType() == net.minecraft.client.CloudStatus.FANCY;
+        boolean fancy = mode == CloudStatus.FANCY;
 
         int start = fancy ? 0 : 1;
 

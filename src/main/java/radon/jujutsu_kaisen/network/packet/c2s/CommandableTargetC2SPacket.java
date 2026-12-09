@@ -25,7 +25,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.SetOverlayMessageS2CPacket;
 import java.util.UUID;
 
 public record CommandableTargetC2SPacket(UUID target) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<CommandableTargetC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_sorcerer_data_serverbound"));
+    public static final CustomPacketPayload.Type<CommandableTargetC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_sorcerer_data_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, CommandableTargetC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             CommandableTargetC2SPacket::target,

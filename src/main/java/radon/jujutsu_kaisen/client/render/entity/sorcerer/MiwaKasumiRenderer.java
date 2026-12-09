@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.MiwaKasumiModel;
 import radon.jujutsu_kaisen.entity.sorcerer.MiwaKasumiEntity;
 
 public class MiwaKasumiRenderer extends HumanoidMobRenderer<MiwaKasumiEntity, MiwaKasumiModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/miwa_kasumi.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/miwa_kasumi.png");
 
     public MiwaKasumiRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new MiwaKasumiModel(pContext.bakeLayer(MiwaKasumiModel.LAYER)), 0.5F);

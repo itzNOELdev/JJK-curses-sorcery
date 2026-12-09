@@ -20,7 +20,7 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
 public class DomainRenderDispatcher {
     private static final Map<ResourceLocation, DomainRenderer> renderers = new HashMap<>();
     private static final Map<ResourceLocation, TextureTarget> backgrounds = new HashMap<>();

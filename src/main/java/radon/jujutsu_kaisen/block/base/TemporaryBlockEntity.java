@@ -6,6 +6,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,6 +30,17 @@ public class TemporaryBlockEntity extends BlockEntity implements ITemporaryBlock
         super(pType, pPos, pBlockState);
     }
 
+    public static boolean replacePreservingInventory(Level level, BlockPos pos, BlockState replacement, int flags,
+                                                      @Nullable BlockEntity existing) {
+        if (!(existing instanceof Container)) return level.setBlock(pos, replacement, flags);
+
+        // The temporary block stores the inventory data. Detach the container before its removal callback can drop it.
+        level.removeBlockEntity(pos);
+        boolean replaced = level.setBlock(pos, replacement, flags);
+        if (!replaced) level.setBlockEntity(existing);
+        return replaced;
+    }
+
     public void destroy() {
         if (this.level == null) return;
 
@@ -46,6 +59,7 @@ public class TemporaryBlockEntity extends BlockEntity implements ITemporaryBlock
 
                     if (be != null) {
                         be.loadWithComponents(this.saved, this.level.registryAccess());
+                        be.setChanged();
                     }
                 }
             }
@@ -70,6 +84,7 @@ public class TemporaryBlockEntity extends BlockEntity implements ITemporaryBlock
 
     public void setOriginal(@Nullable BlockState original) {
         this.original = original;
+        this.deferred = null;
     }
 
     @Override
@@ -90,6 +105,8 @@ public class TemporaryBlockEntity extends BlockEntity implements ITemporaryBlock
             pTag.put("original", NbtUtils.writeBlockState(this.original));
         } else if (this.deferred != null) {
             pTag.put("original", this.deferred);
+        } else if (this.deferred != null) {
+            pTag.put("original", this.deferred);
         }
 
         if (this.saved != null) {
@@ -101,12 +118,8 @@ public class TemporaryBlockEntity extends BlockEntity implements ITemporaryBlock
     protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
         super.loadAdditional(pTag, pRegistries);
 
-        if (pTag.contains("original")) {
-            this.deferred = pTag.getCompound("original");
-        }
-
-        if (pTag.contains("saved")) {
-            this.saved = pTag.getCompound("saved");
-        }
+        this.original = null;
+        this.deferred = pTag.contains("original") ? pTag.getCompound("original") : null;
+        this.saved = pTag.contains("saved") ? pTag.getCompound("saved") : null;
     }
 }

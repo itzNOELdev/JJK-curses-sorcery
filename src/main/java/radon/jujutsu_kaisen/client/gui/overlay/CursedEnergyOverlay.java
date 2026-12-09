@@ -31,7 +31,7 @@ import java.util.List;
 
 public class CursedEnergyOverlay {
     private static final float SCALE = 0.6F;
-    public static ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/overlay/energy_bar.png");
+    public static ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/overlay/energy_bar.png");
     public static LayeredDraw.Layer OVERLAY = (pGuiGraphics, pPartialTick) -> {
         Minecraft mc = Minecraft.getInstance();
 

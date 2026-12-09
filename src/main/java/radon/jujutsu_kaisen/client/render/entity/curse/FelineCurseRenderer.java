@@ -10,6 +10,6 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class FelineCurseRenderer extends GeoEntityRenderer<FelineCurseEntity> {
     public FelineCurseRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "feline_curse")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "feline_curse")));
     }
 }

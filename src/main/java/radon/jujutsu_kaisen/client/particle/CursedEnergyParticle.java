@@ -1,25 +1,16 @@
 package radon.jujutsu_kaisen.client.particle;
 
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ExtraCodecs;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
-import radon.jujutsu_kaisen.client.particle.registry.JJKParticles;
+import radon.jujutsu_kaisen.particle.CursedEnergyParticleOptions;
 
 public class CursedEnergyParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    protected CursedEnergyParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, Options options, SpriteSet pSprites) {
+    protected CursedEnergyParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, CursedEnergyParticleOptions options, SpriteSet pSprites) {
         super(pLevel, pX, pY, pZ);
 
         this.xd = pXSpeed;
@@ -56,42 +47,14 @@ public class CursedEnergyParticle extends TextureSheetParticle {
         return JJKParticleRenderTypes.GLOW;
     }
 
-    public record Options(Vector3f color, float scalar, float opacity, int lifetime) implements ParticleOptions {
-        public static final MapCodec<Options> CODEC = RecordCodecBuilder.mapCodec(
-                builder -> builder.group(
-                                ExtraCodecs.VECTOR3F.fieldOf("color").forGetter(options -> options.color),
-                                Codec.FLOAT.fieldOf("scalar").forGetter(options -> options.scalar),
-                                Codec.FLOAT.fieldOf("opacity").forGetter(options -> options.opacity),
-                                Codec.INT.fieldOf("lifetime").forGetter(options -> options.lifetime)
-                        )
-                        .apply(builder, Options::new)
-        );
-        public static final StreamCodec<RegistryFriendlyByteBuf, Options> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VECTOR3F,
-                Options::color,
-                ByteBufCodecs.FLOAT,
-                Options::scalar,
-                ByteBufCodecs.FLOAT,
-                Options::opacity,
-                ByteBufCodecs.INT,
-                Options::lifetime,
-                Options::new
-        );
-
-        @Override
-        public @NotNull ParticleType<?> getType() {
-            return JJKParticles.CURSED_ENERGY.get();
-        }
-    }
-
-    public static class Provider implements ParticleProvider<Options> {
+    public static class Provider implements ParticleProvider<CursedEnergyParticleOptions> {
         private final SpriteSet sprites;
 
         public Provider(SpriteSet pSprites) {
             this.sprites = pSprites;
         }
 
-        public Particle createParticle(@NotNull CursedEnergyParticle.Options pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
+        public Particle createParticle(@NotNull CursedEnergyParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
                                        double pXSpeed, double pYSpeed, double pZSpeed) {
             return new CursedEnergyParticle(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, pType, this.sprites);
         }

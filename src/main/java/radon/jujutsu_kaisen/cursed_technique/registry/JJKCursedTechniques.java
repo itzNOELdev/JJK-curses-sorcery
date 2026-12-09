@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import javax.annotation.Nullable;
 
 public class JJKCursedTechniques {
-    public static ResourceKey<Registry<CursedTechnique>> CURSED_TECHNIQUE_KEY = ResourceKey.createRegistryKey(new ResourceLocation(JujutsuKaisen.MOD_ID, "cursed_technique"));
+    public static ResourceKey<Registry<CursedTechnique>> CURSED_TECHNIQUE_KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_technique"));
     public static Registry<CursedTechnique> CURSED_TECHNIQUE_REGISTRY = new RegistryBuilder<>(CURSED_TECHNIQUE_KEY).sync(true).create();
     public static DeferredRegister<CursedTechnique> CURSED_TECHNIQUES = DeferredRegister.create(CURSED_TECHNIQUE_REGISTRY, JujutsuKaisen.MOD_ID);
 

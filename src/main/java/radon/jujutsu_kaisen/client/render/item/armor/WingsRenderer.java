@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 
 public class WingsRenderer extends GeoArmorRenderer<WingsItem> {
     public WingsRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "armor/wings")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "armor/wings")));
     }
 }

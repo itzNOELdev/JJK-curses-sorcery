@@ -80,8 +80,8 @@ public class WindowEntity extends SorcererEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.init();
     }

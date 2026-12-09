@@ -9,10 +9,8 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.render.item.NyoiStaffRenderer;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.CursedEnergyNature;
@@ -25,7 +23,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.function.Consumer;
 
 public class NyoiStaffItem extends CursedToolItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -75,19 +72,6 @@ public class NyoiStaffItem extends CursedToolItem implements GeoItem {
         ctx.getLevel().addFreshEntity(staff);
 
         return InteractionResult.sidedSuccess(ctx.getLevel().isClientSide);
-    }
-
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private NyoiStaffRenderer renderer;
-
-            @Override
-            public NyoiStaffRenderer getCustomRenderer() {
-                if (this.renderer == null) this.renderer = new NyoiStaffRenderer();
-                return this.renderer;
-            }
-        });
     }
 
     @Override

@@ -11,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class JogoatRenderer extends GeoEntityRenderer<JogoatEntity> {
     public JogoatRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "jogoat")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jogoat")));
 
         this.addRenderLayer(new JogoatEyeLayer(this));
     }

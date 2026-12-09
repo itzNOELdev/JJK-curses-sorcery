@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.menu.VeilRodMenu;
 
 public record SetVeilSizeC2SPacket(int size) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SetVeilSizeC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "set_veil_size_serverbound"));
+    public static final CustomPacketPayload.Type<SetVeilSizeC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "set_veil_size_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SetVeilSizeC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,
             SetVeilSizeC2SPacket::size,

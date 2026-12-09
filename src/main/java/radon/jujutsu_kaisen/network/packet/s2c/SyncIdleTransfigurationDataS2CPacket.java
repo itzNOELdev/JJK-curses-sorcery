@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.idle_transfiguration.IIdleTransfigurationData;
 
 public record SyncIdleTransfigurationDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncIdleTransfigurationDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_idle_transfiguration_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncIdleTransfigurationDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_idle_transfiguration_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncIdleTransfigurationDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncIdleTransfigurationDataS2CPacket::nbt,

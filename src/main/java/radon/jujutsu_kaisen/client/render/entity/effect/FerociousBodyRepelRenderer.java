@@ -23,7 +23,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class FerociousBodyRepelRenderer extends GeoEntityRenderer<FerociousBodyRepelEntity> {
     public FerociousBodyRepelRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "ferocious_body_repel")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ferocious_body_repel")));
     }
 
     private static Vec3 getEyePosition(Entity entity, double yOffset, float pPartialTick) {
@@ -36,7 +36,7 @@ public class FerociousBodyRepelRenderer extends GeoEntityRenderer<FerociousBodyR
     }
 
     @Override
-    public void preRender(PoseStack poseStack, FerociousBodyRepelEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, FerociousBodyRepelEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         if (!(animatable.getOwner() instanceof LivingEntity owner)) return;
 
         poseStack.translate(0.0F, animatable.getBbHeight() / 2, 0.0F);
@@ -54,13 +54,13 @@ public class FerociousBodyRepelRenderer extends GeoEntityRenderer<FerociousBodyR
         GeoBone tail = this.model.getBone("tail").orElseThrow();
         tail.setScaleZ(f0);
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull FerociousBodyRepelEntity animatable) {
         ResourceLocation key = super.getTextureLocation(animatable);
-        return new ResourceLocation(key.getNamespace(), key.getPath().replace(".png",
+        return ResourceLocation.fromNamespaceAndPath(key.getNamespace(), key.getPath().replace(".png",
                 String.format("_%s.%s", animatable.getVariant(), "png")));
     }
 }

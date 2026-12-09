@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 
 public record CurseSummonC2SPacket(int index) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<CurseSummonC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "curse_summon_serverbound"));
+    public static final CustomPacketPayload.Type<CurseSummonC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "curse_summon_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, CurseSummonC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,
             CurseSummonC2SPacket::index,

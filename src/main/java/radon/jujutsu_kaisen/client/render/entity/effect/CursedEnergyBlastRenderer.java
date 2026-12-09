@@ -21,7 +21,7 @@ import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.entity.effect.CursedEnergyBlastEntity;
 
 public class CursedEnergyBlastRenderer extends EntityRenderer<CursedEnergyBlastEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/cursed_energy_blast.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/cursed_energy_blast.png");
 
     private final CursedEnergyBlastModel model;
 
@@ -49,7 +49,7 @@ public class CursedEnergyBlastRenderer extends EntityRenderer<CursedEnergyBlastE
 
         VertexConsumer consumer = pBuffer.getBuffer(JJKRenderTypes.energy(this.getTextureLocation(pEntity)));
         this.model.setupAnim(pEntity, 0.0F, 0.0F, age, 0.0F, 0.0F);
-        this.model.renderToBuffer(pPoseStack, consumer, pPackedLight, OverlayTexture.NO_OVERLAY, color.x, color.y, color.z, opacity);
+        this.model.renderToBuffer(pPoseStack, consumer, pPackedLight, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(opacity, color.x, color.y, color.z));
 
         pPoseStack.popPose();
     }

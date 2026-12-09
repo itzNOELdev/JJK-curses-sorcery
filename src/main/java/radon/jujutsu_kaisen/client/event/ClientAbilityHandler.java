@@ -98,7 +98,7 @@ public class ClientAbilityHandler {
         return Ability.Status.SUCCESS;
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
     public static class ForgeEvents {
         // TODO: Move to client visuals
         @SubscribeEvent

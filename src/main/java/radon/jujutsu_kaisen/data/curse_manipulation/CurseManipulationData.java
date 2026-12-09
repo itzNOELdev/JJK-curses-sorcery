@@ -135,13 +135,13 @@ public class CurseManipulationData implements ICurseManipulationData {
     @Override
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
         if (nbt.contains("current_absorbed")) {
-            this.currentAbsorbed = JJKCursedTechniques.getValue(new ResourceLocation(nbt.getString("current_absorbed")));
+            this.currentAbsorbed = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("current_absorbed")));
         }
 
         this.absorbed.clear();
 
         for (Tag tag : nbt.getList("absorbed", Tag.TAG_STRING)) {
-            this.absorbed.add(JJKCursedTechniques.getValue(new ResourceLocation(tag.getAsString())));
+            this.absorbed.add(JJKCursedTechniques.getValue(ResourceLocation.parse(tag.getAsString())));
         }
 
         this.curses.clear();

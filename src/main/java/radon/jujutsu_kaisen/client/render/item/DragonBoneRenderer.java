@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class DragonBoneRenderer extends GeoItemRenderer<DragonBoneItem> {
     public DragonBoneRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "dragon_bone")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dragon_bone")));
     }
 }

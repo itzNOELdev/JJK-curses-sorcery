@@ -153,7 +153,7 @@ public class ChantData implements IChantData {
             for (Tag entry : data.getList("entries", Tag.TAG_STRING)) {
                 chants.add(entry.getAsString());
             }
-            this.chants.put(JJKAbilities.getValue(new ResourceLocation(data.getString("technique"))), chants);
+            this.chants.put(JJKAbilities.getValue(ResourceLocation.parse(data.getString("technique"))), chants);
         }
     }
 }

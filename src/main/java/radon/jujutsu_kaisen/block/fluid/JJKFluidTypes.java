@@ -13,10 +13,10 @@ import radon.jujutsu_kaisen.block.base.JJKFluidType;
 public class JJKFluidTypes {
     public static DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, JujutsuKaisen.MOD_ID);
 
-    public static final DeferredHolder<FluidType, FluidType> CHIMERA_SHADOW_GARDEN = FLUID_TYPES.register("chimera_shadow_garden",
+    public static final DeferredHolder<FluidType, JJKFluidType> CHIMERA_SHADOW_GARDEN = FLUID_TYPES.register("chimera_shadow_garden",
             () -> new JJKFluidType(0x141414, FluidType.Properties.create()
                     .canSwim(false)));
-    public static final DeferredHolder<FluidType, FluidType> FAKE_WATER = FLUID_TYPES.register("fake_water",
+    public static final DeferredHolder<FluidType, JJKFluidType> FAKE_WATER = FLUID_TYPES.register("fake_water",
             () -> new JJKFluidType(0xFF3F76E4, FluidType.Properties.create()
                     .fallDistanceModifier(0.0F)
                     .canExtinguish(true)

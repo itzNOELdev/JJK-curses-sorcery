@@ -10,6 +10,6 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class KoGuyRenderer extends GeoEntityRenderer<KoGuyEntity> {
     public KoGuyRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "ko_guy")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ko_guy")));
     }
 }

@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class JJKTab {
-    private static final ResourceLocation BACKGROUND = new ResourceLocation("textures/gui/advancements/backgrounds/stone.png");
+    private static final ResourceLocation BACKGROUND = ResourceLocation.parse("textures/gui/advancements/backgrounds/stone.png");
 
     protected final Minecraft minecraft;
     protected final JujutsuScreen screen;

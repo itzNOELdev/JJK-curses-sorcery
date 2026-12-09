@@ -54,7 +54,7 @@ import java.util.List;
 import java.util.Set;
 
 public class JJKAbilities {
-    public static ResourceKey<Registry<Ability>> ABILITY_KEY = ResourceKey.createRegistryKey(new ResourceLocation(JujutsuKaisen.MOD_ID, "technique"));
+    public static ResourceKey<Registry<Ability>> ABILITY_KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "technique"));
     public static Registry<Ability> ABILITY_REGISTRY = new RegistryBuilder<>(ABILITY_KEY).sync(true).create();
     public static DeferredRegister<Ability> ABILITIES = DeferredRegister.create(ABILITY_REGISTRY, JujutsuKaisen.MOD_ID);
 

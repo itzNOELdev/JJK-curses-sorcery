@@ -42,7 +42,7 @@ public interface ISorcerer {
     default SorcererGrade getGrade() {
         Entity entity = (Entity) this;
 
-        if (!entity.isAddedToWorld()) return SorcererUtil.getGrade(this.getExperience());
+        if (!entity.isAddedToLevel()) return SorcererUtil.getGrade(this.getExperience());
 
         IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

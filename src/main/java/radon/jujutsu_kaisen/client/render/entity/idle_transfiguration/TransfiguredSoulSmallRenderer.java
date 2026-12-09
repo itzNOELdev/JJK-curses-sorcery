@@ -11,13 +11,13 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class TransfiguredSoulSmallRenderer extends GeoEntityRenderer<TransfiguredSoulSmallEntity> {
     public TransfiguredSoulSmallRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "transfigured_soul_small")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "transfigured_soul_small")));
     }
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull TransfiguredSoulSmallEntity animatable) {
         ResourceLocation key = super.getTextureLocation(animatable);
-        return new ResourceLocation(key.getNamespace(), key.getPath().replace(".png",
+        return ResourceLocation.fromNamespaceAndPath(key.getNamespace(), key.getPath().replace(".png",
                 String.format("_%s.%s", animatable.getVariant().ordinal() + 1, "png")));
     }
 }

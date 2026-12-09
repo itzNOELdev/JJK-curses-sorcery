@@ -23,14 +23,12 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
-import radon.jujutsu_kaisen.client.particle.LightningParticle;
+import radon.jujutsu_kaisen.particle.LightningParticleOptions;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
-import radon.jujutsu_kaisen.client.render.item.KamutokeDaggerRenderer;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -47,7 +45,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.function.Consumer;
 
 public class KamutokeDaggerItem extends CursedToolItem implements GeoItem {
     public static final double RANGE = 30.0D;
@@ -86,7 +83,7 @@ public class KamutokeDaggerItem extends CursedToolItem implements GeoItem {
             double offsetX = HelperMethods.RANDOM.nextGaussian() * 1.5D;
             double offsetY = HelperMethods.RANDOM.nextGaussian() * 1.5D;
             double offsetZ = HelperMethods.RANDOM.nextGaussian() * 1.5D;
-            ((ServerLevel) attacker.level()).sendParticles(new LightningParticle.Options(ParticleColors.getCursedEnergyColorBright(attacker), 0.5F, 1),
+            ((ServerLevel) attacker.level()).sendParticles(new LightningParticleOptions(ParticleColors.getCursedEnergyColorBright(attacker), 0.5F, 1),
                     victim.getX() + offsetX, victim.getY() + offsetY, victim.getZ() + offsetZ,
                     0, 0.0D, 0.0D, 0.0D, 0.0D);
         }
@@ -99,25 +96,12 @@ public class KamutokeDaggerItem extends CursedToolItem implements GeoItem {
     }
 
     @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private KamutokeDaggerRenderer renderer;
-
-            @Override
-            public @NotNull KamutokeDaggerRenderer getCustomRenderer() {
-                if (this.renderer == null) this.renderer = new KamutokeDaggerRenderer();
-                return this.renderer;
-            }
-        });
-    }
-
-    @Override
     public @NotNull UseAnim getUseAnimation(@NotNull ItemStack pStack) {
         return UseAnim.SPEAR;
     }
 
     @Override
-    public int getUseDuration(@NotNull ItemStack pStack) {
+    public int getUseDuration(@NotNull ItemStack pStack, @NotNull LivingEntity entity) {
         return 72000;
     }
 
@@ -158,7 +142,7 @@ public class KamutokeDaggerItem extends CursedToolItem implements GeoItem {
     public void onUseTick(@NotNull Level pLevel, @NotNull LivingEntity pLivingEntity, @NotNull ItemStack pStack, int pRemainingUseDuration) {
         super.onUseTick(pLevel, pLivingEntity, pStack, pRemainingUseDuration);
 
-        int i = this.getUseDuration(pStack) - pRemainingUseDuration;
+        int i = this.getUseDuration(pStack, pLivingEntity) - pRemainingUseDuration;
         float f = this.getPowerForTime(i);
 
         if (pLivingEntity instanceof ServerPlayer player) {
@@ -179,7 +163,7 @@ public class KamutokeDaggerItem extends CursedToolItem implements GeoItem {
         BlockHitResult hit = this.getBlockHit(entity);
 
         if (hit != null) {
-            int i = this.getUseDuration(stack) - count;
+            int i = this.getUseDuration(stack, entity) - count;
             float f = this.getPowerForTime(i);
             float cost = RANGE_COST * f;
 

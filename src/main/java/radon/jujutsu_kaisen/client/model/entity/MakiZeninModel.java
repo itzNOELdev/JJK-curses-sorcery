@@ -9,9 +9,9 @@ import radon.jujutsu_kaisen.client.model.SkinModel;
 import radon.jujutsu_kaisen.entity.sorcerer.MakiZeninEntity;
 
 public class MakiZeninModel extends SkinModel<MakiZeninEntity> {
-    public static ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "maki_zenin"), "main");
-    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "maki_zenin"), "inner_armor");
-    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "maki_zenin"), "outer_armor");
+    public static ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "maki_zenin"), "main");
+    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "maki_zenin"), "inner_armor");
+    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "maki_zenin"), "outer_armor");
 
     public MakiZeninModel(ModelPart pRoot) {
         super(pRoot);

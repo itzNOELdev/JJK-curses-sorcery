@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.util.RenderUtil;
 
 public class UnlimitedVoidRenderer extends TextureDomainRenderer {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/domain/unlimited_void.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/domain/unlimited_void.png");
 
     public UnlimitedVoidRenderer() {
         this.addLayer(new CumRenderLayer());

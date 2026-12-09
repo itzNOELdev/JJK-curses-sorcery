@@ -1,13 +1,11 @@
 package radon.jujutsu_kaisen.event;
 
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import radon.jujutsu_kaisen.JujutsuKaisen;
@@ -24,7 +22,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.SorcererUtil;
 
 public class RCTEventHandler {
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         private static boolean check(LivingEntity entity, int chance) {
             IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -69,7 +67,7 @@ public class RCTEventHandler {
         }
 
         @SubscribeEvent
-        public static void onLivingDamage(LivingDamageEvent event) {
+        public static void onLivingDamage(JJKDamageEvent.BeforeHealth event) {
             DamageSource source = event.getSource();
 
             if (!(source.getEntity() instanceof LivingEntity)) return;

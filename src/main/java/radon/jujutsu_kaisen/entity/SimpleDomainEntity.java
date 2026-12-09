@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleOptions;
@@ -21,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
-import radon.jujutsu_kaisen.client.particle.VaporParticle;
+import radon.jujutsu_kaisen.particle.VaporParticleOptions;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -79,8 +80,8 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         if (!this.level().isClientSide) {
             VeilHandler.barrier(this.level().dimension(), this.getUUID());
@@ -189,7 +190,7 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
 
             float factor = this.getHealth() / this.getMaxHealth();
 
-            ParticleOptions particle = new VaporParticle.Options(ParticleColors.SIMPLE_DOMAIN, 1.0F,
+            ParticleOptions particle = new VaporParticleOptions(ParticleColors.SIMPLE_DOMAIN, 1.0F,
                     1.0F, true, 1);
 
             double circumference = Math.PI * 2 * factor;
@@ -277,9 +278,9 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
         Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+        return new ClientboundAddEntityPacket(this, tracker, entity == null ? 0 : entity.getId());
     }
 
     @Override

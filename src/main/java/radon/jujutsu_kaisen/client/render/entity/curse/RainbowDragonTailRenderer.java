@@ -10,6 +10,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
 public class RainbowDragonTailRenderer extends SegmentRenderer<RainbowDragonSegmentEntity> {
     public RainbowDragonTailRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "rainbow_dragon_tail")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rainbow_dragon_tail")));
     }
 }

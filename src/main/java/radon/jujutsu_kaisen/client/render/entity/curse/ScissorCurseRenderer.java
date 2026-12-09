@@ -11,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class ScissorCurseRenderer extends GeoEntityRenderer<KuchisakeOnnaEntity> {
     public ScissorCurseRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "kuchisake_onna")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "kuchisake_onna")));
 
         this.addRenderLayer(new ScissorCurseOpenLayer(this));
     }

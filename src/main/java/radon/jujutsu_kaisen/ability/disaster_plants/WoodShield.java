@@ -1,12 +1,11 @@
 package radon.jujutsu_kaisen.ability.disaster_plants;
 
-
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Summon;
@@ -17,7 +16,6 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.entity.effect.WoodShieldEntity;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
-
 import java.util.List;
 
 public class WoodShield extends Summon<WoodShieldEntity> {
@@ -70,10 +68,10 @@ public class WoodShield extends Summon<WoodShieldEntity> {
         return false;
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
-        public static void onLivingAttack(LivingAttackEvent event) {
+        public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
             if (victim.level().isClientSide) return;

@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.1.27'
+    id 'net.neoforged.gradle.userdev' version '7.1.39'
     id 'idea'
 }
 
@@ -35,10 +35,9 @@ repositories {
 
     maven {
         url = 'https://maven.theillusivec4.top'
-    }
-
-    maven {
-        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'top.theillusivec4.curios'
+        }
     }
 }
 
@@ -81,15 +80,13 @@ dependencies {
 
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}:api"
     localRuntime  "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}"
-
-    localRuntime  "curse.maven:spark-361579:5302031"
 }
 
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
             curios_version_range   : curios_version_range,
             geckolib_version_range : geckolib_version_range,

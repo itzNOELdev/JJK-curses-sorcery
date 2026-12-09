@@ -1,0 +1,15 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "jujutsu_kaisen:item/armor/arm_blade"
+  },
+  "display": {
+    "gui": {"rotation": [0, 80, -34], "translation": [-1.5, -2, 0], "scale": [1.08, 1.08, 1.08]},
+    "ground": {"rotation": [0, 0, 0], "translation": [-4.0, 0.875, 0.0], "scale": [0.496, 0.496, 0.496]},
+    "fixed": {"rotation": [0, 80, -34], "translation": [-1.5, -2, 0], "scale": [1.08, 1.08, 1.08]},
+    "firstperson_righthand": {"rotation": [0, -35, 20], "translation": [-6.375, -4.625, -4.875], "scale": [0.8, 0.8, 0.8]},
+    "firstperson_lefthand": {"rotation": [0, 35, -20], "translation": [0.375, -4.625, -4.875], "scale": [0.8, 0.8, 0.8]},
+    "thirdperson_righthand": {"rotation": [10, -70, 35], "translation": [-0.625, -5.875, -2.75], "scale": [0.8, 0.8, 0.8]},
+    "thirdperson_lefthand": {"rotation": [10, 70, -35], "translation": [0.625, -5.875, -2.75], "scale": [0.8, 0.8, 0.8]}
+  }
+}

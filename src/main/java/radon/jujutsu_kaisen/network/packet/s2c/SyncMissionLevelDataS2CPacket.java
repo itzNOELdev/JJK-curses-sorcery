@@ -20,7 +20,7 @@ import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 
 public record SyncMissionLevelDataS2CPacket(ResourceKey<Level> dimension,
                                             CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncMissionLevelDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_mission_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncMissionLevelDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_mission_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncMissionLevelDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ResourceKey.streamCodec(Registries.DIMENSION),
             SyncMissionLevelDataS2CPacket::dimension,

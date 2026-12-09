@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.idle_transfiguration;
 
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
+import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Transformation;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -19,14 +21,13 @@ import radon.jujutsu_kaisen.item.registry.JJKItems;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
-import java.util.UUID;
 
 public class InstantSpiritBodyOfDistortedKilling extends Transformation {
-    private static final UUID ATTACK_DAMAGE_UUID = UUID.fromString("81461f5f-89d5-4cc9-8b25-17e7caac9255");
-    private static final UUID MOVEMENT_SPEED_UUID = UUID.fromString("84341016-e56a-4b95-9fd5-42b36154c885");
-    private static final UUID STEP_HEIGHT_UUID = UUID.fromString("654c65b5-dc0f-4092-8423-59cbe3d19682");
-    private static final UUID ARMOR_UUID = UUID.fromString("486fd273-fdbc-4876-b0b8-af5a64bfb08a");
-    private static final UUID ARMOR_TOUGHNESS_UUID = UUID.fromString("0be71dde-8aeb-4c5d-955f-d37325c31a94");
+    private static final ResourceLocation ATTACK_DAMAGE_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/attack_damage");
+    private static final ResourceLocation MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/movement_speed");
+    private static final ResourceLocation STEP_HEIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/step_height");
+    private static final ResourceLocation ARMOR_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/armor");
+    private static final ResourceLocation ARMOR_TOUGHNESS_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/armor_toughness");
 
     @Override
     public boolean isScalable(LivingEntity owner) {
@@ -103,20 +104,20 @@ public class InstantSpiritBodyOfDistortedKilling extends Transformation {
 
     @Override
     public void applyModifiers(LivingEntity owner) {
-        EntityUtil.applyModifier(owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_UUID, "Attack damage", 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        EntityUtil.applyModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID, "Movement speed", 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        EntityUtil.applyModifier(owner, Attributes.STEP_HEIGHT, STEP_HEIGHT_UUID, "Step height addition", 2.0F, AttributeModifier.Operation.ADD_VALUE);
-        EntityUtil.applyModifier(owner, Attributes.ARMOR, ARMOR_UUID, "Armor", 20.0D, AttributeModifier.Operation.ADD_VALUE);
-        EntityUtil.applyModifier(owner, Attributes.ARMOR_TOUGHNESS, ARMOR_TOUGHNESS_UUID, "Armor toughness", 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        EntityUtil.applyModifier(owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER, 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        EntityUtil.applyModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        EntityUtil.applyModifier(owner, Attributes.STEP_HEIGHT, STEP_HEIGHT_MODIFIER, 2.0F, AttributeModifier.Operation.ADD_VALUE);
+        EntityUtil.applyModifier(owner, Attributes.ARMOR, ARMOR_MODIFIER, 20.0D, AttributeModifier.Operation.ADD_VALUE);
+        EntityUtil.applyModifier(owner, Attributes.ARMOR_TOUGHNESS, ARMOR_TOUGHNESS_MODIFIER, 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
     @Override
     public void removeModifiers(LivingEntity owner) {
-        EntityUtil.removeModifier(owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_UUID);
-        EntityUtil.removeModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID);
-        EntityUtil.removeModifier(owner, Attributes.STEP_HEIGHT, STEP_HEIGHT_UUID);
-        EntityUtil.removeModifier(owner, Attributes.ARMOR, ARMOR_UUID);
-        EntityUtil.removeModifier(owner, Attributes.ARMOR_TOUGHNESS, ARMOR_TOUGHNESS_UUID);
+        EntityUtil.removeModifier(owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER);
+        EntityUtil.removeModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER);
+        EntityUtil.removeModifier(owner, Attributes.STEP_HEIGHT, STEP_HEIGHT_MODIFIER);
+        EntityUtil.removeModifier(owner, Attributes.ARMOR, ARMOR_MODIFIER);
+        EntityUtil.removeModifier(owner, Attributes.ARMOR_TOUGHNESS, ARMOR_TOUGHNESS_MODIFIER);
     }
 
     @Override

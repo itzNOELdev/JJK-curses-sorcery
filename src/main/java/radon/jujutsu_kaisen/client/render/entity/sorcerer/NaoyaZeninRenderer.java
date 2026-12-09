@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.NaoyaZeninModel;
 import radon.jujutsu_kaisen.entity.sorcerer.NaoyaZeninEntity;
 
 public class NaoyaZeninRenderer extends HumanoidMobRenderer<NaoyaZeninEntity, NaoyaZeninModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/naoya_zenin.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/naoya_zenin.png");
 
     public NaoyaZeninRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new NaoyaZeninModel(pContext.bakeLayer(NaoyaZeninModel.LAYER)), 0.5F);

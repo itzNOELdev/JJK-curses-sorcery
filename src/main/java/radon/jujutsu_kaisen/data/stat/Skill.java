@@ -51,6 +51,6 @@ public enum Skill {
     }
 
     public ResourceLocation getIcon() {
-        return new ResourceLocation(JujutsuKaisen.MOD_ID, String.format("textures/skill/%s.png", this.name().toLowerCase()));
+        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/skill/%s.png", this.name().toLowerCase()));
     }
 }

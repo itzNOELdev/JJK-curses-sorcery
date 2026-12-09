@@ -10,6 +10,6 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class PolymorphicSoulIsomerRenderer extends GeoEntityRenderer<PolymorphicSoulIsomerEntity> {
     public PolymorphicSoulIsomerRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "polymorphic_soul_isomer")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "polymorphic_soul_isomer")));
     }
 }

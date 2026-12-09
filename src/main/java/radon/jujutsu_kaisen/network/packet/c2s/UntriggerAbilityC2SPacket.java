@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.ability.AbilityHandler;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 
 public record UntriggerAbilityC2SPacket(Ability ability) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<UntriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "untrigger_ability_serverbound"));
+    public static final CustomPacketPayload.Type<UntriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "untrigger_ability_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, UntriggerAbilityC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             UntriggerAbilityC2SPacket::ability,

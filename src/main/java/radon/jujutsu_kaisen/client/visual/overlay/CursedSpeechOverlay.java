@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.client.visual.base.IOverlay;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
 
 public class CursedSpeechOverlay implements IOverlay {
-    private static final RenderType CURSED_SPEECH = RenderType.entityCutoutNoCull(new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/overlay/cursed_speech.png"));
+    private static final RenderType CURSED_SPEECH = RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/overlay/cursed_speech.png"));
 
     @Override
     public boolean isValid(LivingEntity entity, ClientVisualHandler.ClientData client) {
@@ -25,7 +25,6 @@ public class CursedSpeechOverlay implements IOverlay {
     @Override
     public <T extends LivingEntity> void render(T entity, ClientVisualHandler.ClientData client, ResourceLocation texture, EntityModel<T> model, PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
         VertexConsumer consumer = buffer.getBuffer(CURSED_SPEECH);
-        model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+        model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
     }
 }

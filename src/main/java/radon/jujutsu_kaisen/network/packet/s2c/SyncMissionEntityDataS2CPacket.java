@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.mission.entity.IMissionEntityData;
 
 public record SyncMissionEntityDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncMissionEntityDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_mission_entity_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncMissionEntityDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_mission_entity_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncMissionEntityDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncMissionEntityDataS2CPacket::nbt,

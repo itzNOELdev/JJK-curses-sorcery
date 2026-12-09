@@ -1,20 +1,11 @@
 package radon.jujutsu_kaisen.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -23,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import radon.jujutsu_kaisen.client.FakeEntityRenderer;
-import radon.jujutsu_kaisen.client.particle.registry.JJKParticles;
+import radon.jujutsu_kaisen.particle.SlicedEntityParticleOptions;
 import radon.jujutsu_kaisen.client.slice.CutModelUtil;
 import radon.jujutsu_kaisen.client.slice.GJK;
 import radon.jujutsu_kaisen.client.slice.RigidBody;
@@ -46,12 +37,12 @@ public class SlicedEntityParticle extends TextureSheetParticle {
 
     private final List<RigidBody> parts = new ArrayList<>();
 
-    protected SlicedEntityParticle(ClientLevel pLevel, double pX, double pY, double pZ, Options options) {
+    protected SlicedEntityParticle(ClientLevel pLevel, double pX, double pY, double pZ, SlicedEntityParticleOptions options) {
         super(pLevel, pX, pY, pZ);
 
-        this.entityId = options.entityId;
-        this.plane = options.plane;
-        this.distance = options.distance;
+        this.entityId = options.entityId();
+        this.plane = options.plane();
+        this.distance = options.distance();
 
         this.lifetime = 60 * 20;
     }
@@ -172,36 +163,11 @@ public class SlicedEntityParticle extends TextureSheetParticle {
         return ParticleRenderType.CUSTOM;
     }
 
-    public record Options(int entityId, Vector3f plane, float distance) implements ParticleOptions {
-        public static final MapCodec<Options> CODEC = RecordCodecBuilder.mapCodec(
-                builder -> builder.group(
-                                Codec.INT.fieldOf("entityId").forGetter(options -> options.entityId),
-                                ExtraCodecs.VECTOR3F.fieldOf("plane").forGetter(options -> options.plane),
-                                Codec.FLOAT.fieldOf("distance").forGetter(options -> options.distance)
-                        )
-                        .apply(builder, Options::new)
-        );
-        public static final StreamCodec<RegistryFriendlyByteBuf, Options> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.INT,
-                Options::entityId,
-                ByteBufCodecs.VECTOR3F,
-                Options::plane,
-                ByteBufCodecs.FLOAT,
-                Options::distance,
-                Options::new
-        );
-
-        @Override
-        public @NotNull ParticleType<?> getType() {
-            return JJKParticles.SLICE.get();
-        }
-    }
-
-    public static class Provider implements ParticleProvider<Options> {
+    public static class Provider implements ParticleProvider<SlicedEntityParticleOptions> {
         public Provider(SpriteSet ignored) {
         }
 
-        public Particle createParticle(@NotNull Options pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
+        public Particle createParticle(@NotNull SlicedEntityParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
                                        double pXSpeed, double pYSpeed, double pZSpeed) {
             return new SlicedEntityParticle(pLevel, pX, pY, pZ, pType);
         }

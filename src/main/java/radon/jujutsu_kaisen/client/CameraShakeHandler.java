@@ -11,7 +11,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 
 import javax.annotation.Nullable;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
 public class CameraShakeHandler {
     @Nullable
     private static ShakeEvent current;

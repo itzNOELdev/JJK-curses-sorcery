@@ -25,8 +25,8 @@ import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.entity.projectile.MiniUzumakiProjectile;
 
 public class MiniUzumakiRenderer extends EntityRenderer<MiniUzumakiProjectile> {
-    private static final ResourceLocation STILL = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/mini_uzumaki_still.png");
-    private static final ResourceLocation BEAM = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/mini_uzumaki_beam.png");
+    private static final ResourceLocation STILL = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/mini_uzumaki_still.png");
+    private static final ResourceLocation BEAM = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/mini_uzumaki_beam.png");
     private static final int TEXTURE_WIDTH = 256;
     private static final int TEXTURE_HEIGHT = 32;
     private static final float START_RADIUS = 1.3F;
@@ -38,13 +38,12 @@ public class MiniUzumakiRenderer extends EntityRenderer<MiniUzumakiProjectile> {
     }
 
     private static void vertex(Matrix4f matrix4f, PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float z, float u, float v, float alpha, int packedLight) {
-        consumer.vertex(matrix4f, x, y, z)
-                .color(1.0F, 1.0F, 1.0F, alpha)
-                .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(packedLight)
-                .normal(pose, 0.0F, 1.0F, 0.0F)
-                .endVertex();
+        consumer.addVertex(matrix4f, x, y, z)
+                .setColor(1.0F, 1.0F, 1.0F, alpha)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     @Override
@@ -104,34 +103,30 @@ public class MiniUzumakiRenderer extends EntityRenderer<MiniUzumakiProjectile> {
             VertexConsumer consumer = mc.renderBuffers().bufferSource().getBuffer(type);
             Matrix4f matrix4f = pPoseStack.last().pose();
 
-            consumer.vertex(matrix4f, -STILL_SIZE, 0.0F, -STILL_SIZE)
-                    .color(1.0F, 1.0F, 1.0F, 1.0F)
-                    .uv(0.0F, 0.0F)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_SKY)
-                    .normal(0.0F, 1.0F, 0.0F)
-                    .endVertex();
-            consumer.vertex(matrix4f, -STILL_SIZE, 0.0F, STILL_SIZE)
-                    .color(1.0F, 1.0F, 1.0F, 1.0F)
-                    .uv(0.0F, 1.0F)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_SKY)
-                    .normal(0.0F, 1.0F, 0.0F)
-                    .endVertex();
-            consumer.vertex(matrix4f, STILL_SIZE, 0.0F, STILL_SIZE)
-                    .color(1.0F, 1.0F, 1.0F, 1.0F)
-                    .uv(1.0F, 1.0F)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_SKY)
-                    .normal(0.0F, 1.0F, 0.0F)
-                    .endVertex();
-            consumer.vertex(matrix4f, STILL_SIZE, 0.0F, -STILL_SIZE)
-                    .color(1.0F, 1.0F, 1.0F, 1.0F)
-                    .uv(1.0F, 0.0F)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_SKY)
-                    .normal(0.0F, 1.0F, 0.0F)
-                    .endVertex();
+            consumer.addVertex(matrix4f, -STILL_SIZE, 0.0F, -STILL_SIZE)
+                    .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                    .setUv(0.0F, 0.0F)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(LightTexture.FULL_SKY)
+                    .setNormal(0.0F, 1.0F, 0.0F);
+            consumer.addVertex(matrix4f, -STILL_SIZE, 0.0F, STILL_SIZE)
+                    .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                    .setUv(0.0F, 1.0F)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(LightTexture.FULL_SKY)
+                    .setNormal(0.0F, 1.0F, 0.0F);
+            consumer.addVertex(matrix4f, STILL_SIZE, 0.0F, STILL_SIZE)
+                    .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                    .setUv(1.0F, 1.0F)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(LightTexture.FULL_SKY)
+                    .setNormal(0.0F, 1.0F, 0.0F);
+            consumer.addVertex(matrix4f, STILL_SIZE, 0.0F, -STILL_SIZE)
+                    .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                    .setUv(1.0F, 0.0F)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(LightTexture.FULL_SKY)
+                    .setNormal(0.0F, 1.0F, 0.0F);
 
             pPoseStack.popPose();
         }

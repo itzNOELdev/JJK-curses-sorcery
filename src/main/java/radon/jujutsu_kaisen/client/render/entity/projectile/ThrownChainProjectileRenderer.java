@@ -30,7 +30,7 @@ import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
 
 public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainProjectile> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/chain_link.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/chain_link.png");
 
     private static final float SCALE = 0.75F;
 
@@ -43,13 +43,12 @@ public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainPro
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f matrix4f, PoseStack.Pose pose, float x, float y, float z, int r, int g, int b, float u, float v, int packedLight) {
-        consumer.vertex(matrix4f, x, y, z)
-                .color(r, g, b, 255)
-                .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(packedLight)
-                .normal(pose, 0.0F, 1.0F, 0.0F)
-                .endVertex();
+        consumer.addVertex(matrix4f, x, y, z)
+                .setColor(r, g, b, 255)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     @Override

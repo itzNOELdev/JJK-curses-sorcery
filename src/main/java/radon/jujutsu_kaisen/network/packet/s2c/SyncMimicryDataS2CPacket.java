@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.mimicry.IMimicryData;
 
 public record SyncMimicryDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncMimicryDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_mimicry_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncMimicryDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_mimicry_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncMimicryDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncMimicryDataS2CPacket::nbt,

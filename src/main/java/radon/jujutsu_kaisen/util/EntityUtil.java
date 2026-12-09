@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.util;
 
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,6 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class EntityUtil {
     public static Vec3 getPosition(Entity entity, float partialTicks) {
@@ -66,7 +66,8 @@ public class EntityUtil {
             }
         }
 
-        int k = EnchantmentHelper.getDamageProtection(target.getArmorSlots(), source);
+        float k = target.level() instanceof ServerLevel level
+                ? EnchantmentHelper.getDamageProtection(level, target, source) : 0.0F;
 
         if (k > 0) {
             float f2 = Mth.clamp(k, 0.0F, 20.0F);
@@ -183,28 +184,21 @@ public class EntityUtil {
         return null;
     }
 
-    public static boolean applyModifier(LivingEntity owner, Holder<Attribute> holder, UUID identifier, String name, double amount, AttributeModifier.Operation operation) {
+    public static boolean applyModifier(LivingEntity owner, Holder<Attribute> holder, ResourceLocation identifier, double amount, AttributeModifier.Operation operation) {
         AttributeInstance instance = owner.getAttribute(holder);
-        AttributeModifier modifier = new AttributeModifier(identifier, name, amount, operation);
-
         if (instance == null) return false;
 
         AttributeModifier existing = instance.getModifier(identifier);
-
-        if (existing == null) {
-            instance.addTransientModifier(modifier);
-            return true;
+        if (existing != null) {
+            if (existing.amount() == amount && existing.operation() == operation) return false;
+            instance.removeModifier(identifier);
         }
 
-        if (existing.amount() == amount) return false;
-
-        instance.removeModifier(identifier);
-        instance.addTransientModifier(modifier);
-
+        instance.addTransientModifier(new AttributeModifier(identifier, amount, operation));
         return true;
     }
 
-    public static void removeModifier(LivingEntity owner, Holder<Attribute> holder, UUID identifier) {
+    public static void removeModifier(LivingEntity owner, Holder<Attribute> holder, ResourceLocation identifier) {
         AttributeInstance instance = owner.getAttribute(holder);
 
         if (instance != null) {

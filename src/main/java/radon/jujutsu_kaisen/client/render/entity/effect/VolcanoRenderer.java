@@ -18,11 +18,11 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class VolcanoRenderer extends GeoEntityRenderer<VolcanoEntity> {
     public VolcanoRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "volcano")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "volcano")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, VolcanoEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, VolcanoEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
         float pitch = Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot());
 
@@ -31,7 +31,7 @@ public class VolcanoRenderer extends GeoEntityRenderer<VolcanoEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(360.0F - yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch + 90.0F));
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class VolcanoRenderer extends GeoEntityRenderer<VolcanoEntity> {
         ResourceLocation key = super.getTextureLocation(animatable);
 
         if (animatable.getTime() >= VolcanoEntity.DELAY) {
-            return new ResourceLocation(key.getNamespace(), key.getPath().replace(".png",
+            return ResourceLocation.fromNamespaceAndPath(key.getNamespace(), key.getPath().replace(".png",
                     String.format("_%s.%s", "erupt", "png")));
         }
         return key;

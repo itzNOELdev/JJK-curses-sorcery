@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.client.visual.base.IOverlay;
 import radon.jujutsu_kaisen.data.sorcerer.Trait;
 
 public class SixEyesOverlay implements IOverlay {
-    private static final RenderType SIX_EYES = JJKRenderTypes.eyes(new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/overlay/six_eyes.png"));
+    private static final RenderType SIX_EYES = JJKRenderTypes.eyes(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/overlay/six_eyes.png"));
 
     @Override
     public boolean isValid(LivingEntity entity, ClientVisualHandler.ClientData client) {
@@ -27,7 +27,6 @@ public class SixEyesOverlay implements IOverlay {
     @Override
     public <T extends LivingEntity> void render(T entity, ClientVisualHandler.ClientData client, ResourceLocation texture, EntityModel<T> model, PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
         VertexConsumer consumer = buffer.getBuffer(SIX_EYES);
-        model.renderToBuffer(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+        model.renderToBuffer(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 }

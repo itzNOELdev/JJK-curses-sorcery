@@ -25,9 +25,9 @@ public class MissionCard {
     public static final int WINDOW_INSIDE_HEIGHT = 101;
     public static final int TITLE_X = 8;
     public static final int TITLE_Y = 6;
-    private static final ResourceLocation MISSION_CARD = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_card.png");
-    private static final ResourceLocation OUTLINE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/missions/outline.png");
-    private static final ResourceLocation BACKGROUND = new ResourceLocation("textures/gui/advancements/backgrounds/stone.png");
+    private static final ResourceLocation MISSION_CARD = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_card.png");
+    private static final ResourceLocation OUTLINE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/outline.png");
+    private static final ResourceLocation BACKGROUND = ResourceLocation.parse("textures/gui/advancements/backgrounds/stone.png");
     private static final int BACKGROUND_TILE_WIDTH = 16;
     private static final int BACKGROUND_TILE_HEIGHT = 16;
 

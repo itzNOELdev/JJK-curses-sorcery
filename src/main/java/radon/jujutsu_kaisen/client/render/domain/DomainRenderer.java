@@ -26,93 +26,68 @@ public abstract class DomainRenderer {
 
     public void render(Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        BufferBuilder builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
 
         // Bottom
-        builder.vertex(-100.0F, -100.0F, -100.0F)
-                .uv(0.0F, 0.0F)
-                .endVertex();
-        builder.vertex(-100.0F, -100.0F, 100.0F)
-                .uv(0.0F, 0.5F)
-                .endVertex();
-        builder.vertex(100.0F, -100.0F, 100.0F)
-                .uv(1.0F / 3.0F, 0.5F)
-                .endVertex();
-        builder.vertex(100.0F, -100.0F, -100.0F)
-                .uv(1.0F / 3.0F, 0.0F)
-                .endVertex();
+        builder.addVertex(-100.0F, -100.0F, -100.0F)
+                .setUv(0.0F, 0.0F);
+        builder.addVertex(-100.0F, -100.0F, 100.0F)
+                .setUv(0.0F, 0.5F);
+        builder.addVertex(100.0F, -100.0F, 100.0F)
+                .setUv(1.0F / 3.0F, 0.5F);
+        builder.addVertex(100.0F, -100.0F, -100.0F)
+                .setUv(1.0F / 3.0F, 0.0F);
 
         // Top
-        builder.vertex(-100.0F, 100.0F, 100.0F)
-                .uv(1.0F / 3.0F, 0.0F)
-                .endVertex();
-        builder.vertex(-100.0F, 100.0F, -100.0F)
-                .uv(1.0F / 3.0F, 0.5F)
-                .endVertex();
-        builder.vertex(100.0F, 100.0F, -100.0F)
-                .uv(2.0F / 3.0F, 0.5F)
-                .endVertex();
-        builder.vertex(100.0F, 100.0F, 100.0F)
-                .uv(2.0F / 3.0F, 0.0F)
-                .endVertex();
+        builder.addVertex(-100.0F, 100.0F, 100.0F)
+                .setUv(1.0F / 3.0F, 0.0F);
+        builder.addVertex(-100.0F, 100.0F, -100.0F)
+                .setUv(1.0F / 3.0F, 0.5F);
+        builder.addVertex(100.0F, 100.0F, -100.0F)
+                .setUv(2.0F / 3.0F, 0.5F);
+        builder.addVertex(100.0F, 100.0F, 100.0F)
+                .setUv(2.0F / 3.0F, 0.0F);
 
         // Back
-        builder.vertex(-100.0F, 100.0F, 100.0F)
-                .uv(2.0F / 3.0F, 0.0F)
-                .endVertex();
-        builder.vertex(-100.0F, -100.0F, 100.0F)
-                .uv(2.0F / 3.0F, 0.5F)
-                .endVertex();
-        builder.vertex(-100.0F, -100.0F, -100.0F)
-                .uv(1.0F, 0.5F)
-                .endVertex();
-        builder.vertex(-100.0F, 100.0F, -100.0F)
-                .uv(1.0F, 0.0F)
-                .endVertex();
+        builder.addVertex(-100.0F, 100.0F, 100.0F)
+                .setUv(2.0F / 3.0F, 0.0F);
+        builder.addVertex(-100.0F, -100.0F, 100.0F)
+                .setUv(2.0F / 3.0F, 0.5F);
+        builder.addVertex(-100.0F, -100.0F, -100.0F)
+                .setUv(1.0F, 0.5F);
+        builder.addVertex(-100.0F, 100.0F, -100.0F)
+                .setUv(1.0F, 0.0F);
 
         // Front
-        builder.vertex(100.0F, 100.0F, -100.0F)
-                .uv(0.0F, 0.5F)
-                .endVertex();
-        builder.vertex(100.0F, -100.0F, -100.0F)
-                .uv(0.0F, 1.0F)
-                .endVertex();
-        builder.vertex(100.0F, -100.0F, 100.0F)
-                .uv(1.0F / 3.0F, 1.0F)
-                .endVertex();
-        builder.vertex(100.0F, 100.0F, 100.0F)
-                .uv(1.0F / 3.0F, 0.5F)
-                .endVertex();
+        builder.addVertex(100.0F, 100.0F, -100.0F)
+                .setUv(0.0F, 0.5F);
+        builder.addVertex(100.0F, -100.0F, -100.0F)
+                .setUv(0.0F, 1.0F);
+        builder.addVertex(100.0F, -100.0F, 100.0F)
+                .setUv(1.0F / 3.0F, 1.0F);
+        builder.addVertex(100.0F, 100.0F, 100.0F)
+                .setUv(1.0F / 3.0F, 0.5F);
 
         // Left
-        builder.vertex(-100.0F, 100.0F, -100.0F)
-                .uv(1.0F / 3.0F, 0.5F)
-                .endVertex();
-        builder.vertex(-100.0F, -100.0F, -100.0F)
-                .uv(1.0F / 3.0F, 1.0F)
-                .endVertex();
-        builder.vertex(100.0F, -100.0F, -100.0F)
-                .uv(2.0F / 3.0F, 1.0F)
-                .endVertex();
-        builder.vertex(100.0F, 100.0F, -100.0F)
-                .uv(2.0F / 3.0F, 0.5F)
-                .endVertex();
+        builder.addVertex(-100.0F, 100.0F, -100.0F)
+                .setUv(1.0F / 3.0F, 0.5F);
+        builder.addVertex(-100.0F, -100.0F, -100.0F)
+                .setUv(1.0F / 3.0F, 1.0F);
+        builder.addVertex(100.0F, -100.0F, -100.0F)
+                .setUv(2.0F / 3.0F, 1.0F);
+        builder.addVertex(100.0F, 100.0F, -100.0F)
+                .setUv(2.0F / 3.0F, 0.5F);
 
         // Right
-        builder.vertex(100.0F, 100.0F, 100.0F)
-                .uv(2.0F / 3.0F, 0.5F)
-                .endVertex();
-        builder.vertex(100.0F, -100.0F, 100.0F)
-                .uv(2.0F / 3.0F, 1.0F)
-                .endVertex();
-        builder.vertex(-100.0F, -100.0F, 100.0F)
-                .uv(1.0F, 1.0F)
-                .endVertex();
-        builder.vertex(-100.0F, 100.0F, 100.0F)
-                .uv(1.0F, 0.5F)
-                .endVertex();
+        builder.addVertex(100.0F, 100.0F, 100.0F)
+                .setUv(2.0F / 3.0F, 0.5F);
+        builder.addVertex(100.0F, -100.0F, 100.0F)
+                .setUv(2.0F / 3.0F, 1.0F);
+        builder.addVertex(-100.0F, -100.0F, 100.0F)
+                .setUv(1.0F, 1.0F);
+        builder.addVertex(-100.0F, 100.0F, 100.0F)
+                .setUv(1.0F, 0.5F);
 
-        RenderUtil.drawWithShader(modelViewMatrix, projectionMatrix, builder.end());
+        RenderUtil.drawWithShader(modelViewMatrix, projectionMatrix, builder.buildOrThrow());
     }
 }

@@ -24,8 +24,8 @@ import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.entity.effect.FireBeamEntity;
 
 public class FireBeamRenderer extends EntityRenderer<FireBeamEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/fire_beam.png");
-    private static final ResourceLocation CHARGE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/fire_beam_charge.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/fire_beam.png");
+    private static final ResourceLocation CHARGE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/fire_beam_charge.png");
     private static final int TEXTURE_WIDTH = 16;
     private static final int TEXTURE_HEIGHT = 512;
     private static final float BEAM_RADIUS = 0.5F;
@@ -39,13 +39,12 @@ public class FireBeamRenderer extends EntityRenderer<FireBeamEntity> {
     }
 
     private static void vertex(Matrix4f matrix4f, PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float z, float u, float v, float brightness, int packedLight) {
-        consumer.vertex(matrix4f, x, y, z)
-                .color(brightness, brightness, brightness, 1.0F)
-                .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(packedLight)
-                .normal(pose, 0.0F, 1.0F, 0.0F)
-                .endVertex();
+        consumer.addVertex(matrix4f, x, y, z)
+                .setColor(brightness, brightness, brightness, 1.0F)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     @Override
@@ -68,7 +67,7 @@ public class FireBeamRenderer extends EntityRenderer<FireBeamEntity> {
 
             VertexConsumer charge = pBuffer.getBuffer(JJKRenderTypes.glow(CHARGE));
             this.model.setupAnim(pEntity, 0.0F, 0.0F, age, 0.0F, 0.0F);
-            this.model.renderToBuffer(pPoseStack, charge, pPackedLight, OverlayTexture.NO_OVERLAY, color.x, color.y, color.z, 1.0F);
+            this.model.renderToBuffer(pPoseStack, charge, pPackedLight, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(1.0F, color.x, color.y, color.z));
 
             pPoseStack.popPose();
         }

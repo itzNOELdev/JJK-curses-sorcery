@@ -26,7 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ExplosionHandler;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
-import radon.jujutsu_kaisen.client.particle.TravelParticle;
+import radon.jujutsu_kaisen.particle.TravelParticleOptions;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.projectile.JujutsuProjectile;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
@@ -285,7 +285,7 @@ public class MeteorEntity extends JujutsuProjectile {
             double y = center.y + yOffset;
             double z = center.z + zOffset;
 
-            this.level().addParticle(new TravelParticle.Options(center, ParticleColors.FIRE_ORANGE, radius * 0.4F, 0.25F, true, true, 20),
+            this.level().addParticle(new TravelParticleOptions(center, ParticleColors.FIRE_ORANGE, radius * 0.4F, 0.25F, true, true, 20),
                     true, x, y, z, 0.0D, 0.0D, 0.0D);
         }
     }

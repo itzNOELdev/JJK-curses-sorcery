@@ -26,7 +26,7 @@ public class JujutsuScreen extends Screen {
     public static final int WINDOW_INSIDE_HEIGHT = 113;
     public static final int BACKGROUND_TILE_WIDTH = 16;
     public static final int BACKGROUND_TILE_HEIGHT = 16;
-    private static final ResourceLocation WINDOW = new ResourceLocation("textures/gui/advancements/window.png");
+    private static final ResourceLocation WINDOW = ResourceLocation.parse("textures/gui/advancements/window.png");
     private static final int WINDOW_INSIDE_X = 9;
     private static final int WINDOW_INSIDE_Y = 18;
     private static int tabPage, maxPages;

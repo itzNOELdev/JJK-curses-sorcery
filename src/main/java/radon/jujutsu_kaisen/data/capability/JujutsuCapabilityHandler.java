@@ -13,9 +13,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.ISorcerer;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class JujutsuCapabilityHandler {
-    public static final EntityCapability<IJujutsuCapability, Void> INSTANCE = EntityCapability.create(new ResourceLocation(JujutsuKaisen.MOD_ID, "jujutsu_entity")
+    public static final EntityCapability<IJujutsuCapability, Void> INSTANCE = EntityCapability.create(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jujutsu_entity")
             , IJujutsuCapability.class, void.class);
 
     @SubscribeEvent

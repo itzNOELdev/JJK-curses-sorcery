@@ -17,8 +17,8 @@ import radon.jujutsu_kaisen.ability.IChanneled;
 import radon.jujutsu_kaisen.ability.IDurationable;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.EmittingLightningParticle;
-import radon.jujutsu_kaisen.client.particle.LightningParticle;
+import radon.jujutsu_kaisen.particle.EmittingLightningParticleOptions;
+import radon.jujutsu_kaisen.particle.LightningParticleOptions;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
@@ -88,7 +88,7 @@ public class Discharge extends Ability implements IChanneled, IDurationable {
             Vec3 direction = new Vec3(Math.sin(phi) * Math.cos(theta), Math.sin(phi) * Math.sin(theta), Math.cos(phi));
             Vec3 offset = center.add(direction.multiply(owner.getBbWidth() / 2.0F, owner.getBbHeight() / 2, owner.getBbWidth() / 2.0F));
 
-            level.sendParticles(new EmittingLightningParticle.Options(ParticleColors.getCursedEnergyColorBright(owner),
+            level.sendParticles(new EmittingLightningParticleOptions(ParticleColors.getCursedEnergyColorBright(owner),
                             direction, radius, 4), offset.x, offset.y, offset.z, 0,
                     0.0D, 0.0D, 0.0D, 0.0D);
         }
@@ -100,7 +100,7 @@ public class Discharge extends Ability implements IChanneled, IDurationable {
                 double x = entity.getX() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (entity.getBbWidth() * 2);
                 double y = entity.getY() + HelperMethods.RANDOM.nextDouble() * (entity.getBbHeight() * 1.25F);
                 double z = entity.getZ() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (entity.getBbWidth() * 2);
-                level.sendParticles(new LightningParticle.Options(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
+                level.sendParticles(new LightningParticleOptions(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
                         x, y, z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
             }
             owner.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), JJKSounds.ELECTRICITY.get(), SoundSource.MASTER, 1.0F, 1.0F);

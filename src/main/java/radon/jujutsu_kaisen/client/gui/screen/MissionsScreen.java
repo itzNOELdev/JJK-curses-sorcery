@@ -34,8 +34,8 @@ import java.util.Optional;
 import java.util.Set;
 
 public class MissionsScreen extends Screen {
-    private static final ResourceLocation WINDOW = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/missions/window.png");
-    private static final ResourceLocation MISSION_GRADE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_grade.png");
+    private static final ResourceLocation WINDOW = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/window.png");
+    private static final ResourceLocation MISSION_GRADE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_grade.png");
 
     private static final int WINDOW_WIDTH = 78;
     private static final int WINDOW_HEIGHT = 200;

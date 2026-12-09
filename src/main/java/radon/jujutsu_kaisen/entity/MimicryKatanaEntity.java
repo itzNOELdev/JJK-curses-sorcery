@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -112,7 +113,7 @@ public class MimicryKatanaEntity extends Entity {
     }
 
     public CursedTechnique getTechnique() {
-        return JJKCursedTechniques.getValue(new ResourceLocation(this.entityData.get(DATA_TECHNIQUE)));
+        return JJKCursedTechniques.getValue(ResourceLocation.parse(this.entityData.get(DATA_TECHNIQUE)));
     }
 
     private void setTechnique(CursedTechnique technique) {
@@ -153,13 +154,13 @@ public class MimicryKatanaEntity extends Entity {
             this.domainUUID = pCompound.getUUID("domain");
         }
         this.setVariant(Variant.values()[pCompound.getInt("variant")]);
-        this.setTechnique(JJKCursedTechniques.getValue(new ResourceLocation(pCompound.getString("technique"))));
+        this.setTechnique(JJKCursedTechniques.getValue(ResourceLocation.parse(pCompound.getString("technique"))));
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
         DomainExpansionEntity entity = this.getDomain();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+        return new ClientboundAddEntityPacket(this, tracker, entity == null ? 0 : entity.getId());
     }
 
     @Override

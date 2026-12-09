@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class HitenStaffRenderer extends GeoItemRenderer<HitenStaffItem> {
     public HitenStaffRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "hiten_staff")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hiten_staff")));
     }
 }

@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 
 public class InstantSpiritBodyOfDistortedKillingRenderer extends GeoArmorRenderer<InstantSpiritBodyOfDistortedKillingItem> {
     public InstantSpiritBodyOfDistortedKillingRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "armor/instant_spirit_body_of_distorted_killing")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "armor/instant_spirit_body_of_distorted_killing")));
     }
 }

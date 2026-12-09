@@ -15,6 +15,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
 public class GreatSerpentSegmentRenderer extends SegmentRenderer<GreatSerpentSegmentEntity> {
     public GreatSerpentSegmentRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "great_serpent_segment")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "great_serpent_segment")));
     }
 }

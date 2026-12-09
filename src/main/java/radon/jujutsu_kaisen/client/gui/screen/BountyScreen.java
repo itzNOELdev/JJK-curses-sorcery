@@ -21,7 +21,7 @@ import radon.jujutsu_kaisen.network.packet.c2s.RequestBountyCostC2SPacket;
 import radon.jujutsu_kaisen.network.packet.c2s.SetTojiBountyC2SPacket;
 
 public class BountyScreen extends AbstractContainerScreen<BountyMenu> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/container/bounty.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/container/bounty.png");
 
     private EditBox name;
 

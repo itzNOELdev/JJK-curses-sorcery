@@ -16,15 +16,15 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class ChimeraShadowGardenRenderer extends GeoEntityRenderer<ChimeraShadowGardenEntity> {
     public ChimeraShadowGardenRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "chimera_shadow_garden")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "chimera_shadow_garden")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, ChimeraShadowGardenEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, ChimeraShadowGardenEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
 
         poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 }

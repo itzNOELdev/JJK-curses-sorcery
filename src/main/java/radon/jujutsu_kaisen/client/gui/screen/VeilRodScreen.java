@@ -18,7 +18,7 @@ import radon.jujutsu_kaisen.menu.VeilRodMenu;
 import radon.jujutsu_kaisen.network.packet.c2s.SetVeilSizeC2SPacket;
 
 public class VeilRodScreen extends AbstractContainerScreen<VeilRodMenu> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/container/veil_rod.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/container/veil_rod.png");
 
     private ExtendedSlider sizeSlider;
 

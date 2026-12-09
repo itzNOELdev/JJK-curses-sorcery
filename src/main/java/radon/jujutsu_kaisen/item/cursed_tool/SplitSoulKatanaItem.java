@@ -6,9 +6,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import org.jetbrains.annotations.NotNull;
-import radon.jujutsu_kaisen.client.render.item.SplitSoulKatanaRenderer;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -25,7 +22,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.function.Consumer;
 
 public class SplitSoulKatanaItem extends CursedToolItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -69,19 +65,6 @@ public class SplitSoulKatanaItem extends CursedToolItem implements GeoItem {
     @Override
     public SorcererGrade getGrade() {
         return SorcererGrade.SPECIAL_GRADE;
-    }
-
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private SplitSoulKatanaRenderer renderer;
-
-            @Override
-            public @NotNull SplitSoulKatanaRenderer getCustomRenderer() {
-                if (this.renderer == null) this.renderer = new SplitSoulKatanaRenderer();
-                return this.renderer;
-            }
-        });
     }
 
     @Override

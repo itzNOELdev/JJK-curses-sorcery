@@ -16,7 +16,7 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class HeianSukunaEyesLayer extends GeoRenderLayer<HeianSukunaEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/heian_sukuna_eyes.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/heian_sukuna_eyes.png");
 
     public HeianSukunaEyesLayer(GeoRenderer<HeianSukunaEntity> entityRendererIn) {
         super(entityRendererIn);
@@ -31,7 +31,6 @@ public class HeianSukunaEyesLayer extends GeoRenderLayer<HeianSukunaEntity> {
         RenderType type = JJKRenderTypes.eyes(TEXTURE);
 
         this.getRenderer().reRender(this.getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, 15728640, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+                bufferSource.getBuffer(type), partialTick, 15728640, OverlayTexture.NO_OVERLAY, -1);
     }
 }

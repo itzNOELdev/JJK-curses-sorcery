@@ -97,11 +97,11 @@ public class MimicryData implements IMimicryData {
         this.copied.clear();
 
         for (Tag tag : nbt.getList("copied", Tag.TAG_STRING)) {
-            this.copied.add(JJKCursedTechniques.getValue(new ResourceLocation(tag.getAsString())));
+            this.copied.add(JJKCursedTechniques.getValue(ResourceLocation.parse(tag.getAsString())));
         }
 
         if (nbt.contains("current_copied")) {
-            this.currentCopied = JJKCursedTechniques.getValue(new ResourceLocation(nbt.getString("current_copied")));
+            this.currentCopied = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("current_copied")));
         }
     }
 }

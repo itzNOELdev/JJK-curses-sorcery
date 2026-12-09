@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.ability.ITransformation;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 
 public record TransformationRightClickC2SPacket(Ability ability) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<TransformationRightClickC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "transformation_right_click_serverbound"));
+    public static final CustomPacketPayload.Type<TransformationRightClickC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "transformation_right_click_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, TransformationRightClickC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             TransformationRightClickC2SPacket::ability,

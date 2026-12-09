@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.client.visual.visual.PerfectBodyVisual;
 import java.util.UUID;
 
 public record SyncMouthS2CPacket(UUID src) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncMouthS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_mouth_clientbound"));
+    public static final CustomPacketPayload.Type<SyncMouthS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_mouth_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncMouthS2CPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             SyncMouthS2CPacket::src,

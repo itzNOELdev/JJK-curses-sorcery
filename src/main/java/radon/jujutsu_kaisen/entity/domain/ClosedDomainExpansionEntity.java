@@ -27,6 +27,7 @@ import radon.jujutsu_kaisen.ability.DomainExpansion;
 import radon.jujutsu_kaisen.ability.IClosedDomain;
 import radon.jujutsu_kaisen.block.JJKBlocks;
 import radon.jujutsu_kaisen.block.base.ITemporaryBlockEntity;
+import radon.jujutsu_kaisen.block.base.TemporaryBlockEntity;
 import radon.jujutsu_kaisen.block.entity.DomainBlockEntity;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
@@ -184,7 +185,8 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
         else if (pos.getY() < center.getY()) block = blocks.get(HelperMethods.RANDOM.nextInt(blocks.size()));
         else block = JJKBlocks.DOMAIN_AIR.get();
 
-        this.level().setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, block.defaultBlockState(),
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE, existing);
 
         if (existing instanceof ITemporaryBlockEntity tmp) {
             previous = tmp.getOriginal();
@@ -299,8 +301,8 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     }
 
     @Override
-    public void onRemovedFromWorld() {
-        super.onRemovedFromWorld();
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
 
         if (this.level().isClientSide) return;
 
@@ -321,8 +323,8 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.refreshDimensions();
     }

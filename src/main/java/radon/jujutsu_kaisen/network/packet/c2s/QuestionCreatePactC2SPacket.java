@@ -26,7 +26,7 @@ import radon.jujutsu_kaisen.pact.Pact;
 import java.util.UUID;
 
 public record QuestionCreatePactC2SPacket(UUID identifier, Pact pact) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<QuestionCreatePactC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "question_create_pact_serverbound"));
+    public static final CustomPacketPayload.Type<QuestionCreatePactC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "question_create_pact_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, QuestionCreatePactC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             QuestionCreatePactC2SPacket::identifier,

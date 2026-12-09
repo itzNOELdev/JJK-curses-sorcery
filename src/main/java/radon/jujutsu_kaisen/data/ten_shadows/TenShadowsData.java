@@ -367,13 +367,13 @@ public class TenShadowsData implements ITenShadowsData {
         this.tamed.clear();
 
         for (Tag tag : nbt.getList("tamed", Tag.TAG_STRING)) {
-            this.tamed.add(new ResourceLocation(tag.getAsString()));
+            this.tamed.add(ResourceLocation.parse(tag.getAsString()));
         }
 
         this.dead.clear();
 
         for (Tag tag : nbt.getList("dead", Tag.TAG_STRING)) {
-            this.dead.add(new ResourceLocation(tag.getAsString()));
+            this.dead.add(ResourceLocation.parse(tag.getAsString()));
         }
 
         this.adapted.clear();

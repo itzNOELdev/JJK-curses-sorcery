@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.ClientWrapper;
 
 public record AddDimensionS2CPacket(ResourceKey<Level> key) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<AddDimensionS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "add_dimension_clientbound"));
+    public static final CustomPacketPayload.Type<AddDimensionS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "add_dimension_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, AddDimensionS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ResourceKey.streamCodec(Registries.DIMENSION),
             AddDimensionS2CPacket::key,

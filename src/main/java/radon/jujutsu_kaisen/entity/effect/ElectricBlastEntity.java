@@ -8,7 +8,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.EmittingLightningParticle;
+import radon.jujutsu_kaisen.particle.EmittingLightningParticleOptions;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.projectile.JujutsuProjectile;
@@ -88,7 +88,7 @@ public class ElectricBlastEntity extends JujutsuProjectile {
             double yOffset = radius * 0.75F * Math.sin(phi) * Math.sin(theta);
             double zOffset = radius * 0.75F * Math.cos(phi);
 
-            this.level().addParticle(new EmittingLightningParticle.Options(ParticleColors.getCursedEnergyColorBright(owner),
+            this.level().addParticle(new EmittingLightningParticleOptions(ParticleColors.getCursedEnergyColorBright(owner),
                             new Vec3(xOffset * 0.1F, yOffset * 0.1F, zOffset * 0.1F), radius * this.random.nextFloat(), 8),
                     center.x, center.y, center.z, 0.0D, 0.0D, 0.0D);
         }

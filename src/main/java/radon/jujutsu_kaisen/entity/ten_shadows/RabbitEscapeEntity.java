@@ -154,8 +154,8 @@ public class RabbitEscapeEntity extends TenShadowsSummon {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         LivingEntity owner = this.getOwner();
 

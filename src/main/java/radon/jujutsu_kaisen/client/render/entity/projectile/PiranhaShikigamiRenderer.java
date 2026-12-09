@@ -16,11 +16,11 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class PiranhaShikigamiRenderer extends GeoEntityRenderer<PiranhaShikigamiProjectile> {
     public PiranhaShikigamiRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "piranha_shikigami")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "piranha_shikigami")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, PiranhaShikigamiProjectile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, PiranhaShikigamiProjectile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         poseStack.translate(0.0F, animatable.getBbHeight() / 2, 0.0F);
 
         float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
@@ -29,6 +29,6 @@ public class PiranhaShikigamiRenderer extends GeoEntityRenderer<PiranhaShikigami
         poseStack.mulPose(Axis.YN.rotationDegrees(yaw));
         poseStack.mulPose(Axis.XN.rotationDegrees(pitch));
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 }

@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
-import radon.jujutsu_kaisen.client.particle.CursedEnergyParticle;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -38,7 +37,7 @@ public class Mission {
     }
 
     public Mission(CompoundTag nbt) {
-        this.dimension = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(nbt.getString("dimension")));
+        this.dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(nbt.getString("dimension")));
         this.type = MissionType.values()[nbt.getInt("type")];
         this.grade = MissionGrade.values()[nbt.getInt("grade")];
         this.pos = NbtUtils.readBlockPos(nbt, "pos").orElseThrow();

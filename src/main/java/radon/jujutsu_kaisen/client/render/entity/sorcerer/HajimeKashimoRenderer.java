@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.HajimeKashimoModel;
 import radon.jujutsu_kaisen.entity.sorcerer.HajimeKashimoEntity;
 
 public class HajimeKashimoRenderer extends HumanoidMobRenderer<HajimeKashimoEntity, HajimeKashimoModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/hajime_kashimo.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/hajime_kashimo.png");
 
     public HajimeKashimoRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new HajimeKashimoModel(pContext.bakeLayer(HajimeKashimoModel.LAYER)), 0.5F);

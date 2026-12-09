@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class SteelGauntletRenderer extends GeoItemRenderer<SteelGauntletItem> {
     public SteelGauntletRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "steel_gauntlet")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "steel_gauntlet")));
     }
 }

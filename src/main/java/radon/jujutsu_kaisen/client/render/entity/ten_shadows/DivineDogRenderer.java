@@ -11,13 +11,13 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class DivineDogRenderer extends GeoEntityRenderer<DivineDogEntity> {
     public DivineDogRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "divine_dog")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "divine_dog")));
     }
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull DivineDogEntity animatable) {
         ResourceLocation key = super.getTextureLocation(animatable);
-        return new ResourceLocation(key.getNamespace(), key.getPath().replace(".png",
+        return ResourceLocation.fromNamespaceAndPath(key.getNamespace(), key.getPath().replace(".png",
                 String.format("_%s.%s", animatable.getVariant().name().toLowerCase(), "png")));
     }
 }

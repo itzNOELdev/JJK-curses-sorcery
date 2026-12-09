@@ -1,6 +1,5 @@
 package radon.jujutsu_kaisen.ability.misc;
 
-
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,7 +7,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.VeilHandler;
@@ -24,7 +23,6 @@ import radon.jujutsu_kaisen.entity.IBarrier;
 import radon.jujutsu_kaisen.entity.IDomain;
 import radon.jujutsu_kaisen.entity.SimpleDomainEntity;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -104,10 +102,10 @@ public class SimpleDomain extends Summon<SimpleDomainEntity> {
         return ConfigHolder.SERVER.simpleDomainCost.get();
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
-        public static void onLivingHurt(LivingHurtEvent event) {
+        public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             if (!(event.getSource() instanceof JJKDamageSources.JujutsuDamageSource)) return;
 
             LivingEntity victim = event.getEntity();

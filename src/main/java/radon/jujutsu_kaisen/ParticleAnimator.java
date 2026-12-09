@@ -4,8 +4,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import radon.jujutsu_kaisen.client.particle.EmittingLightningParticle;
-import radon.jujutsu_kaisen.client.particle.TravelParticle;
+import radon.jujutsu_kaisen.particle.EmittingLightningParticleOptions;
+import radon.jujutsu_kaisen.particle.TravelParticleOptions;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.function.Supplier;
@@ -22,7 +22,7 @@ public class ParticleAnimator {
             Vec3 start = center.add(direction.scale(startRadius.get()));
             Vec3 end = center.add(direction.scale(stopRadius.get()));
 
-            level.addParticle(new TravelParticle.Options(end, color, scale.get(), opacity, glow, fade,
+            level.addParticle(new TravelParticleOptions(end, color, scale.get(), opacity, glow, fade,
                     lifetime), true, start.x, start.y, start.z, 0.0D, 0.0D, 0.0D);
         }
     }
@@ -35,7 +35,7 @@ public class ParticleAnimator {
             Vec3 direction = new Vec3(Math.sin(phi) * Math.cos(theta), Math.sin(phi) * Math.sin(theta), Math.cos(phi));
             Vec3 offset = center.add(direction.scale(radius));
 
-            level.addParticle(new EmittingLightningParticle.Options(color, direction, scale.get(), lifetime),
+            level.addParticle(new EmittingLightningParticleOptions(color, direction, scale.get(), lifetime),
                     true, offset.x, offset.y, offset.z, 0.0D, 0.0D, 0.0D);
         }
     }
@@ -49,7 +49,7 @@ public class ParticleAnimator {
                     .zRot(roll * Mth.DEG_TO_RAD)
                     .xRot(pitch * Mth.DEG_TO_RAD)
                     .yRot(yaw * Mth.DEG_TO_RAD));
-            level.addParticle(new TravelParticle.Options(pos, color, scale, 1.0F, true, true, 1),
+            level.addParticle(new TravelParticleOptions(pos, color, scale, 1.0F, true, true, 1),
                     true, pos.x, pos.y, pos.z, 0.0D, 0.0D, 0.0D);
         }
     }

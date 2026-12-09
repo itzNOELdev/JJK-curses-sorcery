@@ -21,7 +21,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.*;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class CurseManipulationEventHandler {
     private static final Map<CursedSpirit, Integer> curses = new HashMap<>();
 

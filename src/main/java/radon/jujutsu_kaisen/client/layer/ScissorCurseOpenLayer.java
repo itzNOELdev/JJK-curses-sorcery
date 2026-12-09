@@ -15,7 +15,7 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class ScissorCurseOpenLayer extends GeoRenderLayer<KuchisakeOnnaEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/kuchisake_onna_open.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/kuchisake_onna_open.png");
 
     public ScissorCurseOpenLayer(GeoRenderer<KuchisakeOnnaEntity> entityRendererIn) {
         super(entityRendererIn);
@@ -32,7 +32,6 @@ public class ScissorCurseOpenLayer extends GeoRenderLayer<KuchisakeOnnaEntity> {
         RenderType type = RenderType.entityCutoutNoCull(TEXTURE);
 
         this.getRenderer().reRender(this.getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY, -1);
     }
 }

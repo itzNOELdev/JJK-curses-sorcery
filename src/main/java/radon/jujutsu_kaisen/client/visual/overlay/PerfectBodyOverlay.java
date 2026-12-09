@@ -95,10 +95,9 @@ public class PerfectBodyOverlay implements IOverlay {
 
     @Override
     public <T extends LivingEntity> void render(T entity, ClientVisualHandler.ClientData client, ResourceLocation texture, EntityModel<T> model, PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
-        VertexConsumer overlay = buffer.getBuffer(RenderType.entityCutoutNoCull(new ResourceLocation(JujutsuKaisen.MOD_ID,
+        VertexConsumer overlay = buffer.getBuffer(RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
                 String.format("textures/overlay/mouth_%d.png", client.mouth + 1))));
-        model.renderToBuffer(poseStack, overlay, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+        model.renderToBuffer(poseStack, overlay, packedLight, OverlayTexture.NO_OVERLAY);
 
         if (!(model instanceof PlayerModel<T> humanoid)) return;
 

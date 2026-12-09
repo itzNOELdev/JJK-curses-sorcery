@@ -16,15 +16,15 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class SelfEmbodimentOfPerfectionRenderer extends GeoEntityRenderer<SelfEmbodimentOfPerfectionEntity> {
     public SelfEmbodimentOfPerfectionRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "self_embodiment_of_perfection")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "self_embodiment_of_perfection")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, SelfEmbodimentOfPerfectionEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, SelfEmbodimentOfPerfectionEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
 
         poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 }

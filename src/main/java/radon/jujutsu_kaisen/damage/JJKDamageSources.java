@@ -17,11 +17,11 @@ import radon.jujutsu_kaisen.ability.Ability;
 import javax.annotation.Nullable;
 
 public class JJKDamageSources {
-    public static final ResourceKey<DamageType> JUJUTSU = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "jujutsu"));
-    public static final ResourceKey<DamageType> WORLD_SLASH = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "world_slash"));
-    public static final ResourceKey<DamageType> SOUL = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "soul"));
-    public static final ResourceKey<DamageType> SELF = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "self"));
-    public static final ResourceKey<DamageType> SPLIT_SOUL_KATANA = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "split_soul_katana"));
+    public static final ResourceKey<DamageType> JUJUTSU = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jujutsu"));
+    public static final ResourceKey<DamageType> WORLD_SLASH = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "world_slash"));
+    public static final ResourceKey<DamageType> SOUL = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "soul"));
+    public static final ResourceKey<DamageType> SELF = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "self"));
+    public static final ResourceKey<DamageType> SPLIT_SOUL_KATANA = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "split_soul_katana"));
 
     public static JujutsuDamageSource jujutsuAttack(LivingEntity source, @Nullable Ability ability) {
         RegistryAccess registry = source.registryAccess();

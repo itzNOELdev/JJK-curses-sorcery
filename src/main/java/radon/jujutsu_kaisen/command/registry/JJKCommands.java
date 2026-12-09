@@ -7,7 +7,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.command.*;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class JJKCommands {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {

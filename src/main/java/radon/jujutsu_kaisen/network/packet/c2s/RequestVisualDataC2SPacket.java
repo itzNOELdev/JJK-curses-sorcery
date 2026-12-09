@@ -22,7 +22,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.ReceiveVisualDataS2CPacket;
 import java.util.UUID;
 
 public record RequestVisualDataC2SPacket(UUID src) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<RequestVisualDataC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "request_visual_data_serverbound"));
+    public static final CustomPacketPayload.Type<RequestVisualDataC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "request_visual_data_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RequestVisualDataC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             RequestVisualDataC2SPacket::src,

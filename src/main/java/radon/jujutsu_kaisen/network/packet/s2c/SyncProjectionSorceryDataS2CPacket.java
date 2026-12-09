@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.projection_sorcery.IProjectionSorceryData;
 
 public record SyncProjectionSorceryDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncProjectionSorceryDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_projection_sorcery_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncProjectionSorceryDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_projection_sorcery_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncProjectionSorceryDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncProjectionSorceryDataS2CPacket::nbt,

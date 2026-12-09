@@ -1,7 +1,7 @@
 package radon.jujutsu_kaisen.event;
 
-
-import net.minecraft.world.InteractionHand;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,8 +13,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
+import net.minecraft.world.item.enchantment.Enchantments;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -26,10 +25,9 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 import top.theillusivec4.curios.api.event.CurioCanEquipEvent;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
-
 import java.util.Optional;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class CuriosEventHandler {
     @SubscribeEvent
     public static void onCuriosEquip(CurioCanEquipEvent event) {
@@ -49,10 +47,10 @@ public class CuriosEventHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
         LivingEntity victim = event.getEntity();
 
-        if (victim.level().isClientSide) return;
+        if (!(victim.level() instanceof ServerLevel level)) return;
 
         DamageSource source = event.getSource();
 
@@ -74,36 +72,23 @@ public class CuriosEventHandler {
 
         ICuriosItemHandler inventory = optional.get();
 
-        Optional<SlotResult> rightHand = inventory.findCurio("right_hand", 0);
-        Optional<SlotResult> leftHand = inventory.findCurio("left_hand", 0);
+        String handSlot = attacker.getMainArm() == HumanoidArm.RIGHT ? "right_hand" : "left_hand";
+        ItemStack stack = inventory.findCurio(handSlot, 0).map(SlotResult::stack).orElse(ItemStack.EMPTY);
+        if (stack.isEmpty()) return;
 
-        ItemStack stack;
+        event.setAmount(EnchantmentHelper.modifyDamage(level, stack, victim, source, event.getAmount()));
 
-        if (attacker.getMainArm() == HumanoidArm.RIGHT) {
-            stack = rightHand.isPresent() ? rightHand.get().stack() : ItemStack.EMPTY;
-        } else {
-            stack = leftHand.isPresent() ? leftHand.get().stack() : ItemStack.EMPTY;
-        }
-
-        event.setAmount(event.getAmount() + EnchantmentHelper.getDamageBonus(stack, victim.getType()));
-
-        if (attacker instanceof Player player) {
-            if (!attacker.level().isClientSide && !stack.isEmpty()) {
-                ItemStack copy = stack.copy();
-                stack.hurtEnemy(victim, player);
-
-                if (stack.isEmpty()) {
-                    EventHooks.onPlayerDestroyItem(player, copy, InteractionHand.MAIN_HAND);
-                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                }
-            }
+        if (attacker instanceof Player player && stack.hurtEnemy(victim, player)) {
+            stack.postHurtEnemy(victim, player);
         }
 
         if (victim instanceof Player player) {
             ItemStack using = player.isUsingItem() ? player.getUseItem() : ItemStack.EMPTY;
 
-            if (!stack.isEmpty() && !using.isEmpty() && stack.getItem() instanceof AxeItem && using.is(Items.SHIELD)) {
-                float f = 0.25F + (float) EnchantmentHelper.getBlockEfficiency(attacker) * 0.05F;
+            if (stack.getItem() instanceof AxeItem && using.is(Items.SHIELD)) {
+                var efficiency = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(Enchantments.EFFICIENCY);
+                int efficiencyLevel = efficiency.map(enchantment -> EnchantmentHelper.getEnchantmentLevel(enchantment, attacker)).orElse(0);
+                float f = 0.25F + efficiencyLevel * 0.05F;
 
                 if (HelperMethods.RANDOM.nextFloat() < f) {
                     player.getCooldowns().addCooldown(Items.SHIELD, 100);

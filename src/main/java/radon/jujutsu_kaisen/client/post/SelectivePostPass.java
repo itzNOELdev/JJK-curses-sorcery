@@ -55,13 +55,12 @@ public class SelectivePostPass extends PostPass {
         this.effect.apply();
         this.outTarget.bindWrite(false);
 
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        builder.vertex(0.0D, 0.0D, 500.0D).endVertex();
-        builder.vertex(f, 0.0D, 500.0D).endVertex();
-        builder.vertex(f, f1, 500.0D).endVertex();
-        builder.vertex(0.0D, f1, 500.0D).endVertex();
-        BufferUploader.draw(builder.end());
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        builder.addVertex(0.0F, 0.0F, 500.0F);
+        builder.addVertex(f, 0.0F, 500.0F);
+        builder.addVertex(f, f1, 500.0F);
+        builder.addVertex(0.0F, f1, 500.0F);
+        BufferUploader.draw(builder.buildOrThrow());
 
         this.effect.clear();
         this.outTarget.unbindWrite();

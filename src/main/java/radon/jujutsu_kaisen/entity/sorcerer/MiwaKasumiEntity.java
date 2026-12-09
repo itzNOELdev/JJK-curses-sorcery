@@ -48,8 +48,8 @@ public class MiwaKasumiEntity extends SorcererEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(JJKItems.RED_HANDLE_KATANA.get()));
     }

@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.IAttack;
 import radon.jujutsu_kaisen.ability.IToggled;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.LightningParticle;
+import radon.jujutsu_kaisen.particle.LightningParticleOptions;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
@@ -96,7 +96,7 @@ public class NueLightning extends Ability implements IToggled, IAttack {
                 double offsetX = HelperMethods.RANDOM.nextGaussian() * 1.5D;
                 double offsetY = HelperMethods.RANDOM.nextGaussian() * 1.5D;
                 double offsetZ = HelperMethods.RANDOM.nextGaussian() * 1.5D;
-                ((ServerLevel) owner.level()).sendParticles(new LightningParticle.Options(ParticleColors.PURPLE_LIGHTNING, 0.5F, 1),
+                ((ServerLevel) owner.level()).sendParticles(new LightningParticleOptions(ParticleColors.PURPLE_LIGHTNING, 0.5F, 1),
                         target.getX() + offsetX, target.getY() + offsetY, target.getZ() + offsetZ,
                         0, 0.0D, 0.0D, 0.0D, 0.0D);
             }

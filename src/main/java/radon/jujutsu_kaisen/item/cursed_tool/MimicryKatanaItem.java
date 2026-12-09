@@ -70,7 +70,7 @@ public class MimicryKatanaItem extends KatanaItem {
         pTooltipComponents.add(Component.translatable(String.format("item.%s.mimicry_katana.technique", JujutsuKaisen.MOD_ID), technique.getName().copy().withStyle(ChatFormatting.DARK_PURPLE)));
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
         public static void onAbilityTrigger(AbilityTriggerEvent.Post event) {

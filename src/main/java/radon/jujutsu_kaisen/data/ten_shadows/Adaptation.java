@@ -24,10 +24,10 @@ public class Adaptation {
     }
 
     public Adaptation(CompoundTag nbt) {
-        this.key = new ResourceLocation(nbt.getString("name"));
+        this.key = ResourceLocation.parse(nbt.getString("name"));
 
         if (nbt.contains("technique")) {
-            this.ability = JJKAbilities.getValue(new ResourceLocation(nbt.getString("technique")));
+            this.ability = JJKAbilities.getValue(ResourceLocation.parse(nbt.getString("technique")));
         }
     }
 

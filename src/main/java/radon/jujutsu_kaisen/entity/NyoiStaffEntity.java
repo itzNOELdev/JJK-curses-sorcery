@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -20,8 +21,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import radon.jujutsu_kaisen.client.particle.CursedEnergyParticle;
-import radon.jujutsu_kaisen.client.particle.LightningParticle;
+import radon.jujutsu_kaisen.particle.CursedEnergyParticleOptions;
+import radon.jujutsu_kaisen.particle.LightningParticleOptions;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
@@ -98,7 +99,7 @@ public class NyoiStaffEntity extends Entity {
             double y = this.getY() + this.random.nextDouble() * (this.getBbHeight());
             double z = this.getZ() + (this.random.nextDouble() - 0.5D) * (this.getBbWidth() * 1.25F);
             double speed = (this.getBbHeight() * 0.1F) * this.random.nextDouble();
-            this.level().addParticle(new CursedEnergyParticle.Options(ParticleColors.getCursedEnergyColor(owner), this.getBbWidth() * 0.5F,
+            this.level().addParticle(new CursedEnergyParticleOptions(ParticleColors.getCursedEnergyColor(owner), this.getBbWidth() * 0.5F,
                     0.2F, 16), x, y, z, 0.0D, speed, 0.0D);
         }
 
@@ -106,7 +107,7 @@ public class NyoiStaffEntity extends Entity {
             double x = this.getX() + (this.random.nextDouble() - 0.5D) * (this.getBbWidth() * 2);
             double y = this.getY() + this.random.nextDouble() * (this.getBbHeight() * 1.25F);
             double z = this.getZ() + (this.random.nextDouble() - 0.5D) * (this.getBbWidth() * 2);
-            this.level().addParticle(new LightningParticle.Options(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
+            this.level().addParticle(new LightningParticleOptions(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
                     x, y, z, 0.0D, 0.0D, 0.0D);
         }
     }
@@ -155,9 +156,9 @@ public class NyoiStaffEntity extends Entity {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
         Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+        return new ClientboundAddEntityPacket(this, tracker, entity == null ? 0 : entity.getId());
     }
 
     @Override

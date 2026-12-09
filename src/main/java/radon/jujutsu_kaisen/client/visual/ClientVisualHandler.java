@@ -34,7 +34,7 @@ import radon.jujutsu_kaisen.network.packet.c2s.RequestVisualDataC2SPacket;
 
 import java.util.*;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
 public class ClientVisualHandler {
     private static final Map<UUID, ClientData> synced = new HashMap<>();
 
@@ -157,12 +157,12 @@ public class ClientVisualHandler {
         }
 
         public void deserializeNBT(CompoundTag nbt) {
-            this.channeled = nbt.contains("channeled") ? JJKAbilities.getValue(new ResourceLocation(nbt.getString("channeled"))) : null;
+            this.channeled = nbt.contains("channeled") ? JJKAbilities.getValue(ResourceLocation.parse(nbt.getString("channeled"))) : null;
 
             this.toggled = new HashSet<>();
 
             for (Tag key : nbt.getList("toggled", Tag.TAG_STRING)) {
-                this.toggled.add(JJKAbilities.getValue(new ResourceLocation(key.getAsString())));
+                this.toggled.add(JJKAbilities.getValue(ResourceLocation.parse(key.getAsString())));
             }
 
             this.traits = new HashSet<>();
@@ -174,7 +174,7 @@ public class ClientVisualHandler {
             this.techniques = new HashSet<>();
 
             for (Tag key : nbt.getList("techniques", Tag.TAG_STRING)) {
-                this.techniques.add(JJKCursedTechniques.getValue(new ResourceLocation(key.getAsString())));
+                this.techniques.add(JJKCursedTechniques.getValue(ResourceLocation.parse(key.getAsString())));
             }
 
             this.type = JujutsuType.values()[nbt.getInt("type")];

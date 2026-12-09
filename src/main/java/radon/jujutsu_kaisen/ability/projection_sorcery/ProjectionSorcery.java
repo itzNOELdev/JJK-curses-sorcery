@@ -1,6 +1,5 @@
 package radon.jujutsu_kaisen.ability.projection_sorcery;
 
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
@@ -32,8 +31,8 @@ import radon.jujutsu_kaisen.ability.IChanneled;
 import radon.jujutsu_kaisen.ability.IDurationable;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.MirageParticle;
-import radon.jujutsu_kaisen.client.particle.ProjectionParticle;
+import radon.jujutsu_kaisen.particle.MirageParticleOptions;
+import radon.jujutsu_kaisen.particle.ProjectionParticleOptions;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -46,7 +45,6 @@ import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.ParticleUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -153,7 +151,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
                 data.addFrame(middle, middleYaw);
 
                 if (owner instanceof ServerPlayer player) {
-                    ParticleUtil.sendParticle(player, new ProjectionParticle.Options(owner.getId(), middleYaw), false, middle.x, middle.y, middle.z,
+                    ParticleUtil.sendParticle(player, new ProjectionParticleOptions(owner.getId(), middleYaw), false, middle.x, middle.y, middle.z,
                             0.0D, 0.0D, 0.0D);
                 }
             }
@@ -163,7 +161,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
         data.addFrame(next, nextYaw);
 
         if (owner instanceof ServerPlayer player) {
-            ParticleUtil.sendParticle(player, new ProjectionParticle.Options(owner.getId(), nextYaw), false, next.x, next.y, next.z,
+            ParticleUtil.sendParticle(player, new ProjectionParticleOptions(owner.getId(), nextYaw), false, next.x, next.y, next.z,
                     0.0D, 0.0D, 0.0D);
         }
     }
@@ -224,7 +222,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
                     return;
                 }
                 if (owner.level() instanceof ServerLevel level) {
-                    level.sendParticles(new MirageParticle.Options(owner.getId()), owner.getX(), owner.getY(), owner.getZ(),
+                    level.sendParticles(new MirageParticleOptions(owner.getId()), owner.getX(), owner.getY(), owner.getZ(),
                             0, 0.0D, 0.0D, 0.0D, 1.0D);
                 }
                 AABB bounds = owner.getBoundingBox().inflate(2.0D);
@@ -262,10 +260,10 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
         }
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
-        public static void onLivingHurt(LivingHurtEvent event) {
+        public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             DamageSource source = event.getSource();
             if (!(source.getEntity() instanceof LivingEntity attacker)) return;
 

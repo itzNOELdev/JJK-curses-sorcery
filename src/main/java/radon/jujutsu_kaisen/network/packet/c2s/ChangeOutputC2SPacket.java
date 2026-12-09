@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 
 public record ChangeOutputC2SPacket(int direction) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<ChangeOutputC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "change_output_serverbound"));
+    public static final CustomPacketPayload.Type<ChangeOutputC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "change_output_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, ChangeOutputC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,
             ChangeOutputC2SPacket::direction,

@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.item.registry.JJKItems;
 import radon.jujutsu_kaisen.menu.AltarMenu;
 
 public class AltarScreen extends ItemCombinerScreen<AltarMenu> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/container/altar.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/container/altar.png");
 
     public AltarScreen(AltarMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle, TEXTURE);

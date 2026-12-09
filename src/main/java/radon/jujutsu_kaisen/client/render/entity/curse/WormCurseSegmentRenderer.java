@@ -10,6 +10,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
 public class WormCurseSegmentRenderer extends SegmentRenderer<WormCurseSegmentEntity> {
     public WormCurseSegmentRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "worm_curse_segment")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "worm_curse_segment")));
     }
 }

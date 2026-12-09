@@ -23,7 +23,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.SetOverlayMessageS2CPacket;
 import radon.jujutsu_kaisen.network.packet.s2c.TriggerAbilityS2CPacket;
 
 public record TriggerAbilityC2SPacket(Ability ability) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<TriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "trigger_ability_serverbound"));
+    public static final CustomPacketPayload.Type<TriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "trigger_ability_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, TriggerAbilityC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             TriggerAbilityC2SPacket::ability,

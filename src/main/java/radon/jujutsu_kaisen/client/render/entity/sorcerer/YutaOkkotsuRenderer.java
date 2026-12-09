@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.YutaOkkotsuModel;
 import radon.jujutsu_kaisen.entity.sorcerer.YutaOkkotsuEntity;
 
 public class YutaOkkotsuRenderer extends HumanoidMobRenderer<YutaOkkotsuEntity, YutaOkkotsuModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/yuta_okkotsu.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/yuta_okkotsu.png");
 
     public YutaOkkotsuRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new YutaOkkotsuModel(pContext.bakeLayer(YutaOkkotsuModel.LAYER)), 0.5F);

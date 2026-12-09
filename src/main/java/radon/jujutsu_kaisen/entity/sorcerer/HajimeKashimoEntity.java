@@ -51,8 +51,8 @@ public class HajimeKashimoEntity extends SorcererEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(JJKItems.NYOI_STAFF.get()));
     }

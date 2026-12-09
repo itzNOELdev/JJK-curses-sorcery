@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.TogeInumakiModel;
 import radon.jujutsu_kaisen.entity.sorcerer.TogeInumakiEntity;
 
 public class TogeInumakiRenderer extends HumanoidMobRenderer<TogeInumakiEntity, TogeInumakiModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/toge_inumaki.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/toge_inumaki.png");
 
     public TogeInumakiRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new TogeInumakiModel(pContext.bakeLayer(TogeInumakiModel.LAYER)), 0.5F);

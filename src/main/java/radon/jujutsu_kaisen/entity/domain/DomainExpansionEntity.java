@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.domain;
 
 
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -74,8 +75,8 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         if (this.level().isClientSide) return;
 
@@ -119,7 +120,7 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
         if (pCompound.hasUUID("owner")) {
             this.ownerUUID = pCompound.getUUID("owner");
         }
-        this.ability = (DomainExpansion) JJKAbilities.getValue(new ResourceLocation(pCompound.getString("ability")));
+        this.ability = (DomainExpansion) JJKAbilities.getValue(ResourceLocation.parse(pCompound.getString("ability")));
         this.first = pCompound.getBoolean("first");
         this.setTime(pCompound.getInt("time"));
         this.instant = pCompound.getBoolean("instant");
@@ -250,9 +251,9 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
         LivingEntity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+        return new ClientboundAddEntityPacket(this, tracker, entity == null ? 0 : entity.getId());
     }
 
     @Override

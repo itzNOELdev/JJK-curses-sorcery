@@ -32,8 +32,8 @@ public class MalevolentShrineEntity extends OpenDomainExpansionEntity implements
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         for (LivingEntity entity : this.getAffected()) {
             if (!(entity instanceof ServerPlayer player)) continue;

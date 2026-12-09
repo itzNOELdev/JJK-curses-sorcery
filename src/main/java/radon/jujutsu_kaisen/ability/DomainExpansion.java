@@ -221,7 +221,7 @@ public abstract class DomainExpansion extends Ability implements IToggled {
 
     @Override
     public ResourceLocation getIcon(LivingEntity owner) {
-        return new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/ability/domain_expansion.png");
+        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/ability/domain_expansion.png");
     }
 
     @Nullable

@@ -10,11 +10,11 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class KatanaRenderer extends GeoItemRenderer<KatanaItem> {
     public KatanaRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "katana")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "katana")));
     }
 
     @Override
     public ResourceLocation getTextureLocation(KatanaItem animatable) {
-        return new ResourceLocation(JujutsuKaisen.MOD_ID, String.format("textures/item/%s.png", BuiltInRegistries.ITEM.getKey(animatable).getPath()));
+        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/item/%s.png", BuiltInRegistries.ITEM.getKey(animatable).getPath()));
     }
 }

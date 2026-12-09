@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
-import radon.jujutsu_kaisen.client.particle.TravelParticle;
+import radon.jujutsu_kaisen.particle.TravelParticleOptions;
 import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
 import radon.jujutsu_kaisen.client.visual.base.IVisual;
 import radon.jujutsu_kaisen.util.HelperMethods;
@@ -33,7 +33,7 @@ public class AzureGlideVisual implements IVisual {
             Vec3 start = center.add(direction.multiply(entity.getBbWidth() / 2.0F, entity.getBbHeight() / 2, entity.getBbWidth() / 2.0F));
             Vec3 end = start.add(direction.scale(0.1D));
 
-            entity.level().addParticle(new TravelParticle.Options(end, ParticleColors.LIGHT_BLUE, entity.getBbWidth() * 0.5F, 0.25F, true, true, 20),
+            entity.level().addParticle(new TravelParticleOptions(end, ParticleColors.LIGHT_BLUE, entity.getBbWidth() * 0.5F, 0.25F, true, true, 20),
                     start.x, start.y, start.z, 0.0D, 0.0D, 0.0D);
         }
     }

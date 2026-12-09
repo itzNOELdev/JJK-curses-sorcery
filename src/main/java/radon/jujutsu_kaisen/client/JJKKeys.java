@@ -29,7 +29,7 @@ public class JJKKeys {
     public static KeyMapping DASH = createKeyMapping("dash",
             InputConstants.KEY_G);
     public static KeyMapping OPEN_JUJUTSU_MENU = createKeyMapping("open_jujutsu_menu",
-            InputConstants.KEY_P);
+            InputConstants.KEY_J);
     public static KeyMapping INCREASE_OUTPUT = createKeyMapping("increase_output",
             InputConstants.KEY_UP);
     public static KeyMapping DECREASE_OUTPUT = createKeyMapping("decrease_output",

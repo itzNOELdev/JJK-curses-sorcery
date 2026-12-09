@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.chant.IChantData;
 
 public record RemoveChantC2SPacket(Ability ability, String chant) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<RemoveChantC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "remove_chant_serverbound"));
+    public static final CustomPacketPayload.Type<RemoveChantC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "remove_chant_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RemoveChantC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             RemoveChantC2SPacket::ability,

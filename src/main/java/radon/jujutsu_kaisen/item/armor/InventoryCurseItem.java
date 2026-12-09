@@ -1,7 +1,6 @@
 package radon.jujutsu_kaisen.item.armor;
 
 
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -9,7 +8,6 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
@@ -17,12 +15,11 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import radon.jujutsu_kaisen.client.render.item.armor.InventoryCurseRenderer;
 import radon.jujutsu_kaisen.item.registry.JJKDataComponentTypes;
 import radon.jujutsu_kaisen.sound.JJKSounds;
+import radon.jujutsu_kaisen.util.CuriosUtil;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -31,9 +28,7 @@ import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class InventoryCurseItem extends ArmorItem implements GeoItem, MenuProvider, ICurioItem {
     private static final int CAPACITY = 9;
@@ -46,22 +41,8 @@ public class InventoryCurseItem extends ArmorItem implements GeoItem, MenuProvid
 
     @NotNull
     @Override
-    public ICurio.DropRule getDropRule(SlotContext slotContext, DamageSource source, int lootingLevel, boolean recentlyHit, ItemStack stack) {
-        return slotContext.entity() instanceof Player ? ICurioItem.super.getDropRule(slotContext, source, lootingLevel, recentlyHit, stack) : ICurio.DropRule.DESTROY;
-    }
-
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private InventoryCurseRenderer renderer;
-
-            @Override
-            public @NotNull HumanoidModel<?> getHumanoidArmorModel(@NotNull LivingEntity livingEntity, @NotNull ItemStack itemStack, @NotNull EquipmentSlot equipmentSlot, @NotNull HumanoidModel<?> original) {
-                if (this.renderer == null) this.renderer = new InventoryCurseRenderer();
-                this.renderer.prepForRender(livingEntity, itemStack, equipmentSlot, original);
-                return this.renderer;
-            }
-        });
+    public ICurio.DropRule getDropRule(SlotContext slotContext, DamageSource source, boolean recentlyHit, ItemStack stack) {
+        return slotContext.entity() instanceof Player ? ICurioItem.super.getDropRule(slotContext, source, recentlyHit, stack) : ICurio.DropRule.DESTROY;
     }
 
     @Override
@@ -82,23 +63,32 @@ public class InventoryCurseItem extends ArmorItem implements GeoItem, MenuProvid
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int pContainerId, @NotNull net.minecraft.world.entity.player.Inventory pPlayerInventory, @NotNull Player pPlayer) {
-        ItemStack chest = pPlayer.getItemBySlot(EquipmentSlot.CHEST);
+        ItemStack chest = this.getEquippedStack(pPlayer);
         List<ItemStack> inventory = chest.get(JJKDataComponentTypes.HIDDEN_INVENTORY);
-
         if (inventory == null) return null;
 
-        SimpleContainer container = new SimpleContainer(CAPACITY);
+        SimpleContainer container = new SimpleContainer(CAPACITY) {
+            @Override
+            public boolean stillValid(Player player) {
+                return InventoryCurseItem.this.getEquippedStack(player) == chest;
+            }
+        };
 
-        for (ItemStack stack : inventory) {
-            container.addItem(stack);
+        for (int slot = 0; slot < Math.min(CAPACITY, inventory.size()); slot++) {
+            container.setItem(slot, inventory.get(slot).copy());
         }
 
-        chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, container.getItems());
+        container.addListener(pContainer -> {
+            chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, container.getItems().stream().map(ItemStack::copy).toList());
+            pPlayer.level().playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(),
+                    JJKSounds.SWALLOW.get(), SoundSource.MASTER, 1.0F, 1.0F);
+        });
 
-        container.addListener(pContainer ->
-                pPlayer.level().playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(),
-                        JJKSounds.SWALLOW.get(), SoundSource.MASTER, 1.0F, 1.0F));
+        return new ChestMenu(MenuType.GENERIC_9x1, pContainerId, pPlayerInventory, container, 1);
+    }
 
-        return new ChestMenu(MenuType.GENERIC_9x1, pContainerId, pPlayerInventory, container, container.getContainerSize() / CAPACITY);
+    private ItemStack getEquippedStack(Player player) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        return chest.is(this) ? chest : CuriosUtil.findSlot(player, "body");
     }
 }

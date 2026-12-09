@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.AoiTodoModel;
 import radon.jujutsu_kaisen.entity.sorcerer.AoiTodoEntity;
 
 public class AoiTodoRenderer extends HumanoidMobRenderer<AoiTodoEntity, AoiTodoModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/aoi_todo.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/aoi_todo.png");
 
     public AoiTodoRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new AoiTodoModel(pContext.bakeLayer(AoiTodoModel.LAYER)), 0.5F);

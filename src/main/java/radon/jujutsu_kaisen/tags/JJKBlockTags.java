@@ -8,5 +8,5 @@ import net.minecraft.world.level.block.Block;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 
 public class JJKBlockTags {
-    public static final TagKey<Block> INCORRECT_FOR_CURSED_TOOL = BlockTags.create(new ResourceLocation(JujutsuKaisen.MOD_ID, "incorrect_for_cursed_tool"));
+    public static final TagKey<Block> INCORRECT_FOR_CURSED_TOOL = BlockTags.create(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "incorrect_for_cursed_tool"));
 }

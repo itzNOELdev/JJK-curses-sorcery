@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.effect.FireBeamEntity;
 
 public class FireBeamModel extends EntityModel<FireBeamEntity> {
-    public static final ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "fire_beam"), "main");
+    public static final ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "fire_beam"), "main");
 
     private final ModelPart body1;
     private final ModelPart body2;
@@ -53,11 +53,11 @@ public class FireBeamModel extends EntityModel<FireBeamEntity> {
     }
 
     @Override
-    public void renderToBuffer(@NotNull PoseStack pPoseStack, @NotNull VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {
-        this.body4.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-        this.body3.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-        this.body2.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-        this.body1.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+    public void renderToBuffer(@NotNull PoseStack pPoseStack, @NotNull VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, int color) {
+        this.body4.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
+        this.body3.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
+        this.body2.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
+        this.body1.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
     }
 
     private void setScale(ModelPart part, float xScale, float yScale, float zScale) {

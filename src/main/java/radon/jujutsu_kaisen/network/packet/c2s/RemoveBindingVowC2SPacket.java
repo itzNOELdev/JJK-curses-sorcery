@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.contract.IContractData;
 
 public record RemoveBindingVowC2SPacket(BindingVow vow) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<RemoveBindingVowC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "remove_binding_vow_serverbound"));
+    public static final CustomPacketPayload.Type<RemoveBindingVowC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "remove_binding_vow_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RemoveBindingVowC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKBindingVows.BINDING_VOW_KEY),
             RemoveBindingVowC2SPacket::vow,

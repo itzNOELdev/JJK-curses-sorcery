@@ -237,8 +237,8 @@ public class MahoragaEntity extends TenShadowsSummon {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         if (this.isTame()) {
             LivingEntity owner = this.getOwner();
@@ -278,8 +278,8 @@ public class MahoragaEntity extends TenShadowsSummon {
     }
 
     @Override
-    public void onRemovedFromWorld() {
-        super.onRemovedFromWorld();
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
 
         if (!this.isTame()) return;
 

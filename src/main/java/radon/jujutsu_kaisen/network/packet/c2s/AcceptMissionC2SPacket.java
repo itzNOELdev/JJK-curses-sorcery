@@ -35,7 +35,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public record AcceptMissionC2SPacket(BlockPos pos) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<AcceptMissionC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "accept_mission_serverbound"));
+    public static final CustomPacketPayload.Type<AcceptMissionC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "accept_mission_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, AcceptMissionC2SPacket> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC,
             AcceptMissionC2SPacket::pos,

@@ -8,7 +8,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.util.RenderUtil;
 
 public class CumRenderLayer extends DomainRenderLayer {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/domain/cum.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/domain/cum.png");
 
     @Override
     protected ResourceLocation getTexture() {

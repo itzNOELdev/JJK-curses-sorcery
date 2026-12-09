@@ -16,7 +16,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 
 public record UnlockAbilityC2SPacket(ResourceLocation key) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<UnlockAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "unlock_ability_serverbound"));
+    public static final CustomPacketPayload.Type<UnlockAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "unlock_ability_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, UnlockAbilityC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ResourceLocation.STREAM_CODEC,
             UnlockAbilityC2SPacket::key,

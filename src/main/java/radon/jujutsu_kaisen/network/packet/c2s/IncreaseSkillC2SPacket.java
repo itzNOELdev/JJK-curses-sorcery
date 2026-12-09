@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.data.stat.Skill;
 import radon.jujutsu_kaisen.util.SorcererUtil;
 
 public record IncreaseSkillC2SPacket(Skill skill, int amount) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<IncreaseSkillC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "increase_skill_serverbound"));
+    public static final CustomPacketPayload.Type<IncreaseSkillC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "increase_skill_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, IncreaseSkillC2SPacket> STREAM_CODEC = StreamCodec.composite(
             NeoForgeStreamCodecs.enumCodec(Skill.class),
             IncreaseSkillC2SPacket::skill,

@@ -70,7 +70,7 @@ public class ChimeraShadowGarden extends DomainExpansion implements IClosedDomai
         return List.of(JJKBlocks.CHIMERA_SHADOW_GARDEN.get());
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
         public static void onAbilityTrigger(AbilityTriggerEvent.Pre event) {

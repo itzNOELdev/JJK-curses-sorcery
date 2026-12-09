@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class KamutokeDaggerRenderer extends GeoItemRenderer<HitenStaffItem> {
     public KamutokeDaggerRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "kamutoke_dagger")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "kamutoke_dagger")));
     }
 }

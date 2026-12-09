@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -60,8 +61,8 @@ public class WoodShieldEntity extends Mob {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.level().addFreshEntity(new WoodShieldSegmentEntity(this));
     }
@@ -191,9 +192,9 @@ public class WoodShieldEntity extends Mob {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
         Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+        return new ClientboundAddEntityPacket(this, tracker, entity == null ? 0 : entity.getId());
     }
 
     @Override

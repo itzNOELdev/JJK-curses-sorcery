@@ -1,12 +1,14 @@
 package radon.jujutsu_kaisen.ability.idle_transfiguration;
 
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
+import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Transformation;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -15,10 +17,9 @@ import radon.jujutsu_kaisen.item.registry.JJKItems;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
-import java.util.UUID;
 
 public class HorseLegs extends Transformation {
-    private static final UUID MOVEMENT_SPEED_UUID = UUID.fromString("a26b52df-b562-419d-bace-dcc957d1d1b1");
+    private static final ResourceLocation MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "horse_legs/movement_speed");
 
     @Override
     public boolean isScalable(LivingEntity owner) {
@@ -76,12 +77,12 @@ public class HorseLegs extends Transformation {
 
     @Override
     public void applyModifiers(LivingEntity owner) {
-        EntityUtil.applyModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID, "Movement speed", 0.3D, AttributeModifier.Operation.ADD_VALUE);
+        EntityUtil.applyModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, 0.3D, AttributeModifier.Operation.ADD_VALUE);
     }
 
     @Override
     public void removeModifiers(LivingEntity owner) {
-        EntityUtil.removeModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID);
+        EntityUtil.removeModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER);
     }
 
     @Override

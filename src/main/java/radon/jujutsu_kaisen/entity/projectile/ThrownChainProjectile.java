@@ -39,13 +39,13 @@ public class ThrownChainProjectile extends AbstractArrow {
     private Entity pulled;
 
     public ThrownChainProjectile(EntityType<? extends AbstractArrow> pType, Level pLevel) {
-        super(pType, pLevel, ItemStack.EMPTY);
+        super(pType, pLevel);
 
         this.noCulling = true;
     }
 
     public ThrownChainProjectile(LivingEntity pShooter, ItemStack stack) {
-        super(JJKEntities.THROWN_CHAIN.get(), pShooter, pShooter.level(), stack);
+        super(JJKEntities.THROWN_CHAIN.get(), pShooter, pShooter.level(), stack, null);
 
         Vec3 look = RotationUtil.getTargetAdjustedLookAngle(pShooter);
         this.setPos(new Vec3(pShooter.getX(), pShooter.getEyeY() - (this.getBbHeight() / 2), pShooter.getZ()).add(look));
@@ -157,8 +157,8 @@ public class ThrownChainProjectile extends AbstractArrow {
     }
 
     @Override
-    public void onRemovedFromWorld() {
-        super.onRemovedFromWorld();
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
 
         if (this.getOwner() instanceof LivingEntity owner && !owner.isRemoved() && !owner.isDeadOrDying()) {
             if (owner.getOffhandItem().isEmpty()) {

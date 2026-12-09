@@ -16,15 +16,15 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class MalevolentShrineRenderer extends GeoEntityRenderer<MalevolentShrineEntity> {
     public MalevolentShrineRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "malevolent_shrine")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "malevolent_shrine")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, MalevolentShrineEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, MalevolentShrineEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
 
         poseStack.mulPose(Axis.YN.rotationDegrees(yaw));
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 }

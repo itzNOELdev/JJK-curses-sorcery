@@ -23,7 +23,7 @@ public class WindowRenderer extends HumanoidMobRenderer<WindowEntity, WindowMode
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull WindowEntity pEntity) {
-        return new ResourceLocation(JujutsuKaisen.MOD_ID, String.format("textures/entity/window_%d.png", pEntity.getVariant()));
+        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/entity/window_%d.png", pEntity.getVariant()));
     }
 }
 

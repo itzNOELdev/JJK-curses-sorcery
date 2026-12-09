@@ -6,9 +6,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import org.jetbrains.annotations.NotNull;
-import radon.jujutsu_kaisen.client.render.item.PlayfulCloudRenderer;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.item.CursedToolItem;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -17,7 +14,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.function.Consumer;
 
 public class PlayfulCloudItem extends CursedToolItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -39,19 +35,6 @@ public class PlayfulCloudItem extends CursedToolItem implements GeoItem {
     @Override
     public SorcererGrade getGrade() {
         return SorcererGrade.SPECIAL_GRADE;
-    }
-
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private PlayfulCloudRenderer renderer;
-
-            @Override
-            public @NotNull PlayfulCloudRenderer getCustomRenderer() {
-                if (this.renderer == null) this.renderer = new PlayfulCloudRenderer();
-                return this.renderer;
-            }
-        });
     }
 
     @Override

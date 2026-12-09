@@ -4,16 +4,12 @@ package radon.jujutsu_kaisen.world.gen.processor;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
@@ -26,25 +22,20 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 
 public class CursedToolItemFrameProcessor extends StructureProcessor {
     public static final MapCodec<CursedToolItemFrameProcessor> CODEC = MapCodec.unit(CursedToolItemFrameProcessor::new);
 
     private static ItemStack getRandomCursedTool(RandomSource random) {
-        Map<ItemStack, Double> pool = new HashMap<>();
-
-        for (Item item : BuiltInRegistries.ITEM) {
-            ItemStack stack = new ItemStack(item);
-
-            if (stack.is(JJKItemTags.CURSED_TOOL)) {
-                CursedToolItem tool = (CursedToolItem) stack.getItem();
-                SorcererGrade grade = tool.getGrade();
-                pool.put(stack, (double) SorcererGrade.values().length - grade.ordinal());
+        Map<Item, Double> pool = new HashMap<>();
+        for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(JJKItemTags.CURSED_TOOL)) {
+            if (holder.value() instanceof CursedToolItem tool) {
+                pool.put(tool, (double) SorcererGrade.values().length - tool.getGrade().ordinal());
             }
         }
-        return HelperMethods.getWeightedRandom(pool, random);
+        Item item = HelperMethods.getWeightedRandom(pool, random);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     @Override
@@ -54,17 +45,19 @@ public class CursedToolItemFrameProcessor extends StructureProcessor {
 
     @Override
     public StructureTemplate.@NotNull StructureEntityInfo processEntity(@NotNull LevelReader world, @NotNull BlockPos seedPos, StructureTemplate.@NotNull StructureEntityInfo rawEntityInfo, StructureTemplate.@NotNull StructureEntityInfo entityInfo, @NotNull StructurePlaceSettings placementSettings, @NotNull StructureTemplate template) {
-        ServerLevel level = ((ServerLevelAccessor) world).getLevel();
+        String id = entityInfo.nbt.getString("id");
+        if (!id.equals("minecraft:item_frame") && !id.equals("minecraft:glow_item_frame")) return entityInfo;
 
-        Optional<Entity> entity = EntityType.create(entityInfo.nbt, level);
-
-        if (entity.isPresent()) {
-            if (entity.get() instanceof ItemFrame frame) {
-                RandomSource random = RandomSource.create(Mth.getSeed(seedPos));
-                frame.setItem(getRandomCursedTool(random), false);
-                return new StructureTemplate.StructureEntityInfo(entityInfo.pos, entityInfo.blockPos, frame.serializeNBT(world.registryAccess()));
-            }
+        RandomSource random = RandomSource.create(Mth.getSeed(seedPos));
+        ItemStack tool = getRandomCursedTool(random);
+        CompoundTag nbt = entityInfo.nbt.copy();
+        if (!tool.isEmpty()) {
+            nbt.put("Item", tool.save(world.registryAccess()));
         }
-        return super.processEntity(world, seedPos, rawEntityInfo, entityInfo, placementSettings, template);
+        // 1.21 requires the attachment position to match the transformed entity.
+        nbt.putInt("TileX", entityInfo.blockPos.getX());
+        nbt.putInt("TileY", entityInfo.blockPos.getY());
+        nbt.putInt("TileZ", entityInfo.blockPos.getZ());
+        return new StructureTemplate.StructureEntityInfo(entityInfo.pos, entityInfo.blockPos, nbt);
     }
 }

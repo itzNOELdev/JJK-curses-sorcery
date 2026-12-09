@@ -135,8 +135,8 @@ public class SpiderwebEntity extends JujutsuProjectile {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.refreshDimensions();
     }

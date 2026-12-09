@@ -61,8 +61,8 @@ public abstract class BeamEntity extends JujutsuProjectile {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.update();
         this.calculateEndPos();

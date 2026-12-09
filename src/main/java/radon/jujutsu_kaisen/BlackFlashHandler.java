@@ -1,6 +1,5 @@
 package radon.jujutsu_kaisen;
 
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -11,7 +10,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
@@ -28,14 +27,13 @@ import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 import radon.jujutsu_kaisen.util.DamageUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.SorcererUtil;
-
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
 public class BlackFlashHandler {
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         private static final int CLEAR_INTERVAL = 5 * 20;
 
@@ -74,7 +72,7 @@ public class BlackFlashHandler {
         // Has to fire after CursedEnergyFlow::onLivingHurt
         // Has to fire after JJKEventHandler::onLivingHurt
         @SubscribeEvent(priority = EventPriority.LOWEST)
-        public static void onLivingHurt(LivingHurtEvent event) {
+        public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             DamageSource source = event.getSource();
             if (!(source.getEntity() instanceof LivingEntity attacker)) return;
 

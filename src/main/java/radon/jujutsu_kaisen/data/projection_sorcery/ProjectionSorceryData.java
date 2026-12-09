@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.data.projection_sorcery;
 
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,18 +9,18 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.JJKConstants;
 import radon.jujutsu_kaisen.util.EntityUtil;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class ProjectionSorceryData implements IProjectionSorceryData {
-    private static final UUID PROJECTION_SORCERY_MOVEMENT_SPEED_UUID = UUID.fromString("23ecaba3-fbe8-44c1-93c4-5291aa9ee777");
-    private static final UUID PROJECTION_ATTACK_SPEED_UUID = UUID.fromString("18cd1e25-656d-4172-b9f7-2f1b3daf4b89");
-    private static final UUID PROJECTION_STEP_HEIGHT_UUID = UUID.fromString("1dbcbef7-8193-406a-b64d-8766ea505fdb");
+    private static final ResourceLocation PROJECTION_SORCERY_MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/movement_speed");
+    private static final ResourceLocation PROJECTION_ATTACK_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/attack_speed");
+    private static final ResourceLocation PROJECTION_STEP_HEIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/step_height");
 
     private final List<AbstractMap.SimpleEntry<Vec3, Float>> frames;
     private final LivingEntity owner;
@@ -36,9 +37,9 @@ public class ProjectionSorceryData implements IProjectionSorceryData {
     public void tick() {
         if (!this.owner.level().isClientSide) {
             if (this.speedStacks > 0) {
-                EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, PROJECTION_SORCERY_MOVEMENT_SPEED_UUID, "Movement speed", this.speedStacks * 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                EntityUtil.applyModifier(this.owner, Attributes.ATTACK_SPEED, PROJECTION_ATTACK_SPEED_UUID, "Attack speed", this.speedStacks, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                EntityUtil.applyModifier(this.owner, Attributes.STEP_HEIGHT, PROJECTION_STEP_HEIGHT_UUID, "Step height addition", 2.0F, AttributeModifier.Operation.ADD_VALUE);
+                EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, PROJECTION_SORCERY_MOVEMENT_SPEED_MODIFIER, this.speedStacks * 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                EntityUtil.applyModifier(this.owner, Attributes.ATTACK_SPEED, PROJECTION_ATTACK_SPEED_MODIFIER, this.speedStacks, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                EntityUtil.applyModifier(this.owner, Attributes.STEP_HEIGHT, PROJECTION_STEP_HEIGHT_MODIFIER, 2.0F, AttributeModifier.Operation.ADD_VALUE);
 
                 if (this.owner.walkDist == this.owner.walkDistO) {
                     this.noMotionTime++;
@@ -50,9 +51,9 @@ public class ProjectionSorceryData implements IProjectionSorceryData {
                     this.resetSpeedStacks();
                 }
             } else {
-                EntityUtil.removeModifier(this.owner, Attributes.MOVEMENT_SPEED, PROJECTION_SORCERY_MOVEMENT_SPEED_UUID);
-                EntityUtil.removeModifier(this.owner, Attributes.ATTACK_SPEED, PROJECTION_ATTACK_SPEED_UUID);
-                EntityUtil.removeModifier(this.owner, Attributes.STEP_HEIGHT, PROJECTION_STEP_HEIGHT_UUID);
+                EntityUtil.removeModifier(this.owner, Attributes.MOVEMENT_SPEED, PROJECTION_SORCERY_MOVEMENT_SPEED_MODIFIER);
+                EntityUtil.removeModifier(this.owner, Attributes.ATTACK_SPEED, PROJECTION_ATTACK_SPEED_MODIFIER);
+                EntityUtil.removeModifier(this.owner, Attributes.STEP_HEIGHT, PROJECTION_STEP_HEIGHT_MODIFIER);
             }
         }
     }

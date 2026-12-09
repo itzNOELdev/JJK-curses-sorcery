@@ -8,5 +8,5 @@ import net.minecraft.world.damagesource.DamageType;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 
 public class JJKDamageTypeTags {
-    public static TagKey<DamageType> SOUL = TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(JujutsuKaisen.MOD_ID, "soul"));
+    public static TagKey<DamageType> SOUL = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "soul"));
 }

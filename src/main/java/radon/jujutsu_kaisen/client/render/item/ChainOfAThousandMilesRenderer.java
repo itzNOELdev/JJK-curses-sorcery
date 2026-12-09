@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class ChainOfAThousandMilesRenderer extends GeoItemRenderer<ChainOfAThousandMilesItem> {
     public ChainOfAThousandMilesRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "chain_of_a_thousand_miles")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "chain_of_a_thousand_miles")));
     }
 }

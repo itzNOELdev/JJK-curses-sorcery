@@ -24,11 +24,11 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class WheelRenderer extends GeoEntityRenderer<WheelEntity> {
     public WheelRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "wheel")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wheel")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, WheelEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, WheelEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         LivingEntity owner = animatable.getOwner();
 
         if (owner == null) return;
@@ -41,11 +41,11 @@ public class WheelRenderer extends GeoEntityRenderer<WheelEntity> {
         float scale = owner.getBbWidth();
         poseStack.scale(scale, scale, scale);
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, WheelEntity animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void actuallyRender(PoseStack poseStack, WheelEntity animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         LivingEntity owner = animatable.getOwner();
 
         if (owner == null) return;
@@ -53,9 +53,7 @@ public class WheelRenderer extends GeoEntityRenderer<WheelEntity> {
         ClientVisualHandler.ClientData client = ClientVisualHandler.get(owner.getUUID());
 
         if (client != null && client.toggled.contains(JJKAbilities.DOMAIN_AMPLIFICATION.get())) {
-            red = 0.0F;
-            green = 0.0F;
-            blue = 0.0F;
+            color &= 0xFF000000;
         }
 
         boolean shouldSit = animatable.isPassenger() && (animatable.getVehicle() != null && animatable.getVehicle().shouldRiderSit());
@@ -75,13 +73,13 @@ public class WheelRenderer extends GeoEntityRenderer<WheelEntity> {
             animationState.setData(DataTickets.ENTITY, animatable);
             animationState.setData(DataTickets.ENTITY_MODEL_DATA, new EntityModelData(shouldSit, false, -netHeadYaw, -headPitch));
             this.model.addAdditionalStateData(animatable, instanceId, animationState::setData);
-            this.model.handleAnimations(animatable, instanceId, animationState);
+            this.model.handleAnimations(animatable, instanceId, animationState, partialTick);
         }
 
         this.updateAnimatedTextureFrame(animatable);
 
         for (GeoBone group : model.topLevelBones()) {
-            this.renderRecursively(poseStack, animatable, group, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+            this.renderRecursively(poseStack, animatable, group, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
         }
     }
 }

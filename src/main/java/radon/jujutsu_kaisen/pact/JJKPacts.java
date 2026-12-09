@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 
 public class JJKPacts {
-    public static ResourceKey<Registry<Pact>> PACT_KEY = ResourceKey.createRegistryKey(new ResourceLocation(JujutsuKaisen.MOD_ID, "pact"));
+    public static ResourceKey<Registry<Pact>> PACT_KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "pact"));
     public static Registry<Pact> PACT_REGISTRY = new RegistryBuilder<>(PACT_KEY).sync(true).create();
     public static DeferredRegister<Pact> PACTS = DeferredRegister.create(PACT_REGISTRY, JujutsuKaisen.MOD_ID);
 

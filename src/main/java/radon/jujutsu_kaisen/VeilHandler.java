@@ -21,7 +21,7 @@ import radon.jujutsu_kaisen.entity.domain.OpenDomainExpansionEntity;
 import javax.annotation.Nullable;
 import java.util.*;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class VeilHandler {
     private static final Map<ResourceKey<Level>, Set<UUID>> barriers = new HashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, IBarrier>> cache = new HashMap<>();

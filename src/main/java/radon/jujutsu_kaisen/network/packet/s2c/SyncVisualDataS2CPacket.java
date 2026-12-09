@@ -16,7 +16,7 @@ import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
 import java.util.UUID;
 
 public record SyncVisualDataS2CPacket(UUID src, CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncVisualDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_visual_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncVisualDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_visual_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncVisualDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             SyncVisualDataS2CPacket::src,

@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 
 public record SetCursedEnergyColorC2SPacket(int color) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SetCursedEnergyColorC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "set_cursed_energy_color_serverbound"));
+    public static final CustomPacketPayload.Type<SetCursedEnergyColorC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "set_cursed_energy_color_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SetCursedEnergyColorC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,
             SetCursedEnergyColorC2SPacket::color,

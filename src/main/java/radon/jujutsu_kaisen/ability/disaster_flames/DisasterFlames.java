@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.IImbuement;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.FireParticle;
+import radon.jujutsu_kaisen.particle.FireParticleOptions;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -111,7 +111,7 @@ public class DisasterFlames extends Ability implements IImbuement {
                     double offsetY = y + speed.y;
                     double offsetZ = z + speed.z;
 
-                    ((ServerLevel) target.level()).sendParticles(new FireParticle.Options(target.getBbWidth(), true, 20),
+                    ((ServerLevel) target.level()).sendParticles(new FireParticleOptions(target.getBbWidth(), true, 20),
                             offsetX, offsetY, offsetZ, 0, speed.x, speed.y, speed.z, 1.0D);
                 }
             }, i * 2);

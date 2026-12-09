@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -128,11 +129,10 @@ public class TransfiguredSoulProjectile extends Projectile {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
         Entity entity = this.getOwner();
         int i = entity == null ? 0 : entity.getId();
-        return new ClientboundAddEntityPacket(this.getId(), this.getUUID(), this.getX(), this.getY(), this.getZ(),
-                this.getXRot(), this.getYRot(), this.getType(), i, this.getDeltaMovement(), 0.0D);
+        return new ClientboundAddEntityPacket(this, tracker, i);
     }
 
     @Override

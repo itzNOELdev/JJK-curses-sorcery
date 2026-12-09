@@ -17,10 +17,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.render.item.DragonBoneRenderer;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -36,7 +34,6 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 public class DragonBoneItem extends CursedToolItem implements GeoItem {
     private static final float MAX_ENERGY = 100.0F;
@@ -112,19 +109,6 @@ public class DragonBoneItem extends CursedToolItem implements GeoItem {
 
         pTooltipComponents.add(Component.translatable(String.format("%s.energy", this.getDescriptionId()),
                 (pStack.getOrDefault(JJKDataComponentTypes.CURSED_ENERGY, 0.0F) / MAX_ENERGY) * 100));
-    }
-
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private DragonBoneRenderer renderer;
-
-            @Override
-            public DragonBoneRenderer getCustomRenderer() {
-                if (this.renderer == null) this.renderer = new DragonBoneRenderer();
-                return this.renderer;
-            }
-        });
     }
 
     @Override

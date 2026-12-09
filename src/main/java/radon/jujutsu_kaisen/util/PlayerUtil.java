@@ -14,7 +14,7 @@ public class PlayerUtil {
 
         if (server == null) return;
 
-        AdvancementHolder advancement = server.getAdvancements().get(new ResourceLocation(JujutsuKaisen.MOD_ID,
+        AdvancementHolder advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
                 String.format("%s/%s", JujutsuKaisen.MOD_ID, name)));
 
         if (advancement != null) {
@@ -33,7 +33,7 @@ public class PlayerUtil {
 
         if (server == null) return;
 
-        AdvancementHolder advancement = server.getAdvancements().get(new ResourceLocation(JujutsuKaisen.MOD_ID,
+        AdvancementHolder advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
                 String.format("%s/%s", JujutsuKaisen.MOD_ID, name)));
 
         if (advancement != null) {

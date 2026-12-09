@@ -2,6 +2,7 @@ package radon.jujutsu_kaisen.entity.sorcerer;
 
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -275,8 +276,8 @@ public class SukunaEntity extends SorcererEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         LivingEntity owner = this.getOwner();
 
@@ -315,8 +316,8 @@ public class SukunaEntity extends SorcererEntity {
     }
 
     @Override
-    public void onRemovedFromWorld() {
-        super.onRemovedFromWorld();
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
 
         LivingEntity owner = this.getOwner();
 
@@ -360,9 +361,9 @@ public class SukunaEntity extends SorcererEntity {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
         Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+        return new ClientboundAddEntityPacket(this, tracker, entity == null ? 0 : entity.getId());
     }
 
     @Override

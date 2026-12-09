@@ -18,7 +18,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.ProtectionEnchantment;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class ExplosionHandler {
     // We gotta use copy on write for thread safety
     private static final List<ExplosionData> explosions = new CopyOnWriteArrayList<>();
@@ -134,7 +134,7 @@ public class ExplosionHandler {
                     double d10;
 
                     if (entity instanceof LivingEntity living) {
-                        d10 = ProtectionEnchantment.getExplosionKnockbackAfterDampener(living, d11);
+                        d10 = d11 * (1.0 - living.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
                     } else {
                         d10 = d11;
                     }

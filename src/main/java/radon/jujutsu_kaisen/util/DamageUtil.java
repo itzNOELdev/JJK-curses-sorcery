@@ -40,7 +40,7 @@ public class DamageUtil {
     }
 
     public static boolean isMelee(DamageSource source) {
-        return !source.isIndirect() && (source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.PLAYER_ATTACK) || source.is(JJKDamageSources.SPLIT_SOUL_KATANA)) ||
+        return source.isDirect() && (source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.PLAYER_ATTACK) || source.is(JJKDamageSources.SPLIT_SOUL_KATANA)) ||
                 source instanceof JJKDamageSources.JujutsuDamageSource cap && cap.getAbility() != null && cap.getAbility().isMelee();
     }
 

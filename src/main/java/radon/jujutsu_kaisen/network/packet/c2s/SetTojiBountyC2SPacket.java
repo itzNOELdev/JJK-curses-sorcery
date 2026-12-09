@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.entity.sorcerer.TojiFushiguroEntity;
 import radon.jujutsu_kaisen.menu.BountyMenu;
 
 public record SetTojiBountyC2SPacket(String target) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SetTojiBountyC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "set_toji_bounty_serverbound"));
+    public static final CustomPacketPayload.Type<SetTojiBountyC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "set_toji_bounty_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SetTojiBountyC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             SetTojiBountyC2SPacket::target,

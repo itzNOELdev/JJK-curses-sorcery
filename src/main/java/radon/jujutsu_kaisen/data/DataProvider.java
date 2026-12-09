@@ -27,7 +27,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.*;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class DataProvider {
     public static <T> Optional<T> getDataIfPresent(Level level, Supplier<AttachmentType<T>> type) {
         if (!level.hasData(type)) return Optional.empty();

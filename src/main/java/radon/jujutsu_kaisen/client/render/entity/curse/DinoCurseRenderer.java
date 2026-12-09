@@ -13,7 +13,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class DinoCurseRenderer extends GeoEntityRenderer<DinoCurseEntity> {
     public DinoCurseRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "dino_curse")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dino_curse")));
 
         this.addRenderLayer(new DinoCurseEyesLayer(this));
         this.addRenderLayer(new DinoCurseTeethLayer(this));

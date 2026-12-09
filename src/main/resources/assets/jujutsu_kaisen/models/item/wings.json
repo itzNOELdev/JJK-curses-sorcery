@@ -1,0 +1,15 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "jujutsu_kaisen:item/armor/wings"
+  },
+  "display": {
+    "gui": {"rotation": [10, 165, 0], "translation": [0, -7.6, 0], "scale": [0.38, 0.38, 0.38]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0.0, 2.125, -1.625], "scale": [0.1922, 0.1922, 0.1922]},
+    "fixed": {"rotation": [10, 165, 0], "translation": [0, -7.6, 0], "scale": [0.38, 0.38, 0.38]},
+    "firstperson_righthand": {"rotation": [0, -35, 20], "translation": [-0.25, -1.375, -3.75], "scale": [0.31, 0.31, 0.31]},
+    "firstperson_lefthand": {"rotation": [0, 35, -20], "translation": [-5.75, -1.375, -3.75], "scale": [0.31, 0.31, 0.31]},
+    "thirdperson_righthand": {"rotation": [10, -70, 35], "translation": [3.375, -2.0, 1.375], "scale": [0.31, 0.31, 0.31]},
+    "thirdperson_lefthand": {"rotation": [10, 70, -35], "translation": [-3.375, -2.0, 1.375], "scale": [0.31, 0.31, 0.31]}
+  }
+}

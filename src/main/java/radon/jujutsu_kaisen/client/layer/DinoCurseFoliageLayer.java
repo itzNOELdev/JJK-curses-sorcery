@@ -15,7 +15,7 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class DinoCurseFoliageLayer extends GeoRenderLayer<DinoCurseEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/dino_curse_foliage.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/dino_curse_foliage.png");
 
     public DinoCurseFoliageLayer(GeoRenderer<DinoCurseEntity> entityRendererIn) {
         super(entityRendererIn);
@@ -29,7 +29,6 @@ public class DinoCurseFoliageLayer extends GeoRenderLayer<DinoCurseEntity> {
 
         RenderType type = RenderType.entityTranslucent(TEXTURE);
         this.getRenderer().reRender(this.getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY, -1);
     }
 }

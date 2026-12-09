@@ -175,8 +175,8 @@ public class ToadEntity extends TenShadowsSummon {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         if (this.getRitual() > 0) return;
 

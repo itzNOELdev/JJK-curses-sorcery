@@ -16,7 +16,7 @@ import radon.jujutsu_kaisen.util.CuriosUtil;
 public class OpenInventoryCurseC2SPacket implements CustomPacketPayload {
     public static final OpenInventoryCurseC2SPacket INSTANCE = new OpenInventoryCurseC2SPacket();
 
-    public static final CustomPacketPayload.Type<OpenInventoryCurseC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "open_inventory_curse_serverbound"));
+    public static final CustomPacketPayload.Type<OpenInventoryCurseC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "open_inventory_curse_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, OpenInventoryCurseC2SPacket> STREAM_CODEC = StreamCodec.unit(
             INSTANCE
     );

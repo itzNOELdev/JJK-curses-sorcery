@@ -30,7 +30,7 @@ public class SegmentRenderer<T extends JJKPartEntity<?> & GeoAnimatable> extends
     }
 
     @Override
-    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         float diff = animatable.getYRot() - animatable.yRotO;
 
         if (diff > 180.0F) {
@@ -45,6 +45,6 @@ public class SegmentRenderer<T extends JJKPartEntity<?> & GeoAnimatable> extends
         poseStack.mulPose(Axis.YP.rotationDegrees(360.0F - yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 }

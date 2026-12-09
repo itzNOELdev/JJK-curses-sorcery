@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class SplitSoulKatanaRenderer extends GeoItemRenderer<PlayfulCloudItem> {
     public SplitSoulKatanaRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "split_soul_katana")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "split_soul_katana")));
     }
 }

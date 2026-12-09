@@ -6,17 +6,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 public interface ICursedTool {
-    // LivingAttackEvent
+    // JJKDamageEvent.Attack
     default boolean doPreHurtEffects(ItemStack stack, DamageSource source, LivingEntity attacker, LivingEntity victim, float amount) {
         return false;
     }
 
-    // LivingHurtEvent
+    // JJKDamageEvent.BeforeArmor
     default float doHurtEffects(ItemStack stack, DamageSource source, LivingEntity attacker, LivingEntity victim, float amount) {
         return amount;
     }
 
-    // LivingDamageEvent
+    // JJKDamageEvent.BeforeHealth
     default void doPostHurtEffects(ItemStack stack, DamageSource source, LivingEntity attacker, LivingEntity victim) {
     }
 }

@@ -19,11 +19,11 @@ import java.util.List;
 
 public class DisasterPlantRenderer extends GeoEntityRenderer<DisasterPlantEntity> {
     public DisasterPlantRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "disaster_plant")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "disaster_plant")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, DisasterPlantEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, DisasterPlantEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
         float pitch = Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot());
 
@@ -36,6 +36,6 @@ public class DisasterPlantRenderer extends GeoEntityRenderer<DisasterPlantEntity
         for (int i = 0; i < DisasterPlantEntity.DEFAULT_BUD_COUNT; i++) {
             buds.get(i).setHidden(i < DisasterPlantEntity.DEFAULT_BUD_COUNT - animatable.getBudCount());
         }
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 }

@@ -15,7 +15,7 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class RikaOpenLayer extends GeoRenderLayer<RikaEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/rika_open.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/rika_open.png");
 
     public RikaOpenLayer(GeoRenderer<RikaEntity> entityRendererIn) {
         super(entityRendererIn);
@@ -31,7 +31,6 @@ public class RikaOpenLayer extends GeoRenderLayer<RikaEntity> {
 
         RenderType type = RenderType.entityCutoutNoCull(TEXTURE);
         this.getRenderer().reRender(this.getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY, -1);
     }
 }

@@ -139,7 +139,7 @@ public abstract class Ability {
     }
 
     public ResourceLocation getIcon(LivingEntity owner) {
-        return new ResourceLocation(JujutsuKaisen.MOD_ID, String.format("textures/ability/%s.png", JJKAbilities.getKey(this).getPath()));
+        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/ability/%s.png", JJKAbilities.getKey(this).getPath()));
     }
 
     @Nullable

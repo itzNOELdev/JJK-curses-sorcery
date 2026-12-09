@@ -18,7 +18,7 @@ import radon.jujutsu_kaisen.data.curse_manipulation.ICurseManipulationData;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 
 public record SetAbsorbedC2SPacket(CursedTechnique technique) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SetAbsorbedC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "set_absorbed_serverbound"));
+    public static final CustomPacketPayload.Type<SetAbsorbedC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "set_absorbed_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SetAbsorbedC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKCursedTechniques.CURSED_TECHNIQUE_KEY),
             SetAbsorbedC2SPacket::technique,

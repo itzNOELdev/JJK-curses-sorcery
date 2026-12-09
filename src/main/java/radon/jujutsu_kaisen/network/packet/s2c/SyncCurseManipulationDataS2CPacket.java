@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.curse_manipulation.ICurseManipulationData;
 
 public record SyncCurseManipulationDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncCurseManipulationDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_curse_manipulation_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncCurseManipulationDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_curse_manipulation_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncCurseManipulationDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncCurseManipulationDataS2CPacket::nbt,

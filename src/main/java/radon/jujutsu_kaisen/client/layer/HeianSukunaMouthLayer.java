@@ -30,9 +30,8 @@ public class HeianSukunaMouthLayer extends GeoRenderLayer<HeianSukunaEntity> {
 
         if (client == null) return;
 
-        RenderType type = RenderType.entityCutoutNoCull(new ResourceLocation(JujutsuKaisen.MOD_ID, String.format("textures/overlay/sukuna_mouth_%d.png", client.mouth + 1)));
+        RenderType type = RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/overlay/sukuna_mouth_%d.png", client.mouth + 1)));
         this.getRenderer().reRender(this.getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY, -1);
     }
 }

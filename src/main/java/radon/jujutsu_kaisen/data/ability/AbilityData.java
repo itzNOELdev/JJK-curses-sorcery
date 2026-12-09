@@ -411,14 +411,14 @@ public class AbilityData implements IAbilityData {
         this.toggled.clear();
 
         for (Tag key : nbt.getList("toggled", Tag.TAG_STRING)) {
-            this.toggled.add(JJKAbilities.getValue(new ResourceLocation(key.getAsString())));
+            this.toggled.add(JJKAbilities.getValue(ResourceLocation.parse(key.getAsString())));
         }
 
         this.cooldowns.clear();
 
         for (Tag key : nbt.getList("cooldowns", Tag.TAG_COMPOUND)) {
             CompoundTag data = (CompoundTag) key;
-            this.cooldowns.put(JJKAbilities.getValue(new ResourceLocation(data.getString("identifier"))),
+            this.cooldowns.put(JJKAbilities.getValue(ResourceLocation.parse(data.getString("identifier"))),
                     data.getInt("cooldown"));
         }
 
@@ -426,7 +426,7 @@ public class AbilityData implements IAbilityData {
 
         for (Tag key : nbt.getList("disrupted", Tag.TAG_COMPOUND)) {
             CompoundTag data = (CompoundTag) key;
-            this.disrupted.put(JJKAbilities.getValue(new ResourceLocation(data.getString("identifier"))),
+            this.disrupted.put(JJKAbilities.getValue(ResourceLocation.parse(data.getString("identifier"))),
                     data.getInt("duration"));
         }
     }

@@ -102,7 +102,7 @@ public class RigidBody {
         DUMMY.globalCentroid = Vec3.ZERO;
     }
 
-    private static final ResourceLocation BLOOD = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/misc/blood.png");
+    private static final ResourceLocation BLOOD = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/misc/blood.png");
 
     private final List<CutModelData> chunk = new ArrayList<>();
 
@@ -412,21 +412,26 @@ public class RigidBody {
         Matrix4f matrix4f = poseStack.last().pose();
 
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
 
         for (RigidBody.CutModelData data : this.chunk) {
-            builder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.NEW_ENTITY);
+            BufferBuilder builder = tesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.NEW_ENTITY);
             data.data.tessellate(builder, matrix4f, packedLight);
-            data.type.end(builder, RenderSystem.getVertexSorting());
+            MeshData mesh = builder.build();
+            if (mesh != null) {
+                data.type.draw(mesh);
+            }
         }
 
         for (RigidBody.CutModelData data : this.chunk) {
             if (data.cap == null) continue;
 
             RenderType type = RenderType.entityCutoutNoCull(BLOOD);
-            builder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.NEW_ENTITY);
+            BufferBuilder builder = tesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.NEW_ENTITY);
             data.cap.tessellate(builder, matrix4f, packedLight);
-            type.end(builder, RenderSystem.getVertexSorting());
+            MeshData mesh = builder.build();
+            if (mesh != null) {
+                type.draw(mesh);
+            }
         }
     }
 
@@ -477,27 +482,24 @@ public class RigidBody {
 
                 Vec3 normalized = b.subtract(a).cross(c.subtract(a)).normalize();
 
-                builder.vertex(matrix4f, (float) a.x, (float) a.y, (float) a.z)
-                        .color(this.color[i])
-                        .uv(this.uv[i * 2], this.uv[i * 2 + 1])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY)
-                        .uv2(packedLight)
-                        .normal((float) normalized.x, (float) normalized.y, (float) normalized.z)
-                        .endVertex();
-                builder.vertex(matrix4f, (float) b.x, (float) b.y, (float) b.z)
-                        .color(this.color[i + tOB])
-                        .uv(this.uv[(i + tOB) * 2], this.uv[(i + tOB) * 2 + 1])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY)
-                        .uv2(packedLight)
-                        .normal((float) normalized.x, (float) normalized.y, (float) normalized.z)
-                        .endVertex();
-                builder.vertex(matrix4f, (float) c.x, (float) c.y, (float) c.z)
-                        .color(this.color[i + tOC])
-                        .uv(this.uv[(i + tOC) * 2], this.uv[(i + tOC) * 2 + 1])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY)
-                        .uv2(packedLight)
-                        .normal((float) normalized.x, (float) normalized.y, (float) normalized.z)
-                        .endVertex();
+                builder.addVertex(matrix4f, (float) a.x, (float) a.y, (float) a.z)
+                        .setColor(this.color[i])
+                        .setUv(this.uv[i * 2], this.uv[i * 2 + 1])
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(packedLight)
+                        .setNormal((float) normalized.x, (float) normalized.y, (float) normalized.z);
+                builder.addVertex(matrix4f, (float) b.x, (float) b.y, (float) b.z)
+                        .setColor(this.color[i + tOB])
+                        .setUv(this.uv[(i + tOB) * 2], this.uv[(i + tOB) * 2 + 1])
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(packedLight)
+                        .setNormal((float) normalized.x, (float) normalized.y, (float) normalized.z);
+                builder.addVertex(matrix4f, (float) c.x, (float) c.y, (float) c.z)
+                        .setColor(this.color[i + tOC])
+                        .setUv(this.uv[(i + tOC) * 2], this.uv[(i + tOC) * 2 + 1])
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(packedLight)
+                        .setNormal((float) normalized.x, (float) normalized.y, (float) normalized.z);
             }
         }
 

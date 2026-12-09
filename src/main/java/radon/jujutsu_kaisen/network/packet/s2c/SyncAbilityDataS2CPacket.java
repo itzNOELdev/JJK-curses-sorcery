@@ -23,7 +23,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public record SyncAbilityDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncAbilityDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_ability_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncAbilityDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_ability_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncAbilityDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncAbilityDataS2CPacket::nbt,
@@ -45,7 +45,7 @@ public record SyncAbilityDataS2CPacket(CompoundTag nbt) implements CustomPacketP
             Set<Ability> newToggled = new HashSet<>();
 
             for (Tag tag : this.nbt.getList("toggled", Tag.TAG_STRING)) {
-                newToggled.add(JJKAbilities.getValue(new ResourceLocation(tag.getAsString())));
+                newToggled.add(JJKAbilities.getValue(ResourceLocation.parse(tag.getAsString())));
             }
 
             Set<Ability> oldToggled = new HashSet<>(data.getToggled());

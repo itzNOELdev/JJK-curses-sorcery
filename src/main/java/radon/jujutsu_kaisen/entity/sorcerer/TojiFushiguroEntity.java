@@ -36,6 +36,7 @@ import radon.jujutsu_kaisen.util.CuriosUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -189,19 +190,16 @@ public class TojiFushiguroEntity extends SorcererEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+
+        if (this.level().isClientSide || !CuriosUtil.findSlot(this, "body").isEmpty()) return;
 
         ItemStack chest = new ItemStack(JJKItems.INVENTORY_CURSE.get());
-
-        List<ItemStack> inventory = chest.get(JJKDataComponentTypes.HIDDEN_INVENTORY);
-
-        if (inventory == null) return;
-
-        inventory.add(PLAYFUL_CLOUD, new ItemStack(JJKItems.PLAYFUL_CLOUD.get()));
-        inventory.add(INVERTED_SPEAR_OF_HEAVEN, new ItemStack(JJKItems.INVERTED_SPEAR_OF_HEAVEN.get()));
-        inventory.add(SPLIT_SOUL_KATANA, new ItemStack(JJKItems.SPLIT_SOUL_KATANA.get()));
-
+        chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, List.of(
+                new ItemStack(JJKItems.PLAYFUL_CLOUD.get()),
+                new ItemStack(JJKItems.INVERTED_SPEAR_OF_HEAVEN.get()),
+                new ItemStack(JJKItems.SPLIT_SOUL_KATANA.get())));
         CuriosUtil.setItemInSlot(this, "body", chest);
     }
 
@@ -223,13 +221,12 @@ public class TojiFushiguroEntity extends SorcererEntity {
 
         if (inventory == null) return;
 
+        ItemStack held = this.getMainHandItem();
         if (target == null) {
-            if (!this.getMainHandItem().isEmpty()) {
-                int slot = this.getSlot(this.getMainHandItem());
-
-                if (slot != -1) {
-                    inventory.add(slot, this.getMainHandItem());
-                }
+            if (this.getSlot(held) != -1) {
+                List<ItemStack> updated = new ArrayList<>(inventory);
+                updated.add(held);
+                chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, List.copyOf(updated));
             }
             this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             return;
@@ -252,18 +249,20 @@ public class TojiFushiguroEntity extends SorcererEntity {
             }
         }
 
-        if (this.getSlot(this.getMainHandItem()) != result) {
-            if (!this.getMainHandItem().isEmpty()) {
-                int slot = this.getSlot(this.getMainHandItem());
+        if (this.getSlot(held) == result) return;
 
-                if (slot != -1) {
-                    inventory.add(slot, this.getMainHandItem());
-                }
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            ItemStack weapon = inventory.get(slot);
+            if (this.getSlot(weapon) != result) continue;
+
+            List<ItemStack> updated = new ArrayList<>(inventory);
+            updated.remove(slot);
+            if (this.getSlot(held) != -1) {
+                updated.add(held);
             }
-
-            ItemStack main = inventory.get(result);
-            inventory.remove(result);
-            this.setItemInHand(InteractionHand.MAIN_HAND, main);
+            chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, List.copyOf(updated));
+            this.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+            return;
         }
     }
 

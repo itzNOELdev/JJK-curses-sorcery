@@ -9,9 +9,9 @@ import radon.jujutsu_kaisen.client.model.SkinModel;
 import radon.jujutsu_kaisen.entity.sorcerer.MiwaKasumiEntity;
 
 public class MiwaKasumiModel extends SkinModel<MiwaKasumiEntity> {
-    public static ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "miwa_kasumi"), "main");
-    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "miwa_kasumi"), "inner_armor");
-    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "miwa_kasumi"), "outer_armor");
+    public static ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "miwa_kasumi"), "main");
+    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "miwa_kasumi"), "inner_armor");
+    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "miwa_kasumi"), "outer_armor");
 
     public MiwaKasumiModel(ModelPart pRoot) {
         super(pRoot);

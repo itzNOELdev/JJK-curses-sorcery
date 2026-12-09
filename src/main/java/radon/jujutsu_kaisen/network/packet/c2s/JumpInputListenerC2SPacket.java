@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.IControllableFlyingRide;
 
 public record JumpInputListenerC2SPacket(boolean down) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<JumpInputListenerC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "jump_input_listener_serverbound"));
+    public static final CustomPacketPayload.Type<JumpInputListenerC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jump_input_listener_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, JumpInputListenerC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL,
             JumpInputListenerC2SPacket::down,

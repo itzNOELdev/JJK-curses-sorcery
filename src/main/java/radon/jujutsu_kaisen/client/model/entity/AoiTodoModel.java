@@ -9,9 +9,9 @@ import radon.jujutsu_kaisen.client.model.SkinModel;
 import radon.jujutsu_kaisen.entity.sorcerer.AoiTodoEntity;
 
 public class AoiTodoModel extends SkinModel<AoiTodoEntity> {
-    public static ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "aoi_todo"), "main");
-    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "aoi_todo"), "inner_armor");
-    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "aoi_todo"), "outer_armor");
+    public static ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "aoi_todo"), "main");
+    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "aoi_todo"), "inner_armor");
+    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "aoi_todo"), "outer_armor");
 
     public AoiTodoModel(ModelPart pRoot) {
         super(pRoot);

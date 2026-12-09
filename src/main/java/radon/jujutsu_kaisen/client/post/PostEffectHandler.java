@@ -15,7 +15,7 @@ import java.util.Iterator;
 import java.util.List;
 
 // Credit: https://github.com/M-Marvin/MCMOD-HoloStructures-V2/blob/main-1.20.4/HoloStructures-1.20/src/main/java/de/m_marvin/holostruct/client/rendering/posteffect/PostEffectUtil.java
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
 public class PostEffectHandler {
     private static final List<PostEffect> active = new ArrayList<>();
 
@@ -52,7 +52,7 @@ public class PostEffectHandler {
 
             while (iter.hasNext()) {
                 PostEffect effect = iter.next();
-                effect.getPostChain().process(event.getPartialTick());
+                effect.getPostChain().process(event.getPartialTick().getGameTimeDeltaPartialTick(false));
                 mc.getMainRenderTarget().bindWrite(false);
                 iter.remove();
             }

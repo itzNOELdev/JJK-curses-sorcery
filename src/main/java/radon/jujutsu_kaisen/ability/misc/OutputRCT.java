@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.CursedEnergyParticle;
+import radon.jujutsu_kaisen.particle.CursedEnergyParticleOptions;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
@@ -103,7 +103,7 @@ public class OutputRCT extends Ability {
                     double y = target.getY() + HelperMethods.RANDOM.nextDouble() * (target.getBbHeight());
                     double z = target.getZ() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (target.getBbWidth() * 1.25F);
                     double speed = (target.getBbHeight() * 0.1F) * HelperMethods.RANDOM.nextDouble();
-                    level.sendParticles(new CursedEnergyParticle.Options(ParticleColors.RCT, target.getBbWidth() * 0.5F,
+                    level.sendParticles(new CursedEnergyParticleOptions(ParticleColors.RCT, target.getBbWidth() * 0.5F,
                             0.2F, 16), x, y, z, 0, 0.0D, speed, 0.0D, 1.0D);
                 }
             }, i * 2);

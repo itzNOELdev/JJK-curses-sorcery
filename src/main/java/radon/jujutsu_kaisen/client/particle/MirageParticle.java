@@ -2,25 +2,17 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.client.FakeEntityRenderer;
-import radon.jujutsu_kaisen.client.particle.registry.JJKParticles;
+import radon.jujutsu_kaisen.particle.MirageParticleOptions;
 
 public class MirageParticle extends Particle {
     private final int entityId;
@@ -31,7 +23,7 @@ public class MirageParticle extends Particle {
     @Nullable
     private FakeEntityRenderer renderer;
 
-    protected MirageParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, Options options) {
+    protected MirageParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, MirageParticleOptions options) {
         super(pLevel, pX, pY, pZ);
 
         this.lifetime = 10;
@@ -40,7 +32,7 @@ public class MirageParticle extends Particle {
         this.yd = pYSpeed;
         this.zd = pZSpeed;
 
-        this.entityId = options.entityId;
+        this.entityId = options.entityId();
     }
 
     @Override
@@ -72,30 +64,11 @@ public class MirageParticle extends Particle {
         return ParticleRenderType.CUSTOM;
     }
 
-    public record Options(int entityId) implements ParticleOptions {
-        public static final MapCodec<Options> CODEC = RecordCodecBuilder.mapCodec(
-                builder -> builder.group(
-                                Codec.INT.fieldOf("entityId").forGetter(options -> options.entityId)
-                        )
-                        .apply(builder, Options::new)
-        );
-        public static final StreamCodec<RegistryFriendlyByteBuf, Options> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.INT,
-                Options::entityId,
-                Options::new
-        );
-
-        @Override
-        public @NotNull ParticleType<?> getType() {
-            return JJKParticles.MIRAGE.get();
-        }
-    }
-
-    public static class Provider implements ParticleProvider<Options> {
+    public static class Provider implements ParticleProvider<MirageParticleOptions> {
         public Provider(SpriteSet ignored) {
         }
 
-        public Particle createParticle(@NotNull MirageParticle.Options pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
+        public Particle createParticle(@NotNull MirageParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
                                        double pXSpeed, double pYSpeed, double pZSpeed) {
             return new MirageParticle(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, pType);
         }

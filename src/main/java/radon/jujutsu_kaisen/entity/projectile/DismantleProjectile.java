@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.SlicedEntityParticle;
+import radon.jujutsu_kaisen.particle.SlicedEntityParticleOptions;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -297,7 +297,7 @@ public class DismantleProjectile extends JujutsuProjectile {
 
                 float distance = (float) plane.dot(center.subtract(living.position()));
 
-                ParticleUtil.sendParticles((ServerLevel) this.level(), new SlicedEntityParticle.Options(living.getId(), plane.toVector3f(), distance),
+                ParticleUtil.sendParticles((ServerLevel) this.level(), new SlicedEntityParticleOptions(living.getId(), plane.toVector3f(), distance),
                         true, living.getX(), living.getY(), living.getZ(), 0.0D, 0.0D, 0.0D);
 
                 living.setInvisible(true);

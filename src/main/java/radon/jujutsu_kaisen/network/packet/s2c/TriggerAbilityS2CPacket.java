@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.client.event.ClientAbilityHandler;
 
 public record TriggerAbilityS2CPacket(Ability ability) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<TriggerAbilityS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "trigger_ability_clientbound"));
+    public static final CustomPacketPayload.Type<TriggerAbilityS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "trigger_ability_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, TriggerAbilityS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             TriggerAbilityS2CPacket::ability,

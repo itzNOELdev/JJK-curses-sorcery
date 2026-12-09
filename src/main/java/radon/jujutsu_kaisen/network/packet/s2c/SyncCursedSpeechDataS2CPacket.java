@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.cursed_speech.ICursedSpeechData;
 
 public record SyncCursedSpeechDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncCursedSpeechDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_cursed_speech_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncCursedSpeechDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_cursed_speech_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncCursedSpeechDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncCursedSpeechDataS2CPacket::nbt,

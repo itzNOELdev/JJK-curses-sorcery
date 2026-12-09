@@ -62,11 +62,11 @@ import javax.annotation.Nullable;
 import java.util.*;
 
 public class SorcererData implements ISorcererData {
-    private static final UUID ATTACK_DAMAGE_UUID = UUID.fromString("4979087e-da76-4f8a-93ef-6e5847bfa2ee");
-    private static final UUID ATTACK_SPEED_UUID = UUID.fromString("a2aef906-ed31-49e8-a56c-decccbfa2c1f");
-    private static final UUID MOVEMENT_SPEED_UUID = UUID.fromString("9fe023ca-f22b-4429-a5e5-c099387d5441");
-    private static final UUID HEALTH_UUID = UUID.fromString("7d1ab920-e9ff-11ee-bd3d-0242ac120002");
-    private static final UUID SCALE_UUID = UUID.fromString("aa26da0f-46bf-4214-887e-ed3aca9d465a");
+    private static final ResourceLocation ATTACK_DAMAGE_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/attack_damage");
+    private static final ResourceLocation ATTACK_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/attack_speed");
+    private static final ResourceLocation MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/movement_speed");
+    private static final ResourceLocation HEALTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/health");
+    private static final ResourceLocation SCALE_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/scale");
     private final Set<Ability> unlocked;
     private final Set<CursedTechnique> additional;
     private final Set<Trait> traits;
@@ -167,11 +167,11 @@ public class SorcererData implements ISorcererData {
     }
 
     private void clearModifiers() {
-        EntityUtil.removeModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_UUID);
-        EntityUtil.removeModifier(this.owner, Attributes.ATTACK_SPEED, ATTACK_SPEED_UUID);
-        EntityUtil.removeModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID);
-        EntityUtil.removeModifier(this.owner, Attributes.MAX_HEALTH, HEALTH_UUID);
-        EntityUtil.removeModifier(this.owner, Attributes.SCALE, SCALE_UUID);
+        EntityUtil.removeModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER);
+        EntityUtil.removeModifier(this.owner, Attributes.ATTACK_SPEED, ATTACK_SPEED_MODIFIER);
+        EntityUtil.removeModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER);
+        EntityUtil.removeModifier(this.owner, Attributes.MAX_HEALTH, HEALTH_MODIFIER);
+        EntityUtil.removeModifier(this.owner, Attributes.SCALE, SCALE_MODIFIER);
     }
 
     @Override
@@ -197,25 +197,25 @@ public class SorcererData implements ISorcererData {
         // Applying attribute modifiers
         if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_BODY)) {
             double damage = this.getBaseOutput() * 3.0D;
-            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_UUID, "Attack damage", damage, AttributeModifier.Operation.ADD_VALUE);
+            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER, damage, AttributeModifier.Operation.ADD_VALUE);
 
             double speed = this.getBaseOutput();
-            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_SPEED, ATTACK_SPEED_UUID, "Attack speed", speed, AttributeModifier.Operation.ADD_VALUE);
+            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_SPEED, ATTACK_SPEED_MODIFIER, speed, AttributeModifier.Operation.ADD_VALUE);
 
             double movement = this.getBaseOutput() * 0.05D;
-            EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID, "Movement speed", Math.min(this.owner.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 2, movement), AttributeModifier.Operation.ADD_VALUE);
+            EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, Math.min(this.owner.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 2, movement), AttributeModifier.Operation.ADD_VALUE);
 
             if (this.owner.getHealth() < this.owner.getMaxHealth()) {
                 this.owner.heal(1.0F / 20);
             }
         } else if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_SORCERY)) {
-            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_UUID, "Attack damage", 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID, "Movement speed", 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            EntityUtil.applyModifier(this.owner, Attributes.MAX_HEALTH, HEALTH_UUID, "Health", -14, AttributeModifier.Operation.ADD_VALUE);
+            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER, 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            EntityUtil.applyModifier(this.owner, Attributes.MAX_HEALTH, HEALTH_MODIFIER, -14, AttributeModifier.Operation.ADD_VALUE);
         }
 
         if (this.traits.contains(Trait.PERFECT_BODY)) {
-            EntityUtil.applyModifier(this.owner, Attributes.SCALE, SCALE_UUID, "Scale", 0.25F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            EntityUtil.applyModifier(this.owner, Attributes.SCALE, SCALE_MODIFIER, 0.25F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         }
 
         // Miscellaneous stuff
@@ -879,7 +879,7 @@ public class SorcererData implements ISorcererData {
             for (GameProfileCache.GameProfileInfo info : cache.load()) {
                 GameProfile profile = info.getProfile();
 
-                if (profile.getId() == owner.getUUID()) continue;
+                if (profile.getId().equals(owner.getUUID())) continue;
 
                 ServerPlayer player;
 
@@ -1082,15 +1082,15 @@ public class SorcererData implements ISorcererData {
         this.skillPoints = nbt.getInt("skill_points");
 
         if (nbt.contains("technique")) {
-            this.technique = JJKCursedTechniques.getValue(new ResourceLocation(nbt.getString("technique")));
+            this.technique = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("technique")));
         }
 
         for (Tag tag : nbt.getList("additional", Tag.TAG_STRING)) {
-            this.additional.add(JJKCursedTechniques.getValue(new ResourceLocation(tag.getAsString())));
+            this.additional.add(JJKCursedTechniques.getValue(ResourceLocation.parse(tag.getAsString())));
         }
 
         if (nbt.contains("current_additional")) {
-            this.currentAdditional = JJKCursedTechniques.getValue(new ResourceLocation(nbt.getString("current_additional")));
+            this.currentAdditional = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("current_additional")));
         }
         this.nature = CursedEnergyNature.values()[nbt.getInt("nature")];
         this.experience = nbt.getFloat("experience");
@@ -1109,7 +1109,7 @@ public class SorcererData implements ISorcererData {
         this.unlocked.clear();
 
         for (Tag tag : nbt.getList("unlocked", Tag.TAG_STRING)) {
-            this.unlocked.add(JJKAbilities.getValue(new ResourceLocation(tag.getAsString())));
+            this.unlocked.add(JJKAbilities.getValue(ResourceLocation.parse(tag.getAsString())));
         }
 
         this.traits.clear();

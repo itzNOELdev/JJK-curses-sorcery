@@ -11,7 +11,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.CameraShakeHandler;
 
 public record CameraShakeS2CPacket(float intensity, float speed, int duration) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<CameraShakeS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "camera_shake_clientbound"));
+    public static final CustomPacketPayload.Type<CameraShakeS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "camera_shake_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, CameraShakeS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT,
             CameraShakeS2CPacket::intensity,

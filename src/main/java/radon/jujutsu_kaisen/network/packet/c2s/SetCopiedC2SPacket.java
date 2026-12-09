@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.mimicry.IMimicryData;
 
 public record SetCopiedC2SPacket(CursedTechnique technique) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SetCopiedC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "set_copied_serverbound"));
+    public static final CustomPacketPayload.Type<SetCopiedC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "set_copied_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SetCopiedC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKCursedTechniques.CURSED_TECHNIQUE_KEY),
             SetCopiedC2SPacket::technique,

@@ -4,6 +4,7 @@ package radon.jujutsu_kaisen.entity.sorcerer;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -45,8 +46,8 @@ public class HeianSukunaEntity extends SukunaEntity {
     }
 
     @Override
-    protected void dropCustomDeathLoot(@NotNull DamageSource pSource, int pLooting, boolean pRecentlyHit) {
-        super.dropCustomDeathLoot(pSource, pLooting, pRecentlyHit);
+    protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource pSource, boolean pRecentlyHit) {
+        super.dropCustomDeathLoot(level, pSource, pRecentlyHit);
 
         if (this.fingers < 20) return;
 
@@ -68,8 +69,8 @@ public class HeianSukunaEntity extends SukunaEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(JJKItems.HITEN_STAFF.get()));
         this.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(JJKItems.KAMUTOKE_DAGGER.get()));

@@ -196,13 +196,13 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
         float v4x = x1 - nx;
         float v4y = y1 - ny;
 
-        consumer.vertex(matrix4f, v1x, v1y, 0.0F).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
-        consumer.vertex(matrix4f, v2x, v2y, 0.0F).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
-        consumer.vertex(matrix4f, v3x, v3y, 0.0F).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+        consumer.addVertex(matrix4f, v1x, v1y, 0.0F).setColor(1.0F, 1.0F, 1.0F, alpha);
+        consumer.addVertex(matrix4f, v2x, v2y, 0.0F).setColor(1.0F, 1.0F, 1.0F, alpha);
+        consumer.addVertex(matrix4f, v3x, v3y, 0.0F).setColor(1.0F, 1.0F, 1.0F, alpha);
 
-        consumer.vertex(matrix4f, v3x, v3y, 0.0F).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
-        consumer.vertex(matrix4f, v4x, v4y, 0.0F).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
-        consumer.vertex(matrix4f, v1x, v1y, 0.0F).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+        consumer.addVertex(matrix4f, v3x, v3y, 0.0F).setColor(1.0F, 1.0F, 1.0F, alpha);
+        consumer.addVertex(matrix4f, v4x, v4y, 0.0F).setColor(1.0F, 1.0F, 1.0F, alpha);
+        consumer.addVertex(matrix4f, v1x, v1y, 0.0F).setColor(1.0F, 1.0F, 1.0F, alpha);
     }
 
     @Override

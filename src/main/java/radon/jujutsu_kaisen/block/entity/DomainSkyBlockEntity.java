@@ -74,7 +74,7 @@ public class DomainSkyBlockEntity extends DomainBlockEntity {
         super.loadAdditional(pTag, pRegistries);
 
         if (pTag.contains("domain")) {
-            this.domain = new ResourceLocation(pTag.getString("domain"));
+            this.domain = ResourceLocation.parse(pTag.getString("domain"));
         }
 
         if (this.level != null) {

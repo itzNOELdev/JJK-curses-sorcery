@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 
 public class SukunaMarkingsLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/overlay/sukuna_markings.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/overlay/sukuna_markings.png");
 
     public SukunaMarkingsLayer(RenderLayerParent<T, M> pRenderer) {
         super(pRenderer);
@@ -30,7 +30,6 @@ public class SukunaMarkingsLayer<T extends LivingEntity, M extends EntityModel<T
         if (mc.player == null || pLivingEntity.isInvisibleTo(mc.player)) return;
 
         VertexConsumer consumer = pBuffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        this.getParentModel().renderToBuffer(pMatrixStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+        this.getParentModel().renderToBuffer(pMatrixStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 }

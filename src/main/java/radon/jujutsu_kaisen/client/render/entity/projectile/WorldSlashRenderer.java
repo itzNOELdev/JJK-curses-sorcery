@@ -21,7 +21,7 @@ import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.entity.projectile.WorldSlashProjectile;
 
 public class WorldSlashRenderer extends EntityRenderer<WorldSlashProjectile> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/world_slash.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/world_slash.png");
 
     public WorldSlashRenderer(EntityRendererProvider.Context pContext) {
         super(pContext);
@@ -52,34 +52,30 @@ public class WorldSlashRenderer extends EntityRenderer<WorldSlashProjectile> {
 
         float length = pEntity.getLength() / 2.0F;
 
-        consumer.vertex(matrix4f, -length, 0.0F, -1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(0.0F, 0.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-        consumer.vertex(matrix4f, -length, 0.0F, 1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(0.0F, 1.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-        consumer.vertex(matrix4f, length, 0.0F, 1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(1.0F, 1.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-        consumer.vertex(matrix4f, length, 0.0F, -1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(1.0F, 0.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
+        consumer.addVertex(matrix4f, -length, 0.0F, -1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(0.0F, 0.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
+        consumer.addVertex(matrix4f, -length, 0.0F, 1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(0.0F, 1.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
+        consumer.addVertex(matrix4f, length, 0.0F, 1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(1.0F, 1.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
+        consumer.addVertex(matrix4f, length, 0.0F, -1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(1.0F, 0.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
 
         pPoseStack.popPose();
     }

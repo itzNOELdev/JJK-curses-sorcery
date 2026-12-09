@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.client.model.entity.TojiFushiguroModel;
 import radon.jujutsu_kaisen.entity.sorcerer.TojiFushiguroEntity;
 
 public class TojiFushiguroRenderer extends HumanoidMobRenderer<TojiFushiguroEntity, TojiFushiguroModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/toji_fushiguro.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/toji_fushiguro.png");
 
     public TojiFushiguroRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new TojiFushiguroModel(pContext.bakeLayer(TojiFushiguroModel.LAYER)), 0.5F);

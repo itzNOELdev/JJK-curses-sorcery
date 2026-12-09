@@ -64,7 +64,7 @@ public class JJKDataComponentTypes {
                     .build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ItemStack>>> HIDDEN_INVENTORY = DATA_COMPONENT_TYPES.register("hidden_inventory", () ->
             new DataComponentType.Builder<List<ItemStack>>()
-                    .persistent(ItemStack.CODEC.listOf())
-                    .networkSynchronized(ItemStack.LIST_STREAM_CODEC)
+                    .persistent(ItemStack.OPTIONAL_CODEC.listOf())
+                    .networkSynchronized(ItemStack.OPTIONAL_LIST_STREAM_CODEC)
                     .build());
 }

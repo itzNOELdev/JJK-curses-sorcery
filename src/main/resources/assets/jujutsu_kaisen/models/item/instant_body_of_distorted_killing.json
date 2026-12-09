@@ -1,0 +1,15 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "jujutsu_kaisen:item/armor/instant_spirit_body_of_distorted_killing"
+  },
+  "display": {
+    "gui": {"rotation": [15, 145, 0], "translation": [-2.0, -6.4, 0], "scale": [0.4, 0.4, 0.4]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0.0, 2.0, -2.25], "scale": [0.1984, 0.1984, 0.1984]},
+    "fixed": {"rotation": [15, 145, 0], "translation": [-2.0, -6.4, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_righthand": {"rotation": [0, -35, 20], "translation": [0.625, -2.125, -4.375], "scale": [0.32, 0.32, 0.32]},
+    "firstperson_lefthand": {"rotation": [0, 35, -20], "translation": [-6.625, -2.125, -4.375], "scale": [0.32, 0.32, 0.32]},
+    "thirdperson_righthand": {"rotation": [10, -70, 35], "translation": [4.5, -2.75, 1.375], "scale": [0.32, 0.32, 0.32]},
+    "thirdperson_lefthand": {"rotation": [10, 70, -35], "translation": [-4.5, -2.75, 1.375], "scale": [0.32, 0.32, 0.32]}
+  }
+}

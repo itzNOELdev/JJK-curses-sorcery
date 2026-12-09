@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.SatoruGojoModel;
 import radon.jujutsu_kaisen.entity.sorcerer.SatoruGojoEntity;
 
 public class SatoruGojoRenderer extends HumanoidMobRenderer<SatoruGojoEntity, SatoruGojoModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/satoru_gojo.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/satoru_gojo.png");
 
     public SatoruGojoRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new SatoruGojoModel(pContext.bakeLayer(SatoruGojoModel.LAYER)), 0.5F);

@@ -2,7 +2,6 @@ package radon.jujutsu_kaisen.network.packet.s2c;
 
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,7 +17,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 
 public record SyncSorcererDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncSorcererDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "sync_sorcerer_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncSorcererDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_sorcerer_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncSorcererDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncSorcererDataS2CPacket::nbt,
@@ -38,10 +37,6 @@ public record SyncSorcererDataS2CPacket(CompoundTag nbt) implements CustomPacket
             ISorcererData data = cap.getSorcererData();
             data.deserializeNBT(player.registryAccess(), this.nbt);
         });
-    }
-
-    public void write(FriendlyByteBuf pBuffer) {
-        pBuffer.writeNbt(this.nbt);
     }
 
     @Override

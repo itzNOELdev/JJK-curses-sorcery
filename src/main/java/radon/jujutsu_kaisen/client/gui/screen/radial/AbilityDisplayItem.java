@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AbilityDisplayItem extends DisplayItem {
-    private static final ResourceLocation HEALTH_BAR = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/gui/overlay/health_bar.png");
+    private static final ResourceLocation HEALTH_BAR = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/overlay/health_bar.png");
     private static final float HEALTH_BAR_SCALE = 0.3F;
 
     private final Ability ability;

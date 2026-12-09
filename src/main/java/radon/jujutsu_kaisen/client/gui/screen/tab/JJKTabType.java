@@ -13,14 +13,14 @@ public enum JJKTabType {
 
     public static final int MAX_TABS = java.util.Arrays.stream(values()).mapToInt(e -> e.max).sum();
     private static final ResourceLocation[] SELECTED = {
-            new ResourceLocation("advancements/tab_above_left_selected"),
-            new ResourceLocation("advancements/tab_above_middle_selected"),
-            new ResourceLocation("advancements/tab_above_right_selected")
+            ResourceLocation.parse("advancements/tab_above_left_selected"),
+            ResourceLocation.parse("advancements/tab_above_middle_selected"),
+            ResourceLocation.parse("advancements/tab_above_right_selected")
     };
     private static final ResourceLocation[] UNSELECTED = {
-            new ResourceLocation("advancements/tab_above_left"),
-            new ResourceLocation("advancements/tab_above_middle"),
-            new ResourceLocation("advancements/tab_above_right")
+            ResourceLocation.parse("advancements/tab_above_left"),
+            ResourceLocation.parse("advancements/tab_above_middle"),
+            ResourceLocation.parse("advancements/tab_above_right")
     };
     private final int width;
     private final int height;

@@ -18,7 +18,7 @@ import radon.jujutsu_kaisen.data.ten_shadows.ITenShadowsData;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncTenShadowsDataS2CPacket;
 
 public record ShadowInventoryTakeC2SPacket(int index) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<ShadowInventoryTakeC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "shadow_inventory_take_serverbound"));
+    public static final CustomPacketPayload.Type<ShadowInventoryTakeC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "shadow_inventory_take_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, ShadowInventoryTakeC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,
             ShadowInventoryTakeC2SPacket::index,

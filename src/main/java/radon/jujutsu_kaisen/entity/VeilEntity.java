@@ -26,6 +26,7 @@ import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.block.JJKBlocks;
 import radon.jujutsu_kaisen.block.VeilBlock;
 import radon.jujutsu_kaisen.block.base.ITemporaryBlockEntity;
+import radon.jujutsu_kaisen.block.base.TemporaryBlockEntity;
 import radon.jujutsu_kaisen.block.entity.VeilBlockEntity;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -282,8 +283,8 @@ public class VeilEntity extends Entity implements IVeil {
                         } else {
                             if (!this.charge(owner)) continue;
 
-                            if (this.level().setBlock(pos, replacement,
-                                    Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS)) this.total++;
+                            if (TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, replacement,
+                                    Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS, existing)) this.total++;
                         }
 
                         if (existing instanceof ITemporaryBlockEntity tmp) {
@@ -334,8 +335,8 @@ public class VeilEntity extends Entity implements IVeil {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         if (!this.level().isClientSide) {
             VeilHandler.barrier(this.level().dimension(), this.getUUID());

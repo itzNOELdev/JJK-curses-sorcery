@@ -3,9 +3,6 @@ package radon.jujutsu_kaisen.client.particle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -13,21 +10,14 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import radon.jujutsu_kaisen.client.particle.registry.JJKParticles;
+import radon.jujutsu_kaisen.particle.EmittingLightningParticleOptions;
 import radon.jujutsu_kaisen.client.render.entity.effect.BoltEffect;
 import radon.jujutsu_kaisen.client.render.entity.effect.BoltRenderer;
-import radon.jujutsu_kaisen.network.codec.JJKByteBufCodecs;
 
 public class EmittingLightningParticle extends Particle {
     private final Vector3f color;
@@ -36,7 +26,7 @@ public class EmittingLightningParticle extends Particle {
 
     private final BoltRenderer renderer;
 
-    protected EmittingLightningParticle(ClientLevel pLevel, double pX, double pY, double pZ, Options options) {
+    protected EmittingLightningParticle(ClientLevel pLevel, double pX, double pY, double pZ, EmittingLightningParticleOptions options) {
         super(pLevel, pX, pY, pZ);
 
         this.color = options.color();
@@ -89,40 +79,12 @@ public class EmittingLightningParticle extends Particle {
         return ParticleRenderType.CUSTOM;
     }
 
-    public record Options(Vector3f color, Vec3 direction, float scalar, int lifetime) implements ParticleOptions {
-        public static final MapCodec<Options> CODEC = RecordCodecBuilder.mapCodec(
-                builder -> builder.group(
-                                ExtraCodecs.VECTOR3F.fieldOf("color").forGetter(options -> options.color),
-                                Vec3.CODEC.fieldOf("direction").forGetter(options -> options.direction),
-                                Codec.FLOAT.fieldOf("scalar").forGetter(options -> options.scalar),
-                                Codec.INT.fieldOf("lifetime").forGetter(options -> options.lifetime)
-                        )
-                        .apply(builder, Options::new)
-        );
-        public static final StreamCodec<RegistryFriendlyByteBuf, Options> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VECTOR3F,
-                Options::color,
-                JJKByteBufCodecs.VEC3,
-                Options::direction,
-                ByteBufCodecs.FLOAT,
-                Options::scalar,
-                ByteBufCodecs.INT,
-                Options::lifetime,
-                Options::new
-        );
-
-        @Override
-        public @NotNull ParticleType<?> getType() {
-            return JJKParticles.EMITTING_LIGHTNING.get();
-        }
-    }
-
-    public static class Provider implements ParticleProvider<Options> {
+    public static class Provider implements ParticleProvider<EmittingLightningParticleOptions> {
         public Provider(SpriteSet ignored) {
         }
 
         @Override
-        public EmittingLightningParticle createParticle(@NotNull EmittingLightningParticle.Options options, @NotNull ClientLevel level, double x, double y, double z,
+        public EmittingLightningParticle createParticle(@NotNull EmittingLightningParticleOptions options, @NotNull ClientLevel level, double x, double y, double z,
                                                         double xSpeed, double ySpeed, double zSpeed) {
             return new EmittingLightningParticle(level, x, y, z, options);
         }

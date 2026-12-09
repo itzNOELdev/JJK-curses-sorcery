@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.chant.ClientChantHandler;
 public class ClearChantsS2CPacket implements CustomPacketPayload {
     public static final ClearChantsS2CPacket INSTANCE = new ClearChantsS2CPacket();
 
-    public static final CustomPacketPayload.Type<ClearChantsS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "clear_chants_clientbound"));
+    public static final CustomPacketPayload.Type<ClearChantsS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "clear_chants_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, ClearChantsS2CPacket> STREAM_CODEC = StreamCodec.unit(
             INSTANCE
     );

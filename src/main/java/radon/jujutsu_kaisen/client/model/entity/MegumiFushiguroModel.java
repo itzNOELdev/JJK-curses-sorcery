@@ -9,9 +9,9 @@ import radon.jujutsu_kaisen.client.model.SkinModel;
 import radon.jujutsu_kaisen.entity.sorcerer.MegumiFushiguroEntity;
 
 public class MegumiFushiguroModel extends SkinModel<MegumiFushiguroEntity> {
-    public static ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "megumi_fushiguro"), "main");
-    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "megumi_fushiguro"), "inner_armor");
-    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(new ResourceLocation(JujutsuKaisen.MOD_ID, "megumi_fushiguro"), "outer_armor");
+    public static ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "megumi_fushiguro"), "main");
+    public static ModelLayerLocation INNER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "megumi_fushiguro"), "inner_armor");
+    public static ModelLayerLocation OUTER_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "megumi_fushiguro"), "outer_armor");
 
     public MegumiFushiguroModel(ModelPart pRoot) {
         super(pRoot);

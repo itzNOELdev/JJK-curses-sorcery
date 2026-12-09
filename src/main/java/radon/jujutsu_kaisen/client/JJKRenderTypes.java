@@ -71,7 +71,7 @@ public class JJKRenderTypes extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .setCullState(NO_CULL)
                     .createCompositeState(false));
-    private static final ResourceLocation CLOUDS_LOCATION = new ResourceLocation("textures/environment/clouds.png");
+    private static final ResourceLocation CLOUDS_LOCATION = ResourceLocation.parse("textures/environment/clouds.png");
     public static final RenderType CLOUDS = RenderType.create(
             "clouds",
             DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL,

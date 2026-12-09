@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.util;
 
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -12,7 +12,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class RenderUtil {
-    public static void drawWithShader(Matrix4f modelViewMatrix, Matrix4f projectionMatrix, BufferBuilder.RenderedBuffer rendered) {
+    public static void drawWithShader(Matrix4f modelViewMatrix, Matrix4f projectionMatrix, MeshData rendered) {
         VertexBuffer vertex = rendered.drawState().format().getImmediateDrawVertexBuffer();
         vertex.bind();
         vertex.upload(rendered);

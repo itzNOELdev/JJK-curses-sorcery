@@ -19,7 +19,7 @@ import java.util.UUID;
 
 public record ScissorsAnswerC2SPacket(UUID identifier) implements CustomPacketPayload {
 
-    public static final CustomPacketPayload.Type<ScissorsAnswerC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "scissors_answer_serverbound"));
+    public static final CustomPacketPayload.Type<ScissorsAnswerC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "scissors_answer_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, ScissorsAnswerC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             ScissorsAnswerC2SPacket::identifier,

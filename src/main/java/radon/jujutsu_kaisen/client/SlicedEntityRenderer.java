@@ -7,6 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -22,7 +23,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.*;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
 public class SlicedEntityRenderer {
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
@@ -33,7 +34,7 @@ public class SlicedEntityRenderer {
         mc.particleEngine.iterateParticles(particle -> {
             if (!(particle instanceof SlicedEntityParticle sliced)) return;
 
-            sliced.actuallyRender(event.getPartialTick());
+            sliced.actuallyRender(event.getPartialTick().getGameTimeDeltaPartialTick(false));
         });
     }
 }

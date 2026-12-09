@@ -33,7 +33,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
 public class TransformationHandler {
     @SubscribeEvent
     public static <T extends Item & GeoItem> void onRenderHand(RenderHandEvent event) {
@@ -112,7 +112,7 @@ public class TransformationHandler {
                         event.getPoseStack().translate(f * 0.0546875F, 0.0F, 0.0F);
                     }
                 }
-                armor.renderToBuffer(event.getPoseStack(), consumer, event.getPackedLight(), OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                armor.renderToBuffer(event.getPoseStack(), consumer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
                 event.getPoseStack().popPose();
 
                 event.setCanceled(custom);

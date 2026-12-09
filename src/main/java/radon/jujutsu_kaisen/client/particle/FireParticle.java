@@ -4,9 +4,6 @@ package radon.jujutsu_kaisen.client.particle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,20 +15,15 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import radon.jujutsu_kaisen.client.particle.registry.JJKParticles;
+import radon.jujutsu_kaisen.particle.FireParticleOptions;
 
 public class FireParticle extends TextureSheetParticle {
     private final float size;
 
-    protected FireParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, Options options) {
+    protected FireParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, FireParticleOptions options) {
         super(pLevel, pX, pY, pZ);
 
         this.lifetime = options.lifetime();
@@ -57,13 +49,12 @@ public class FireParticle extends TextureSheetParticle {
     }
 
     private void fireVertex(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, float pX, float pY, float pZ, float pTexU, float pTexV) {
-        pBuffer.vertex(pMatrixEntry.pose(), pX, pY, pZ)
-                .color(255, 255, 255, 255)
-                .uv(pTexU, pTexV)
-                .overlayCoords(0, 10)
-                .uv2(LightTexture.FULL_BRIGHT)
-                .normal(pMatrixEntry, 0.0F, 1.0F, 0.0F)
-                .endVertex();
+        pBuffer.addVertex(pMatrixEntry.pose(), pX, pY, pZ)
+                .setColor(255, 255, 255, 255)
+                .setUv(pTexU, pTexV)
+                .setUv1(0, 10)
+                .setLight(LightTexture.FULL_BRIGHT)
+                .setNormal(pMatrixEntry, 0.0F, 1.0F, 0.0F);
     }
 
     @Override
@@ -126,37 +117,12 @@ public class FireParticle extends TextureSheetParticle {
         return JJKParticleRenderTypes.CUSTOM;
     }
 
-    public record Options(float scalar, boolean glow, int lifetime) implements ParticleOptions {
-        public static final MapCodec<Options> CODEC = RecordCodecBuilder.mapCodec(
-                builder -> builder.group(
-                                Codec.FLOAT.fieldOf("scalar").forGetter(options -> options.scalar),
-                                Codec.BOOL.fieldOf("glow").forGetter(options -> options.glow),
-                                Codec.INT.fieldOf("lifetime").forGetter(options -> options.lifetime)
-                        )
-                        .apply(builder, Options::new)
-        );
-        public static final StreamCodec<RegistryFriendlyByteBuf, Options> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.FLOAT,
-                Options::scalar,
-                ByteBufCodecs.BOOL,
-                Options::glow,
-                ByteBufCodecs.INT,
-                Options::lifetime,
-                Options::new
-        );
-
-        @Override
-        public @NotNull ParticleType<?> getType() {
-            return JJKParticles.FIRE.get();
-        }
-    }
-
-    public static class Provider implements ParticleProvider<Options> {
+    public static class Provider implements ParticleProvider<FireParticleOptions> {
         public Provider(SpriteSet ignored) {
         }
 
         @Override
-        public FireParticle createParticle(@NotNull FireParticle.Options options, @NotNull ClientLevel level, double x, double y, double z,
+        public FireParticle createParticle(@NotNull FireParticleOptions options, @NotNull ClientLevel level, double x, double y, double z,
                                            double xSpeed, double ySpeed, double zSpeed) {
             return new FireParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, options);
         }

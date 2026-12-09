@@ -70,8 +70,8 @@ public class LightningEntity extends JujutsuProjectile {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
 
         if (this.getOwner() instanceof LivingEntity owner) {
             this.setYaw((float) ((owner.getYRot() + 90.0F) * Math.PI / 180.0D));

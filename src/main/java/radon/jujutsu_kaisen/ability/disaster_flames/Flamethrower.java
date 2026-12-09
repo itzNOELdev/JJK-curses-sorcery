@@ -16,7 +16,7 @@ import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.IChanneled;
 import radon.jujutsu_kaisen.ability.IDurationable;
 import radon.jujutsu_kaisen.ability.MenuType;
-import radon.jujutsu_kaisen.client.particle.FireParticle;
+import radon.jujutsu_kaisen.particle.FireParticleOptions;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -73,7 +73,7 @@ public class Flamethrower extends Ability implements IChanneled, IDurationable {
                 double z = r * Math.cos(phi);
                 Vec3 offset = end.add(x, y, z);
                 Vec3 speed = start.subtract(offset).scale(1.0D / 20).reverse();
-                level.sendParticles(new FireParticle.Options(scale, true, 20), start.x, start.y, start.z, 0,
+                level.sendParticles(new FireParticleOptions(scale, true, 20), start.x, start.y, start.z, 0,
                         speed.x, speed.y, speed.z, 1.0D);
             }
 

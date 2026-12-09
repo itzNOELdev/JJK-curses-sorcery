@@ -9,6 +9,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class JetBlackShadowSwordRenderer extends GeoItemRenderer<JetBlackShadowSwordItem> {
     public JetBlackShadowSwordRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "jet_black_shadow_sword")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jet_black_shadow_sword")));
     }
 }

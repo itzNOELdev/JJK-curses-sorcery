@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ExplosionHandler;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.BetterSmokeParticle;
-import radon.jujutsu_kaisen.client.particle.FireParticle;
+import radon.jujutsu_kaisen.particle.BetterSmokeParticleOptions;
+import radon.jujutsu_kaisen.particle.FireParticleOptions;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.sound.JJKSounds;
@@ -100,11 +100,11 @@ public class FireballProjectile extends JujutsuProjectile implements GeoEntity {
 
                 switch (j) {
                     case 0:
-                        ParticleUtil.sendParticles((ServerLevel) this.level(), new FireParticle.Options(this.getFlamePillarRadius() * 0.3F, true, lifetime), true,
+                        ParticleUtil.sendParticles((ServerLevel) this.level(), new FireParticleOptions(this.getFlamePillarRadius() * 0.3F, true, lifetime), true,
                                 start.x, start.y, start.z, speed.x, speed.y, speed.z);
                         break;
                     case 1:
-                        ParticleUtil.sendParticles((ServerLevel) this.level(), new BetterSmokeParticle.Options(this.getFlamePillarRadius() * 0.3F, lifetime), true,
+                        ParticleUtil.sendParticles((ServerLevel) this.level(), new BetterSmokeParticleOptions(this.getFlamePillarRadius() * 0.3F, lifetime), true,
                                 start.x, start.y, start.z, speed.x, speed.y, speed.z);
                         break;
                 }
@@ -132,11 +132,11 @@ public class FireballProjectile extends JujutsuProjectile implements GeoEntity {
 
                 switch (j) {
                     case 0:
-                        ParticleUtil.sendParticles((ServerLevel) this.level(), new FireParticle.Options(this.getFlamePillarRadius() * 0.3F, true, lifetime), true,
+                        ParticleUtil.sendParticles((ServerLevel) this.level(), new FireParticleOptions(this.getFlamePillarRadius() * 0.3F, true, lifetime), true,
                                 start.x, start.y, start.z, speed.x, speed.y, speed.z);
                         break;
                     case 1:
-                        ParticleUtil.sendParticles((ServerLevel) this.level(), new BetterSmokeParticle.Options(this.getFlamePillarRadius() * 0.3F, lifetime), true,
+                        ParticleUtil.sendParticles((ServerLevel) this.level(), new BetterSmokeParticleOptions(this.getFlamePillarRadius() * 0.3F, lifetime), true,
                                 start.x, start.y, start.z, speed.x, speed.y, speed.z);
                         break;
                 }

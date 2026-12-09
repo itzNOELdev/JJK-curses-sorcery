@@ -34,7 +34,7 @@ import radon.jujutsu_kaisen.client.model.entity.*;
 import radon.jujutsu_kaisen.client.model.entity.effect.CursedEnergyBlastModel;
 import radon.jujutsu_kaisen.client.model.entity.effect.FireBeamModel;
 import radon.jujutsu_kaisen.client.particle.*;
-import radon.jujutsu_kaisen.client.particle.registry.JJKParticles;
+import radon.jujutsu_kaisen.particle.JJKParticles;
 import radon.jujutsu_kaisen.client.render.EmptyRenderer;
 import radon.jujutsu_kaisen.client.render.block.DomainSkyBlockRenderer;
 import radon.jujutsu_kaisen.client.render.entity.*;
@@ -61,7 +61,7 @@ import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 import java.awt.event.KeyEvent;
 
 public class JJKClientEventHandler {
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
     public static class ForgeEvents {
         @SubscribeEvent
         public static void onMouseInputPre(InputEvent.MouseButton.Pre event) {
@@ -113,8 +113,9 @@ public class JJKClientEventHandler {
 
             if (mc.player == null) return;
 
-            if (JJKKeys.OPEN_INVENTORY_CURSE.isDown() && (mc.player.getItemBySlot(EquipmentSlot.CHEST).is(JJKItems.INVENTORY_CURSE.get()) ||
-                    CuriosUtil.findSlot(mc.player, "body").is(JJKItems.INVENTORY_CURSE.get()))) {
+            if (mc.screen == null && JJKKeys.OPEN_INVENTORY_CURSE.consumeClick()
+                    && (mc.player.getItemBySlot(EquipmentSlot.CHEST).is(JJKItems.INVENTORY_CURSE.get())
+                    || CuriosUtil.findSlot(mc.player, "body").is(JJKItems.INVENTORY_CURSE.get()))) {
                 PacketDistributor.sendToServer(OpenInventoryCurseC2SPacket.INSTANCE);
             }
         }
@@ -138,7 +139,7 @@ public class JJKClientEventHandler {
         }
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
     public static class ModEvents {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
@@ -180,11 +181,11 @@ public class JJKClientEventHandler {
 
         @SubscribeEvent
         public static void onRegisterGuiOverlays(RegisterGuiLayersEvent event) {
-            event.registerAboveAll(new ResourceLocation(JujutsuKaisen.MOD_ID, "ability_overlay"), AbilityOverlay.OVERLAY);
-            event.registerAboveAll(new ResourceLocation(JujutsuKaisen.MOD_ID, "cursed_energy_overlay"), CursedEnergyOverlay.OVERLAY);
-            event.registerAboveAll(new ResourceLocation(JujutsuKaisen.MOD_ID, "six_eyes_overlay"), SixEyesOverlay.OVERLAY);
-            event.registerAboveAll(new ResourceLocation(JujutsuKaisen.MOD_ID, "screen_flash_overlay"), ScreenFlashOverlay.OVERLAY);
-            event.registerAboveAll(new ResourceLocation(JujutsuKaisen.MOD_ID, "mission_overlay"), MissionOverlay.OVERLAY);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ability_overlay"), AbilityOverlay.OVERLAY);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_overlay"), CursedEnergyOverlay.OVERLAY);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "six_eyes_overlay"), SixEyesOverlay.OVERLAY);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "screen_flash_overlay"), ScreenFlashOverlay.OVERLAY);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "mission_overlay"), MissionOverlay.OVERLAY);
         }
 
         @SubscribeEvent

@@ -1,6 +1,5 @@
 package radon.jujutsu_kaisen;
 
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +16,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
@@ -29,11 +28,10 @@ import radon.jujutsu_kaisen.data.sorcerer.JujutsuType;
 import radon.jujutsu_kaisen.entity.curse.PackCursedSpirit;
 import radon.jujutsu_kaisen.entity.ten_shadows.TenShadowsSummon;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
-
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArraySet;
 
-@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class ExperienceHandler {
     private static final Map<UUID, CopyOnWriteArraySet<BattleData>> battles = new HashMap<>();
 
@@ -45,7 +43,7 @@ public class ExperienceHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent event) {
+    public static void onLivingDamage(JJKDamageEvent.BeforeHealth event) {
         LivingEntity victim = event.getEntity();
 
         // Tames do not give experience
@@ -172,7 +170,8 @@ public class ExperienceHandler {
                 }
             }
 
-            int k = EnchantmentHelper.getDamageProtection(target.getArmorSlots(), target.damageSources().generic());
+            float k = target.level() instanceof ServerLevel level
+                ? EnchantmentHelper.getDamageProtection(level, target, target.damageSources().generic()) : 0.0F;
 
             if (k > 0) {
                 float f2 = Mth.clamp(k, 0.0F, 20.0F);

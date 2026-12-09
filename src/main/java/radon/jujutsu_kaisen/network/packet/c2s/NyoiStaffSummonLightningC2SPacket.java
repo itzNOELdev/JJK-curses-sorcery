@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.entity.NyoiStaffEntity;
 import java.util.UUID;
 
 public record NyoiStaffSummonLightningC2SPacket(UUID identifier) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<NyoiStaffSummonLightningC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "nyoi_staff_summon_lightning_serverbound"));
+    public static final CustomPacketPayload.Type<NyoiStaffSummonLightningC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "nyoi_staff_summon_lightning_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, NyoiStaffSummonLightningC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             NyoiStaffSummonLightningC2SPacket::identifier,

@@ -45,7 +45,7 @@ import java.util.*;
 
 public class SearchForMissionsC2SPacket implements CustomPacketPayload {
     public static final SearchForMissionsC2SPacket INSTANCE = new SearchForMissionsC2SPacket();
-    public static final CustomPacketPayload.Type<SearchForMissionsC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "search_for_missions_serverbound"));
+    public static final CustomPacketPayload.Type<SearchForMissionsC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "search_for_missions_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SearchForMissionsC2SPacket> STREAM_CODEC = StreamCodec.unit(
             INSTANCE
     );

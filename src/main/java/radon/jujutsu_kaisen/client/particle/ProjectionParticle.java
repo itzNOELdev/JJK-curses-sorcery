@@ -2,23 +2,15 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.client.FakeEntityRenderer;
-import radon.jujutsu_kaisen.client.particle.registry.JJKParticles;
+import radon.jujutsu_kaisen.particle.ProjectionParticleOptions;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -34,12 +26,12 @@ public class ProjectionParticle extends TextureSheetParticle {
     @Nullable
     private FakeEntityRenderer renderer;
 
-    protected ProjectionParticle(ClientLevel pLevel, double pX, double pY, double pZ, Options options) {
+    protected ProjectionParticle(ClientLevel pLevel, double pX, double pY, double pZ, ProjectionParticleOptions options) {
         super(pLevel, pX, pY, pZ);
 
-        this.entityId = options.entityId;
+        this.entityId = options.entityId();
 
-        this.yaw = options.yaw;
+        this.yaw = options.yaw();
     }
 
     @Override
@@ -77,33 +69,11 @@ public class ProjectionParticle extends TextureSheetParticle {
         return ParticleRenderType.CUSTOM;
     }
 
-    public record Options(int entityId, float yaw) implements ParticleOptions {
-        public static final MapCodec<Options> CODEC = RecordCodecBuilder.mapCodec(
-                builder -> builder.group(
-                                Codec.INT.fieldOf("entityId").forGetter(options -> options.entityId),
-                                Codec.FLOAT.fieldOf("yaw").forGetter(options -> options.yaw)
-                        )
-                        .apply(builder, Options::new)
-        );
-        public static final StreamCodec<RegistryFriendlyByteBuf, Options> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.INT,
-                Options::entityId,
-                ByteBufCodecs.FLOAT,
-                Options::yaw,
-                Options::new
-        );
-
-        @Override
-        public @NotNull ParticleType<?> getType() {
-            return JJKParticles.PROJECTION.get();
-        }
-    }
-
-    public static class Provider implements ParticleProvider<Options> {
+    public static class Provider implements ParticleProvider<ProjectionParticleOptions> {
         public Provider(SpriteSet ignored) {
         }
 
-        public Particle createParticle(@NotNull Options pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
+        public Particle createParticle(@NotNull ProjectionParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
                                        double pXSpeed, double pYSpeed, double pZSpeed) {
             return new ProjectionParticle(pLevel, pX, pY, pZ, pType);
         }

@@ -8,7 +8,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
-import radon.jujutsu_kaisen.client.particle.TravelParticle;
+import radon.jujutsu_kaisen.particle.TravelParticleOptions;
 import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
 import radon.jujutsu_kaisen.client.visual.base.IVisual;
 import radon.jujutsu_kaisen.util.HelperMethods;
@@ -32,7 +32,7 @@ public class IdleTransfigurationVisual implements IVisual {
             double y = pos.y + yOffset * (RADIUS * 0.1F);
             double z = pos.z + zOffset * (RADIUS * 0.1F);
 
-            level.addParticle(new TravelParticle.Options(pos, color, RADIUS * 0.15F, 0.2F, true, true, 20),
+            level.addParticle(new TravelParticleOptions(pos, color, RADIUS * 0.15F, 0.2F, true, true, 20),
                     x, y, z, 0.0D, 1.0D, 0.0D);
         }
     }

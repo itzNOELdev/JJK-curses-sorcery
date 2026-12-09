@@ -4,6 +4,7 @@ package radon.jujutsu_kaisen.mixin.common;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +19,7 @@ public class StructureTemplateMixin {
     private void placeInWorld(ServerLevelAccessor pServerLevel, BlockPos pOffset, BlockPos pPos, StructurePlaceSettings pSettings, RandomSource pRandom, int pFlags, CallbackInfoReturnable<Boolean> cir) {
         if (pSettings.getProcessors().stream().anyMatch(processor ->
                 ((IStructureProcessorAccessor) processor).getTypeAccessor() == JJKProcessors.WATERLOGGING_FIX_PROCESSOR.get())) {
-            pSettings.setKeepLiquids(false);
+            pSettings.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
         }
     }
 }

@@ -76,7 +76,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JJKEventHandler {
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
         public static void onPlayerInteractEntity(PlayerInteractEvent.EntityInteract event) {
@@ -122,7 +122,7 @@ public class JJKEventHandler {
         }
 
         @SubscribeEvent
-        public static void onLivingHurt(LivingHurtEvent event) {
+        public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             LivingEntity victim = event.getEntity();
 
             if (victim.level().isClientSide) return;
@@ -253,7 +253,7 @@ public class JJKEventHandler {
         }
 
         @SubscribeEvent
-        public static void onLivingDamage(LivingDamageEvent event) {
+        public static void onLivingDamage(JJKDamageEvent.BeforeHealth event) {
             LivingEntity victim = event.getEntity();
 
             if (!(event.getSource().getEntity() instanceof LivingEntity owner)) return;
@@ -299,7 +299,7 @@ public class JJKEventHandler {
         }
 
         @SubscribeEvent
-        public static void onLivingAttack(LivingAttackEvent event) {
+        public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
             if (victim.level().isClientSide) return;
@@ -425,7 +425,7 @@ public class JJKEventHandler {
         }
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class JJKEventHandlerModEvents {
         @SubscribeEvent
         public static void onNewRegistry(NewRegistryEvent event) {

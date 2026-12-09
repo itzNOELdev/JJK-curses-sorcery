@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.item.cursed_object.SukunaFingerItem;
 import radon.jujutsu_kaisen.item.cursed_tool.*;
 import radon.jujutsu_kaisen.item.veil.VeilRodItem;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class JJKItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, JujutsuKaisen.MOD_ID);
@@ -82,7 +82,7 @@ public class JJKItems {
 
     public static DeferredHolder<Item, ArmorItem> INVENTORY_CURSE = ITEMS.register("inventory_curse",
             () -> new InventoryCurseItem(JJKArmorMaterials.INVENTORY_CURSE, ArmorItem.Type.CHESTPLATE, new Item.Properties()
-                    .component(JJKDataComponentTypes.HIDDEN_INVENTORY.get(), new ArrayList<>())));
+                    .component(JJKDataComponentTypes.HIDDEN_INVENTORY.get(), List.of())));
     public static DeferredHolder<Item, Item> BLINDFOLD = ITEMS.register("blindfold",
             () -> new BlindfoldItem(JJKArmorMaterials.BLINDFOLD, ArmorItem.Type.HELMET, new Item.Properties()));
 

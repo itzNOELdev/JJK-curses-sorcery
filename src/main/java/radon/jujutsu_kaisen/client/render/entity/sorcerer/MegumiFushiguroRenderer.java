@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.MegumiFushiguroModel;
 import radon.jujutsu_kaisen.entity.sorcerer.MegumiFushiguroEntity;
 
 public class MegumiFushiguroRenderer extends HumanoidMobRenderer<MegumiFushiguroEntity, MegumiFushiguroModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/megumi_fushiguro.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/megumi_fushiguro.png");
 
     public MegumiFushiguroRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new MegumiFushiguroModel(pContext.bakeLayer(MegumiFushiguroModel.LAYER)), 0.5F);

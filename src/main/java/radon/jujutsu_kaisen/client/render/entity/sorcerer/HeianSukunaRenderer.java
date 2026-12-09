@@ -30,7 +30,7 @@ public class HeianSukunaRenderer extends GeoEntityRenderer<HeianSukunaEntity> {
     protected ItemStack offhandItem;
 
     public HeianSukunaRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "heian_sukuna")));
+        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "heian_sukuna")));
 
         this.addRenderLayer(new HeianSukunaEyesLayer(this));
         this.addRenderLayer(new BlockAndItemGeoLayer<>(this) {
@@ -75,8 +75,8 @@ public class HeianSukunaRenderer extends GeoEntityRenderer<HeianSukunaEntity> {
     }
 
     @Override
-    public void preRender(PoseStack poseStack, HeianSukunaEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+    public void preRender(PoseStack poseStack, HeianSukunaEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
 
         this.mainHandItem = animatable.getMainHandItem();
         this.offhandItem = animatable.getOffhandItem();

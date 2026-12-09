@@ -22,7 +22,7 @@ import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 import java.util.UUID;
 
 public record RemoveMissionCurseS2CPacket(ResourceKey<Level> dimension, BlockPos pos, UUID identifier) implements CustomPacketPayload {
-    public static final Type<RemoveMissionCurseS2CPacket> TYPE = new Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "remove_mission_curse_clientbound"));
+    public static final Type<RemoveMissionCurseS2CPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "remove_mission_curse_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RemoveMissionCurseS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ResourceKey.streamCodec(Registries.DIMENSION),
             RemoveMissionCurseS2CPacket::dimension,

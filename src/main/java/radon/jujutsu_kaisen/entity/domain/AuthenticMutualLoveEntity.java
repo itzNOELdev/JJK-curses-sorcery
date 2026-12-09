@@ -114,12 +114,12 @@ public class AuthenticMutualLoveEntity extends ClosedDomainExpansionEntity {
         super.readAdditionalSaveData(pCompound);
 
         if (pCompound.contains("technique")) {
-            this.technique = JJKCursedTechniques.getValue(new ResourceLocation(pCompound.getString("technique")));
+            this.technique = JJKCursedTechniques.getValue(ResourceLocation.parse(pCompound.getString("technique")));
         }
 
         for (Tag tag : pCompound.getList("offsets", Tag.TAG_COMPOUND)) {
             CompoundTag nbt = (CompoundTag) tag;
-            this.offsets.put(NbtUtils.readBlockPos(nbt, "pos").orElseThrow(), JJKCursedTechniques.getValue(new ResourceLocation(nbt.getString("technique"))));
+            this.offsets.put(NbtUtils.readBlockPos(nbt, "pos").orElseThrow(), JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("technique"))));
         }
     }
 

@@ -15,7 +15,7 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class ToadWingsLayer extends GeoRenderLayer<ToadEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/toad_wings.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/toad_wings.png");
 
     public ToadWingsLayer(GeoRenderer<ToadEntity> entityRendererIn) {
         super(entityRendererIn);
@@ -32,7 +32,6 @@ public class ToadWingsLayer extends GeoRenderLayer<ToadEntity> {
         RenderType type = RenderType.entityCutoutNoCull(TEXTURE);
 
         this.getRenderer().reRender(this.getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY, -1);
     }
 }

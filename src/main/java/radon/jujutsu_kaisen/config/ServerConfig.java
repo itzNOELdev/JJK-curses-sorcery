@@ -240,7 +240,7 @@ public class ServerConfig {
 
     public List<CursedTechnique> getUnlockableTechniques() {
         return this.unlockableTechniques.get().stream()
-                .map(key -> JJKCursedTechniques.getValue(new ResourceLocation(key)))
+                .map(key -> JJKCursedTechniques.getValue(ResourceLocation.parse(key)))
                 .collect(Collectors.toList());
     }
 }

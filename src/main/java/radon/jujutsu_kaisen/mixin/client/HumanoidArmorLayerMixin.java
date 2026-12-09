@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
@@ -47,7 +46,7 @@ public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, M extends 
     protected abstract boolean usesInnerModel(EquipmentSlot pSlot);
 
     @Shadow
-    protected abstract void renderModel(PoseStack p_289664_, MultiBufferSource p_289689_, int p_289681_, Model p_289658_, float p_289678_, float p_289674_, float p_289693_, ResourceLocation p_324344_);
+    protected abstract void renderModel(PoseStack p_289664_, MultiBufferSource p_289689_, int p_289681_, Model p_289658_, int color, ResourceLocation p_324344_);
 
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V", at = @At("HEAD"))
     public void render(PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, T pLivingEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTicks, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch, CallbackInfo ci) {
@@ -114,20 +113,8 @@ public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, M extends 
                 ArmorItem armor = (ArmorItem) transformation.getItem().asItem();
 
                 for (ArmorMaterial.Layer layer : armor.getMaterial().value().layers()) {
-                    float r;
-                    float g;
-                    float b;
-
-                    if (layer.dyeable() && i != -1) {
-                        r = (float) FastColor.ARGB32.red(i) / 255.0F;
-                        g = (float) FastColor.ARGB32.green(i) / 255.0F;
-                        b = (float) FastColor.ARGB32.blue(i) / 255.0F;
-                    } else {
-                        r = 1.0F;
-                        g = 1.0F;
-                        b = 1.0F;
-                    }
-                    this.renderModel(pPoseStack, pBuffer, pPackedLight, custom, r, g, b,
+                    int color = layer.dyeable() ? i : -1;
+                    this.renderModel(pPoseStack, pBuffer, pPackedLight, custom, color,
                             ClientHooks.getArmorTexture(pLivingEntity, stack, layer, inner, slot));
                 }
                 pPoseStack.popPose();

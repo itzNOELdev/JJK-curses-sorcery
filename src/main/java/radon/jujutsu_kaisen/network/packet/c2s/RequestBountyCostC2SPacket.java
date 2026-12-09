@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.menu.BountyMenu;
 import radon.jujutsu_kaisen.util.SorcererUtil;
 
 public record RequestBountyCostC2SPacket(String name) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<RequestBountyCostC2SPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "request_bounty_cost_serverbound"));
+    public static final CustomPacketPayload.Type<RequestBountyCostC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "request_bounty_cost_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RequestBountyCostC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             RequestBountyCostC2SPacket::name,

@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.SuguruGetoModel;
 import radon.jujutsu_kaisen.entity.sorcerer.SuguruGetoEntity;
 
 public class SuguruGetoRenderer extends HumanoidMobRenderer<SuguruGetoEntity, SuguruGetoModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/suguru_geto.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/suguru_geto.png");
 
     public SuguruGetoRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new SuguruGetoModel(pContext.bakeLayer(SuguruGetoModel.LAYER)), 0.5F);

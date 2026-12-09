@@ -23,7 +23,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.MenuType;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.MirageParticle;
+import radon.jujutsu_kaisen.particle.MirageParticleOptions;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.projection_sorcery.IProjectionSorceryData;
@@ -142,7 +142,7 @@ public class Dash extends Ability {
 
         if (projectionSorceryData.getSpeedStacks() > 0 || sorcererData.hasTrait(Trait.HEAVENLY_RESTRICTION_BODY)) {
             owner.addEffect(new MobEffectInstance(JJKEffects.INVISIBILITY, 5, 0, false, false, false));
-            level.sendParticles(new MirageParticle.Options(owner.getId()), owner.getX(), owner.getY(), owner.getZ(),
+            level.sendParticles(new MirageParticleOptions(owner.getId()), owner.getX(), owner.getY(), owner.getZ(),
                     0, 0.0D, 0.0D, 0.0D, 1.0D);
         }
 
@@ -235,7 +235,7 @@ public class Dash extends Ability {
         return MenuType.NONE;
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
         public static void onEntityTickPre(EntityTickEvent.Pre event) {

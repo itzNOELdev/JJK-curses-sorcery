@@ -24,7 +24,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class EmberInsectFlightRenderer extends GeoEntityRenderer<EmberInsectFlightEntity> {
     public EmberInsectFlightRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "ember_insect")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ember_insect")));
     }
 
     @Override
@@ -46,7 +46,7 @@ public class EmberInsectFlightRenderer extends GeoEntityRenderer<EmberInsectFlig
     }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, EmberInsectFlightEntity animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void actuallyRender(PoseStack poseStack, EmberInsectFlightEntity animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         poseStack.pushPose();
 
         if (!isReRender) {
@@ -57,7 +57,7 @@ public class EmberInsectFlightRenderer extends GeoEntityRenderer<EmberInsectFlig
             state.setData(DataTickets.ENTITY, animatable);
             state.setData(DataTickets.ENTITY_MODEL_DATA, new EntityModelData(false, false, 0.0F, 0.0F));
             this.model.addAdditionalStateData(animatable, instanceId, state::setData);
-            this.model.handleAnimations(animatable, instanceId, state);
+            this.model.handleAnimations(animatable, instanceId, state, partialTick);
         }
 
         poseStack.translate(0.0F, 0.01F, 0.0F);
@@ -67,7 +67,7 @@ public class EmberInsectFlightRenderer extends GeoEntityRenderer<EmberInsectFlig
         this.updateAnimatedTextureFrame(animatable);
 
         for (GeoBone group : model.topLevelBones()) {
-            this.renderRecursively(poseStack, animatable, group, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+            this.renderRecursively(poseStack, animatable, group, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
         }
         poseStack.popPose();
     }

@@ -10,9 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
-import radon.jujutsu_kaisen.client.render.item.ChainOfAThousandMilesRenderer;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.projectile.ThrownChainProjectile;
 import radon.jujutsu_kaisen.item.CursedToolItem;
@@ -21,7 +19,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.function.Consumer;
 
 public class ChainOfAThousandMilesItem extends CursedToolItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -31,20 +28,7 @@ public class ChainOfAThousandMilesItem extends CursedToolItem implements GeoItem
     }
 
     @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private ChainOfAThousandMilesRenderer renderer;
-
-            @Override
-            public @NotNull ChainOfAThousandMilesRenderer getCustomRenderer() {
-                if (this.renderer == null) this.renderer = new ChainOfAThousandMilesRenderer();
-                return this.renderer;
-            }
-        });
-    }
-
-    @Override
-    public int getUseDuration(@NotNull ItemStack pStack) {
+    public int getUseDuration(@NotNull ItemStack pStack, @NotNull LivingEntity entity) {
         return 72000;
     }
 
@@ -61,7 +45,7 @@ public class ChainOfAThousandMilesItem extends CursedToolItem implements GeoItem
 
         ItemStack stack = pLivingEntity.getOffhandItem();
 
-        if (stack.getItem() instanceof SwordItem || stack.isEmpty() && pRemainingUseDuration == this.getUseDuration(pStack)) {
+        if (stack.getItem() instanceof SwordItem || stack.isEmpty() && pRemainingUseDuration == this.getUseDuration(pStack, pLivingEntity)) {
             ThrownChainProjectile projectile = new ThrownChainProjectile(pLivingEntity, stack.copy());
             pLevel.addFreshEntity(projectile);
 

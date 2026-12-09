@@ -25,8 +25,8 @@ public class FireArrowRenderer extends EntityRenderer<FireArrowProjectile> {
     private static final int TEXTURE_WIDTH = 32;
     private static final int STARTUP_TEXTURE_HEIGHT = 256;
     private static final int STILL_TEXTURE_HEIGHT = 128;
-    private static final ResourceLocation STARTUP = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/fire_arrow_startup.png");
-    private static final ResourceLocation STILL = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/fire_arrow.png");
+    private static final ResourceLocation STARTUP = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/fire_arrow_startup.png");
+    private static final ResourceLocation STILL = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/fire_arrow.png");
 
     public FireArrowRenderer(EntityRendererProvider.Context pContext) {
         super(pContext);
@@ -66,34 +66,30 @@ public class FireArrowRenderer extends EntityRenderer<FireArrowProjectile> {
         float maxU = minU + 32.0F / TEXTURE_WIDTH;
         float maxV = minV + 32.0F / (still ? STILL_TEXTURE_HEIGHT : STARTUP_TEXTURE_HEIGHT);
 
-        consumer.vertex(matrix4f, -1.0F, 0.0F, -1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(minU, minV)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-        consumer.vertex(matrix4f, -1.0F, 0.0F, 1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(minU, maxV)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-        consumer.vertex(matrix4f, 1.0F, 0.0F, 1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(maxU, maxV)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-        consumer.vertex(matrix4f, 1.0F, 0.0F, -1.0F)
-                .color(1.0F, 1.0F, 1.0F, 1.0F)
-                .uv(maxU, minV)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_SKY)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
+        consumer.addVertex(matrix4f, -1.0F, 0.0F, -1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(minU, minV)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
+        consumer.addVertex(matrix4f, -1.0F, 0.0F, 1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(minU, maxV)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
+        consumer.addVertex(matrix4f, 1.0F, 0.0F, 1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(maxU, maxV)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
+        consumer.addVertex(matrix4f, 1.0F, 0.0F, -1.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                .setUv(maxU, minV)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_SKY)
+                .setNormal(0.0F, 1.0F, 0.0F);
 
         pPoseStack.popPose();
     }

@@ -1,14 +1,19 @@
 package radon.jujutsu_kaisen.mixin.common;
 
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,11 +29,39 @@ import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.effect.registry.JJKEffects;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
+
+import java.util.Stack;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
     @Shadow
-    public abstract void remove(Entity.RemovalReason pReason);
+    protected Stack<DamageContainer> damageContainers;
+
+    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
+    private void jujutsuKaisen$onAttack(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (entity.level().isClientSide) return;
+        if (NeoForge.EVENT_BUS.post(new JJKDamageEvent.Attack(entity, source, amount)).isCanceled()) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    // LivingDamageEvent.Pre fires after armor. JJK's outgoing multipliers and energy
+    // shields apply after blocking and the hurt cooldown, before armor takes damage.
+    @WrapOperation(method = "hurt", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V"),
+            require = 2, allow = 2)
+    private void jujutsuKaisen$beforeArmor(LivingEntity entity, DamageSource source, float amount, Operation<Void> original) {
+        DamageContainer container = this.damageContainers.peek();
+        JJKDamageEvent.BeforeArmor event = NeoForge.EVENT_BUS.post(
+                new JJKDamageEvent.BeforeArmor(entity, source, container.getNewDamage()));
+        float damage = event.isCanceled() ? 0.0F : Math.max(0.0F, event.getAmount());
+        container.setNewDamage(damage);
+        if (damage > 0.0F) {
+            original.call(entity, source, damage);
+        }
+    }
 
     @Shadow
     public abstract boolean hasEffect(Holder<MobEffect> pEffect);

@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.IChanneled;
 import radon.jujutsu_kaisen.ability.IDurationable;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
-import radon.jujutsu_kaisen.client.particle.TravelParticle;
+import radon.jujutsu_kaisen.particle.TravelParticleOptions;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -139,7 +139,7 @@ public class BlueFire extends Ability implements IChanneled, IDurationable {
             Vec3 offset = collision.add((HelperMethods.RANDOM.nextDouble() - 0.5D) * SCALE,
                     (HelperMethods.RANDOM.nextDouble() - 0.5D) * SCALE,
                     (HelperMethods.RANDOM.nextDouble() - 0.5D) * SCALE);
-            ((ServerLevel) owner.level()).sendParticles(new TravelParticle.Options(offset, ParticleColors.BLUE_FIRE,
+            ((ServerLevel) owner.level()).sendParticles(new TravelParticleOptions(offset, ParticleColors.BLUE_FIRE,
                             SCALE * HelperMethods.RANDOM.nextFloat() * 0.5F, 0.5F, true, true, (int) spawn.distanceTo(collision)),
                     spawn.x + ((HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.0F),
                     spawn.y + ((HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.0F),

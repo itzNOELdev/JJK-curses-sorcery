@@ -22,7 +22,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class EelGrappleRenderer extends GeoEntityRenderer<EelGrappleProjectile> {
     public EelGrappleRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "eel_grapple")));
+        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "eel_grapple")));
     }
 
     private static Vec3 getEyePosition(Entity entity, double yOffset, float pPartialTick) {
@@ -34,7 +34,7 @@ public class EelGrappleRenderer extends GeoEntityRenderer<EelGrappleProjectile> 
     }
 
     @Override
-    public void preRender(PoseStack poseStack, EelGrappleProjectile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, EelGrappleProjectile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
         if (!(animatable.getOwner() instanceof LivingEntity owner)) return;
 
         poseStack.translate(0.0F, animatable.getBbHeight() / 2, 0.0F);
@@ -52,7 +52,7 @@ public class EelGrappleRenderer extends GeoEntityRenderer<EelGrappleProjectile> 
         GeoBone tail = this.model.getBone("tail").orElseThrow();
         tail.setScaleZ(f0);
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 }
 

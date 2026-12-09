@@ -116,15 +116,16 @@ public abstract class RadialScreen extends Screen {
             float y4 = centerY + RADIUS_IN * (float) Math.sin(angle2);
 
             Matrix4f matrix4f = poseStack.last().pose();
-            buffer.vertex(matrix4f, x2, y2, 0.0F).color(r, g, b, a).endVertex();
-            buffer.vertex(matrix4f, x1, y1, 0.0F).color(r, g, b, a).endVertex();
-            buffer.vertex(matrix4f, x4, y4, 0.0F).color(r, g, b, a).endVertex();
-            buffer.vertex(matrix4f, x3, y3, 0.0F).color(r, g, b, a).endVertex();
+            buffer.addVertex(matrix4f, x2, y2, 0.0F).setColor(r, g, b, a);
+            buffer.addVertex(matrix4f, x1, y1, 0.0F).setColor(r, g, b, a);
+            buffer.addVertex(matrix4f, x4, y4, 0.0F).setColor(r, g, b, a);
+            buffer.addVertex(matrix4f, x3, y3, 0.0F).setColor(r, g, b, a);
         }
     }
 
     @Override
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        this.hovered = this.getHoveredSlot(pMouseX, pMouseY);
         if (this.hovered >= 0 && this.hovered < this.getCurrent().size()) {
             DisplayItem item = this.getCurrent().get(this.hovered);
             item.mouseClicked(pButton);
@@ -142,6 +143,7 @@ public abstract class RadialScreen extends Screen {
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
+        this.hovered = this.getHoveredSlot(pMouseX, pMouseY);
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -151,8 +153,7 @@ public abstract class RadialScreen extends Screen {
         pGuiGraphics.pose().pushPose();
 
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder buffer = tesselator.getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = 0; i < this.getCurrent().size(); i++) {
             float start = this.getAngleFor(i - 0.5F);
@@ -172,7 +173,10 @@ public abstract class RadialScreen extends Screen {
             this.drawSlot(pGuiGraphics.pose(), buffer, centerX, centerY, start, end, color);
         }
 
-        tesselator.end();
+        MeshData mesh = buffer.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
         RenderSystem.disableBlend();
         pGuiGraphics.pose().popPose();
 
@@ -219,35 +223,13 @@ public abstract class RadialScreen extends Screen {
     public void mouseMoved(double pMouseX, double pMouseY) {
         super.mouseMoved(pMouseX, pMouseY);
 
+        this.hovered = this.getHoveredSlot(pMouseX, pMouseY);
+
         int centerX = this.width / 2;
         int centerY = this.height / 2;
-
-        double mouseAngle = Math.atan2(pMouseY - centerY, pMouseX - centerX);
-        double mousePos = Math.sqrt(Math.pow(pMouseX - centerX, 2.0D) + Math.pow(pMouseY - centerY, 2.0D));
+        double mousePos = Math.hypot(pMouseX - centerX, pMouseY - centerY);
 
         if (!this.getCurrent().isEmpty()) {
-            float startAngle = this.getAngleFor(-0.5F);
-            float endAngle = this.getAngleFor(this.getCurrent().size() - 0.5F);
-
-            while (mouseAngle < startAngle) {
-                mouseAngle += Mth.TWO_PI;
-            }
-            while (mouseAngle >= endAngle) {
-                mouseAngle -= Mth.TWO_PI;
-            }
-
-            this.hovered = -1;
-
-            for (int i = 0; i < this.getCurrent().size(); i++) {
-                float currentStart = this.getAngleFor(i - 0.5F);
-                float currentEnd = this.getAngleFor(i + 0.5F);
-
-                if (mouseAngle >= currentStart && mouseAngle < currentEnd && mousePos >= RADIUS_IN && mousePos < RADIUS_OUT) {
-                    this.hovered = i;
-                    break;
-                }
-            }
-
             if (mousePos < RADIUS_OUT) return;
 
             if (this.pages.size() > 1) {
@@ -276,6 +258,23 @@ public abstract class RadialScreen extends Screen {
                 if (this.hover > 0) this.hover = 0;
             }
         }
+    }
+
+    private int getHoveredSlot(double mouseX, double mouseY) {
+        double x = mouseX - this.width / 2;
+        double y = mouseY - this.height / 2;
+        double radius = Math.hypot(x, y);
+        if (radius < RADIUS_IN || radius >= RADIUS_OUT || this.pages.isEmpty()) return -1;
+
+        double angle = Math.atan2(y, x);
+        float start = this.getAngleFor(-0.5F);
+        if (angle < start) angle += Mth.TWO_PI;
+        if (angle < start) angle += Mth.TWO_PI;
+
+        for (int i = 0; i < this.getCurrent().size(); i++) {
+            if (angle < this.getAngleFor(i + 0.5F)) return i;
+        }
+        return -1;
     }
 
     private float getAngleFor(double i) {

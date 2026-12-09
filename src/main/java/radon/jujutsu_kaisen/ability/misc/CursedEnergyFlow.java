@@ -1,6 +1,6 @@
 package radon.jujutsu_kaisen.ability.misc;
 
-
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,18 +15,17 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.ThornsEnchantment;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.IToggled;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.particle.LightningParticle;
+import radon.jujutsu_kaisen.particle.LightningParticleOptions;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.damage.JJKDamageTypeTags;
@@ -45,15 +44,13 @@ import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
 
-import java.util.UUID;
-
 public class CursedEnergyFlow extends Ability implements IToggled {
-    private static final UUID MOVEMENT_SPEED_UUID = UUID.fromString("641b629b-f7b7-4066-a486-8e1d670a7439");
+    private static final ResourceLocation MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_flow/movement_speed");
 
     private static final double SPEED = 0.02D;
     private static final double MAX_SPEED = 0.5D;
 
-    public static void attack(LivingHurtEvent event) {
+    public static void attack(JJKDamageEvent.BeforeArmor event) {
         LivingEntity victim = event.getEntity();
 
         if (victim.level().isClientSide) return;
@@ -91,7 +88,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
                     double x = victim.getX() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (victim.getBbWidth() * 2);
                     double y = victim.getY() + HelperMethods.RANDOM.nextDouble() * (victim.getBbHeight() * 1.25F);
                     double z = victim.getZ() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (victim.getBbWidth() * 2);
-                    ((ServerLevel) attacker.level()).sendParticles(new LightningParticle.Options(ParticleColors.getCursedEnergyColor(attacker), 0.5F, 1),
+                    ((ServerLevel) attacker.level()).sendParticles(new LightningParticleOptions(ParticleColors.getCursedEnergyColor(attacker), 0.5F, 1),
                             x, y, z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
                 }
             }
@@ -128,7 +125,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
         event.setAmount(amount + increase);
     }
 
-    public static void shield(LivingHurtEvent event) {
+    public static void shield(JJKDamageEvent.BeforeArmor event) {
         LivingEntity victim = event.getEntity();
 
         if (victim.level().isClientSide) return;
@@ -157,8 +154,8 @@ public class CursedEnergyFlow extends Ability implements IToggled {
 
         if (DamageUtil.isMelee(source)) {
             if (sorcererData.getNature() == CursedEnergyNature.ROUGH) {
-                if (ThornsEnchantment.shouldHit(3, victim.getRandom())) {
-                    attacker.hurt(JJKDamageSources.jujutsuAttack(victim, null), (float) ThornsEnchantment.getDamage(3, victim.getRandom()));
+                if (victim.getRandom().nextFloat() < 0.15F * 3) {
+                    attacker.hurt(JJKDamageSources.jujutsuAttack(victim, null), 1 + victim.getRandom().nextInt(4));
                 }
             }
         }
@@ -224,7 +221,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
                 double x = owner.getX() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (owner.getBbWidth() * 2 * scale);
                 double y = owner.getY() + HelperMethods.RANDOM.nextDouble() * (owner.getBbHeight() * 1.25F * scale);
                 double z = owner.getZ() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (owner.getBbWidth() * 2 * scale);
-                level.sendParticles(new LightningParticle.Options(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
+                level.sendParticles(new LightningParticleOptions(ParticleColors.getCursedEnergyColorBright(owner), 0.2F, 1),
                         x, y, z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
             }
         }
@@ -232,13 +229,13 @@ public class CursedEnergyFlow extends Ability implements IToggled {
 
     @Override
     public void applyModifiers(LivingEntity owner) {
-        EntityUtil.applyModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID, "Movement speed",
+        EntityUtil.applyModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER,
                 Math.min(MAX_SPEED, SPEED * this.getOutput(owner)), AttributeModifier.Operation.ADD_VALUE);
     }
 
     @Override
     public void removeModifiers(LivingEntity owner) {
-        EntityUtil.removeModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_UUID);
+        EntityUtil.removeModifier(owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER);
     }
 
     @Override
@@ -288,10 +285,10 @@ public class CursedEnergyFlow extends Ability implements IToggled {
         return data.getEnergy() == 0.0F ? Status.FAILURE : super.isStillUsable(owner);
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
-        public static void onLivingHurt(LivingHurtEvent event) {
+        public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             CursedEnergyFlow.attack(event);
             CursedEnergyFlow.shield(event);
         }

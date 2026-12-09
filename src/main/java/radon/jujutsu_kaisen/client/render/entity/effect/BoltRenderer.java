@@ -80,9 +80,8 @@ public class BoltRenderer {
             Pair<Integer, Integer> bounds = this.bolt.getFadeFunction().getRenderBounds(this.renderQuads.size(), age < 0.5F ? 2.0F * age : 2.0F * (1.0F - age));
 
             for (int i = bounds.getLeft(); i < bounds.getRight(); i++) {
-                this.renderQuads.get(i).getVecs().forEach(v -> buffer.vertex(matrix4f, (float) v.x, (float) v.y, (float) v.z)
-                        .color(this.bolt.getColor().x, this.bolt.getColor().y, bolt.getColor().z, this.bolt.getColor().w() * Math.min(1.0F, age + 0.5F))
-                        .endVertex());
+                this.renderQuads.get(i).getVecs().forEach(v -> buffer.addVertex(matrix4f, (float) v.x, (float) v.y, (float) v.z)
+                        .setColor(this.bolt.getColor().x, this.bolt.getColor().y, bolt.getColor().z, this.bolt.getColor().w() * Math.min(1.0F, age + 0.5F)));
             }
         }
 

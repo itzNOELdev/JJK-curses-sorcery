@@ -1,0 +1,15 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "jujutsu_kaisen:item/armor/gun"
+  },
+  "display": {
+    "gui": {"rotation": [20, 40, -15], "translation": [-10.25, -14.5, 0], "scale": [1.5, 1.5, 1.5]},
+    "ground": {"rotation": [0, 0, 0], "translation": [-3.5, -2.75, 0.0], "scale": [0.589, 0.589, 0.589]},
+    "fixed": {"rotation": [20, 40, -15], "translation": [-10.25, -14.5, 0], "scale": [1.5, 1.5, 1.5]},
+    "firstperson_righthand": {"rotation": [0, -35, 20], "translation": [-4.625, -8.0, -3.625], "scale": [0.95, 0.95, 0.95]},
+    "firstperson_lefthand": {"rotation": [0, 35, -20], "translation": [-1.375, -8.0, -3.625], "scale": [0.95, 0.95, 0.95]},
+    "thirdperson_righthand": {"rotation": [10, -70, 35], "translation": [0.25, -9.125, -0.625], "scale": [0.95, 0.95, 0.95]},
+    "thirdperson_lefthand": {"rotation": [10, 70, -35], "translation": [-0.25, -9.125, -0.625], "scale": [0.95, 0.95, 0.95]}
+  }
+}

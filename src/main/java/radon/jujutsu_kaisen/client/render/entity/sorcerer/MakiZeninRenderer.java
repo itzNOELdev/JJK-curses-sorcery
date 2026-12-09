@@ -13,7 +13,7 @@ import radon.jujutsu_kaisen.client.model.entity.MakiZeninModel;
 import radon.jujutsu_kaisen.entity.sorcerer.MakiZeninEntity;
 
 public class MakiZeninRenderer extends HumanoidMobRenderer<MakiZeninEntity, MakiZeninModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JujutsuKaisen.MOD_ID, "textures/entity/maki_zenin.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/maki_zenin.png");
 
     public MakiZeninRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new MakiZeninModel(pContext.bakeLayer(MakiZeninModel.LAYER)), 0.5F);

@@ -12,7 +12,7 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.chant.ClientChantHandler;
 
 public record AddChantS2CPacket(String chant) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<AddChantS2CPacket> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(JujutsuKaisen.MOD_ID, "add_chant_clientbound"));
+    public static final CustomPacketPayload.Type<AddChantS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "add_chant_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, AddChantS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             AddChantS2CPacket::chant,

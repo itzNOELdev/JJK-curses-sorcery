@@ -14,7 +14,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.List;
 
 public class BodyRepelSegmentEntity extends JJKPartEntity<BodyRepelEntity> implements GeoEntity {
-    public static final ResourceLocation RENDERER = new ResourceLocation(JujutsuKaisen.MOD_ID, "body_repel_segment");
+    public static final ResourceLocation RENDERER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "body_repel_segment");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 

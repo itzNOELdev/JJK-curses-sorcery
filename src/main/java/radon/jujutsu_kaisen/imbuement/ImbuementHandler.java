@@ -1,6 +1,5 @@
 package radon.jujutsu_kaisen.imbuement;
 
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -11,9 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
+import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.AbilityTriggerEvent;
@@ -30,7 +28,6 @@ import radon.jujutsu_kaisen.item.registry.JJKDataComponentTypes;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncAbilityDataS2CPacket;
 import radon.jujutsu_kaisen.util.CuriosUtil;
 import radon.jujutsu_kaisen.util.DamageUtil;
-
 import java.util.*;
 
 public class ImbuementHandler {
@@ -52,40 +49,24 @@ public class ImbuementHandler {
     }
 
     public static Map<Ability, Integer> getImbuementAmounts(ItemStack stack) {
-        Map<Ability, Integer> amounts = new HashMap<>();
-
-        for (DeferredHolder<Ability, ? extends Ability> entry : JJKAbilities.ABILITIES.getEntries()) {
-            Ability ability = entry.get();
-
-            int amount = getImbuementAmount(stack, ability);
-
-            if (amount == 0) continue;
-
-            amounts.put(ability, amount);
-        }
+        Map<Ability, Integer> amounts = new HashMap<>(stack.getOrDefault(JJKDataComponentTypes.IMBUEMENTS, Map.of()));
+        amounts.values().removeIf(amount -> amount == 0);
         return amounts;
     }
 
     public static int getImbuementAmount(ItemStack stack, Ability ability) {
-        Map<Ability, Integer> imbuements = stack.get(JJKDataComponentTypes.IMBUEMENTS);
-
-        if (imbuements == null) return 0;
-
-        return imbuements.get(ability);
+        Map<Ability, Integer> imbuements = stack.getOrDefault(JJKDataComponentTypes.IMBUEMENTS, Map.of());
+        return imbuements.getOrDefault(ability, 0);
     }
 
     public static void increaseImbuementAmount(ItemStack stack, Ability ability, int amount) {
-        if (!stack.has(JJKDataComponentTypes.IMBUEMENTS)) stack.set(JJKDataComponentTypes.IMBUEMENTS, new HashMap<>());
-
-        Map<Ability, Integer> imbuements = stack.get(JJKDataComponentTypes.IMBUEMENTS);
-
-        if (imbuements == null) return;
-
+        Map<Ability, Integer> imbuements = new HashMap<>(stack.getOrDefault(JJKDataComponentTypes.IMBUEMENTS, Map.of()));
         imbuements.put(ability, Math.min(ConfigHolder.SERVER.requiredImbuementAmount.get(),
                 imbuements.getOrDefault(ability, 0) + amount));
+        stack.set(JJKDataComponentTypes.IMBUEMENTS, Map.copyOf(imbuements));
     }
 
-    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
         @SubscribeEvent
         public static void onAbilityTrigger(AbilityTriggerEvent.Post event) {
@@ -111,7 +92,7 @@ public class ImbuementHandler {
         }
 
         @SubscribeEvent
-        public static void onLivingAttack(LivingAttackEvent event) {
+        public static void onLivingAttack(JJKDamageEvent.Attack event) {
             DamageSource source = event.getSource();
 
             if (!(source.getEntity() instanceof LivingEntity attacker)) return;

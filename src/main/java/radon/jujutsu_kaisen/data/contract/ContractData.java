@@ -213,7 +213,7 @@ public class ContractData implements IContractData {
             Set<Pact> pacts = new HashSet<>();
 
             for (Tag entry : data.getList("entries", Tag.TAG_STRING)) {
-                pacts.add(JJKPacts.getValue(new ResourceLocation(entry.getAsString())));
+                pacts.add(JJKPacts.getValue(ResourceLocation.parse(entry.getAsString())));
             }
             this.acceptedPacts.put(data.getUUID("recipient"), pacts);
         }
@@ -221,14 +221,14 @@ public class ContractData implements IContractData {
         this.bindingVows.clear();
 
         for (Tag key : nbt.getList("binding_vows", Tag.TAG_STRING)) {
-            this.bindingVows.add(JJKBindingVows.getValue(new ResourceLocation(key.getAsString())));
+            this.bindingVows.add(JJKBindingVows.getValue(ResourceLocation.parse(key.getAsString())));
         }
 
         this.bindingVowCooldowns.clear();
 
         for (Tag entry : nbt.getList("binding_vow_cooldowns", Tag.TAG_COMPOUND)) {
             CompoundTag data = (CompoundTag) entry;
-            this.bindingVowCooldowns.put(JJKBindingVows.getValue(new ResourceLocation(data.getString("vow"))), data.getInt("cooldown"));
+            this.bindingVowCooldowns.put(JJKBindingVows.getValue(ResourceLocation.parse(data.getString("vow"))), data.getInt("cooldown"));
         }
     }
 }
