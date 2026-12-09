@@ -10,6 +10,7 @@ wrapper (`gradlew.bat` on Windows). Gradle resolves NeoForge, GeckoLib
 - `./gradlew runClient` starts a development client in `run/client/`.
 - `./gradlew runServer` starts a dedicated development server in
   `run/server/`. Read the Minecraft EULA before accepting it there.
+- `./gradlew runGameTestServer` runs JJK's in-world regression tests.
 - `./gradlew runData` runs the NeoForge data launcher. JJK's datapack
   resources are maintained in `src/main/resources/data/`.
 

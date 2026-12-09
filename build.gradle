@@ -18,8 +18,11 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-sourceSets.main.resources {
-    srcDir('src/generated/resources')
+sourceSets {
+    main.resources.srcDir('src/generated/resources')
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
 }
 
 repositories {
@@ -62,6 +65,11 @@ runs {
 
     server {
         argument '--nogui'
+    }
+
+    gameTestServer {
+        modSource project.sourceSets.gameTest
+        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
     }
 
     data {
