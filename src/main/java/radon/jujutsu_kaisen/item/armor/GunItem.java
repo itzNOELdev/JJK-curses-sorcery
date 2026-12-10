@@ -1,20 +1,27 @@
 package radon.jujutsu_kaisen.item.armor;
 
 
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import radon.jujutsu_kaisen.client.render.item.armor.GunRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import java.util.function.Consumer;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import net.minecraft.world.item.Item;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 
-public class GunItem extends ArmorItem implements GeoItem {
+public class GunItem extends Item implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public GunItem(Holder<ArmorMaterial> pMaterial, Type pType, Properties pProperties) {
-        super(pMaterial, pType, pProperties);
+    public GunItem(Properties pProperties) {
+        super(pProperties);
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.armorRenderer(GunRenderer::new, "gun"));
     }
 
     @Override

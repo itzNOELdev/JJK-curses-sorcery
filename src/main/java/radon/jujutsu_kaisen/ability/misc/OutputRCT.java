@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.misc;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +22,7 @@ import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.data.sorcerer.JujutsuType;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
+import radon.jujutsu_kaisen.util.EntityUtil;
 
 public class OutputRCT extends Ability {
     public static final double RANGE = 5.0D;
@@ -82,7 +84,7 @@ public class OutputRCT extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         if (!(owner.level() instanceof ServerLevel level)) return;
 
@@ -118,7 +120,7 @@ public class OutputRCT extends Ability {
         ISorcererData targetData = targetCap.getSorcererData();
 
         if (targetData != null && targetData.getType() == JujutsuType.CURSE) {
-            target.hurt(JJKDamageSources.jujutsuAttack(owner, this), amount);
+            EntityUtil.hurt(target, JJKDamageSources.jujutsuAttack(owner, this), amount);
             return;
         }
         target.heal(amount);

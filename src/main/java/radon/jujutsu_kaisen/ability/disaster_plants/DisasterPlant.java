@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_plants;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -35,9 +36,9 @@ public class DisasterPlant extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         LivingEntity target = this.getTarget(owner);
 
@@ -49,7 +50,7 @@ public class DisasterPlant extends Ability {
 
     @Override
     public Status isTriggerable(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             LivingEntity target = this.getTarget(owner);
 
             if (target == null) {

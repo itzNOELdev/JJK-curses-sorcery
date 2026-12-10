@@ -14,8 +14,8 @@ public class Modifier {
     }
 
     public Modifier(CompoundTag nbt) {
-        this.type = Modifier.Type.values()[nbt.getInt("type")];
-        this.action = Modifier.Action.values()[nbt.getInt("action")];
+        this.type = Modifier.Type.values()[nbt.getIntOr("type", 0)];
+        this.action = Modifier.Action.values()[nbt.getIntOr("action", 0)];
     }
 
     public CompoundTag serializeNBT() {

@@ -1,6 +1,11 @@
 package radon.jujutsu_kaisen.block.entity;
 
 
+import net.minecraft.nbt.ListTag;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -99,42 +104,38 @@ public class VeilBlockEntity extends TemporaryBlockEntity {
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(pTag, pRegistries);
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
 
-        pTag.putBoolean("initialized", this.initialized);
+        output.putBoolean("initialized", this.initialized);
 
         if (this.initialized) {
-            pTag.putInt("death", this.death);
+            output.putInt("death", this.death);
 
             if (this.parentUUID != null) {
-                pTag.putUUID("parent", this.parentUUID);
+                output.store("parent", UUIDUtil.CODEC, this.parentUUID);
             }
             if (this.ownerUUID != null) {
-                pTag.putUUID("owner", this.ownerUUID);
+                output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
             }
-            pTag.putInt("size", this.size);
-            pTag.put("modifiers", ModifierUtils.serialize(this.modifiers));
+            output.putInt("size", this.size);
+            output.store("modifiers", ExtraCodecs.NBT, ModifierUtils.serialize(this.modifiers));
         }
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
 
-        this.initialized = pTag.getBoolean("initialized");
+        this.initialized = input.getBooleanOr("initialized", false);
 
         if (this.initialized) {
-            this.death = pTag.getInt("death");
+            this.death = input.getIntOr("death", 0);
 
-            if (pTag.contains("parent")) {
-                this.parentUUID = pTag.getUUID("parent");
-            }
-            if (pTag.contains("owner")) {
-                this.ownerUUID = pTag.getUUID("owner");
-            }
-            this.size = pTag.getInt("size");
-            this.modifiers = ModifierUtils.deserialize(pTag.getList("modifiers", Tag.TAG_COMPOUND));
+            input.read("parent", UUIDUtil.CODEC).ifPresent(id -> this.parentUUID = id);
+            input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+            this.size = input.getIntOr("size", 0);
+            this.modifiers = ModifierUtils.deserialize(input.read("modifiers", ExtraCodecs.NBT).flatMap(Tag::asList).orElseGet(ListTag::new));
         }
 
         if (this.level != null) {

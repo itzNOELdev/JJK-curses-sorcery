@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/megumi_fushiguro_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2764093
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 6641716
+      }
+    ]
+  }
+}

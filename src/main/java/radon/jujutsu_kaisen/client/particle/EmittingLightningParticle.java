@@ -2,14 +2,12 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.Particle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -19,7 +17,7 @@ import radon.jujutsu_kaisen.particle.EmittingLightningParticleOptions;
 import radon.jujutsu_kaisen.client.render.entity.effect.BoltEffect;
 import radon.jujutsu_kaisen.client.render.entity.effect.BoltRenderer;
 
-public class EmittingLightningParticle extends Particle {
+public class EmittingLightningParticle extends GeometryParticle {
     private final Vector3f color;
     private final Vec3 direction;
     private final float scale;
@@ -42,19 +40,17 @@ public class EmittingLightningParticle extends Particle {
     }
 
     @Override
-    public void render(@NotNull VertexConsumer pBuffer, @NotNull Camera pRenderInfo, float pPartialTicks) {
+    protected ParticleGroupRenderState extract(Camera camera, float pPartialTicks) {
         PoseStack poseStack = new PoseStack();
 
         Vec3 offset = this.getPos()
                 .add(this.direction.scale(this.random.nextFloat() * this.scale));
 
-        poseStack.pushPose();
-
         double d0 = Mth.lerp(pPartialTicks, this.xo, this.x);
         double d1 = Mth.lerp(pPartialTicks, this.yo, this.y);
         double d2 = Mth.lerp(pPartialTicks, this.zo, this.z);
 
-        Vec3 cam = pRenderInfo.getPosition();
+        Vec3 cam = camera.position();
         poseStack.translate(d0 - cam.x, d1 - cam.y, d2 - cam.z);
 
         Vec3 start = new Vec3(this.x, this.y, this.z);
@@ -68,15 +64,8 @@ public class EmittingLightningParticle extends Particle {
                 .spawn(BoltEffect.SpawnFunction.CONSECUTIVE);
         this.renderer.update(null, bolt, pPartialTicks);
         poseStack.translate(-this.x, -this.y, -this.z);
-        this.renderer.render(pPartialTicks, poseStack, Minecraft.getInstance().renderBuffers().bufferSource());
-        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
-
-        poseStack.popPose();
-    }
-
-    @Override
-    public @NotNull ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
+        BoltRenderer.Snapshot snapshot = this.renderer.extract(null, pPartialTicks);
+        return (collector, cameraState) -> snapshot.submit(poseStack, collector);
     }
 
     public static class Provider implements ParticleProvider<EmittingLightningParticleOptions> {
@@ -85,7 +74,7 @@ public class EmittingLightningParticle extends Particle {
 
         @Override
         public EmittingLightningParticle createParticle(@NotNull EmittingLightningParticleOptions options, @NotNull ClientLevel level, double x, double y, double z,
-                                                        double xSpeed, double ySpeed, double zSpeed) {
+                                                        double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new EmittingLightningParticle(level, x, y, z, options);
         }
     }

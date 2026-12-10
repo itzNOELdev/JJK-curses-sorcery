@@ -1,22 +1,23 @@
 package radon.jujutsu_kaisen.client.render.entity.curse;
 
 
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.layer.DinoCurseEyesLayer;
 import radon.jujutsu_kaisen.client.layer.DinoCurseFoliageLayer;
 import radon.jujutsu_kaisen.client.layer.DinoCurseTeethLayer;
-import radon.jujutsu_kaisen.client.model.DefaultedTurnHeadEntityGeoModel;
+import radon.jujutsu_kaisen.client.render.entity.HeadTrackingGeoEntityRenderer;
 import radon.jujutsu_kaisen.entity.curse.DinoCurseEntity;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.model.DefaultedEntityGeoModel;
 
-public class DinoCurseRenderer extends GeoEntityRenderer<DinoCurseEntity> {
+public class DinoCurseRenderer extends HeadTrackingGeoEntityRenderer<DinoCurseEntity> {
     public DinoCurseRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dino_curse")));
+        super(renderManager, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dino_curse")));
 
-        this.addRenderLayer(new DinoCurseEyesLayer(this));
-        this.addRenderLayer(new DinoCurseTeethLayer(this));
-        this.addRenderLayer(new DinoCurseFoliageLayer(this));
+        this.withRenderLayer(new DinoCurseEyesLayer(this));
+        this.withRenderLayer(new DinoCurseTeethLayer(this));
+        this.withRenderLayer(new DinoCurseFoliageLayer(this));
     }
 }

@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -14,9 +18,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -24,10 +27,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.RotationUtil;
+import radon.jujutsu_kaisen.util.EntityUtil;
 
 import javax.annotation.Nullable;
 
-public class ThrownChainProjectile extends AbstractArrow {
+public class ThrownChainProjectile extends AbstractArrow implements IUnculledEntity {
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(ThrownChainProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<ItemStack> DATA_STACK = SynchedEntityData.defineId(ThrownChainProjectile.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> DATA_RELEASED = SynchedEntityData.defineId(ThrownChainProjectile.class, EntityDataSerializers.BOOLEAN);
@@ -41,7 +45,6 @@ public class ThrownChainProjectile extends AbstractArrow {
     public ThrownChainProjectile(EntityType<? extends AbstractArrow> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public ThrownChainProjectile(LivingEntity pShooter, ItemStack stack) {
@@ -83,21 +86,21 @@ public class ThrownChainProjectile extends AbstractArrow {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("time", this.getTime());
-        pCompound.putBoolean("released", this.isReleased());
-        pCompound.putBoolean("damaged", this.damaged);
+        output.putInt("time", this.getTime());
+        output.putBoolean("released", this.isReleased());
+        output.putBoolean("damaged", this.damaged);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setTime(pCompound.getInt("time"));
-        this.setReleased(pCompound.getBoolean("released"));
-        this.damaged = pCompound.getBoolean("damaged");
+        this.setTime(input.getIntOr("time", 0));
+        this.setReleased(input.getBooleanOr("released", false));
+        this.damaged = input.getBooleanOr("damaged", false);
     }
 
     @Override
@@ -149,8 +152,7 @@ public class ThrownChainProjectile extends AbstractArrow {
             double speed = this.getDeltaMovement().lengthSqr();
 
             ItemStack stack = this.getStack();
-            SwordItem sword = (SwordItem) stack.getItem();
-            target.hurt(source, (float) (sword.getDamage(stack) * speed));
+            EntityUtil.hurt(target, source, (float) (stack.getDamageValue() * speed));
 
             this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
         }
@@ -167,7 +169,9 @@ public class ThrownChainProjectile extends AbstractArrow {
             }
         }
 
-        this.spawnAtLocation(this.getStack(), 0.1F);
+        if (this.level() instanceof ServerLevel level) {
+            this.spawnAtLocation(level, this.getStack(), 0.1F);
+        }
     }
 
     public Vec3 calculateOffset(float time) {
@@ -190,7 +194,7 @@ public class ThrownChainProjectile extends AbstractArrow {
 
         Entity owner = this.getOwner();
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive() || this.inGroundTime > DURATION)) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive() || this.inGroundTime > DURATION)) {
             this.discard();
         } else {
             if (owner == null) return;
@@ -220,7 +224,7 @@ public class ThrownChainProjectile extends AbstractArrow {
                             return;
                         }
                     }
-                    this.pulled.hurtMarked = true;
+                    this.pulled.syncVelocity = true;
                 }
                 return;
             }

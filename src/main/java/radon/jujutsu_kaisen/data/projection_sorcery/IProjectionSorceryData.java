@@ -1,14 +1,13 @@
 package radon.jujutsu_kaisen.data.projection_sorcery;
 
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 
 import java.util.AbstractMap;
 import java.util.List;
 
-public interface IProjectionSorceryData extends INBTSerializable<CompoundTag> {
+public interface IProjectionSorceryData extends AttachmentData {
     void tick();
 
     List<AbstractMap.SimpleEntry<Vec3, Float>> getFrames();

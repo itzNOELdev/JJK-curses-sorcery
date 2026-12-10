@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -10,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -78,7 +81,7 @@ public class BlueProjectile extends JujutsuProjectile {
 
             Vec3 direction = center.subtract(entity.getX(), entity.getY() + (entity.getBbHeight() / 2), entity.getZ()).normalize();
             entity.setDeltaMovement(direction);
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
 
@@ -127,7 +130,7 @@ public class BlueProjectile extends JujutsuProjectile {
                 if (entity instanceof Projectile projectile && projectile.getOwner() == owner) continue;
 
                 if (entity instanceof Attackable) {
-                    entity.hurt(
+                    EntityUtil.hurt(entity,
                             JJKDamageSources.indirectJujutsuAttack(
                                     this,
                                     owner,
@@ -220,23 +223,23 @@ public class BlueProjectile extends JujutsuProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putBoolean("motion", this.entityData.get(DATA_MOTION));
+        output.putBoolean("motion", this.entityData.get(DATA_MOTION));
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATA_MOTION, pCompound.getBoolean("motion"));
+        this.entityData.set(DATA_MOTION, input.getBooleanOr("motion", false));
     }
 
     private void spin() {
         if (this.getOwner() instanceof LivingEntity owner) {
             if (this.getTime() % 5 == 0) {
-                owner.swing(InteractionHand.MAIN_HAND);
+                owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             }
             Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
             EntityUtil.offset(this, look, new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2), owner.getZ()).add(look.scale(OFFSET)));
@@ -266,7 +269,7 @@ public class BlueProjectile extends JujutsuProjectile {
                         this.discard();
                     } else {
                         if (this.getTime() % 5 == 0) {
-                            owner.swing(InteractionHand.MAIN_HAND);
+                            owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                         }
                         Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
                         EntityUtil.offset(this, look, new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2), owner.getZ()).add(look));
@@ -284,7 +287,7 @@ public class BlueProjectile extends JujutsuProjectile {
                     this.pullEntities();
                     this.hurtEntities();
 
-                    if (!this.level().isClientSide) {
+                    if (!this.level().isClientSide()) {
                         this.pullBlocks();
                         this.breakBlocks();
                     }

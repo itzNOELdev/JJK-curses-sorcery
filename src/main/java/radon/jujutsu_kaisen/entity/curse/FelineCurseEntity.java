@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -16,8 +17,9 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class FelineCurseEntity extends PackCursedSpirit implements PlayerRideable {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
@@ -140,7 +142,7 @@ public class FelineCurseEntity extends PackCursedSpirit implements PlayerRideabl
     }
 
 
-    private PlayState walkRunIdlePredicate(AnimationState<FelineCurseEntity> animationState) {
+    private PlayState walkRunIdlePredicate(AnimationTest<FelineCurseEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         } else {
@@ -150,6 +152,6 @@ public class FelineCurseEntity extends PackCursedSpirit implements PlayerRideabl
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run/Idle", this::walkRunIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run/Idle", this::walkRunIdlePredicate));
     }
 }

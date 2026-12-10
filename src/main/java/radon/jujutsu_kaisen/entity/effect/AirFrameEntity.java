@@ -1,6 +1,11 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import radon.jujutsu_kaisen.entity.JJKEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,7 +28,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.UUID;
 
-public class AirFrameEntity extends Entity {
+public class AirFrameEntity extends JJKEntity implements IUnculledEntity {
     private static final int DURATION = 20;
     private static final float DAMAGE = 15.0F;
     private static final double RANGE = 3.0D;
@@ -38,7 +43,6 @@ public class AirFrameEntity extends Entity {
     public AirFrameEntity(EntityType<?> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public AirFrameEntity(LivingEntity owner, float power) {
@@ -54,19 +58,17 @@ public class AirFrameEntity extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putFloat("power", this.power);
+        output.putFloat("power", this.power);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.power = pCompound.getFloat("power");
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.power = input.getFloatOr("power", 0.0F);
     }
 
     public float getPower() {
@@ -90,12 +92,12 @@ public class AirFrameEntity extends Entity {
 
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && (owner == null || owner.isRemoved() || owner.isDeadOrDying())) {
+        if (!this.level().isClientSide() && (owner == null || owner.isRemoved() || owner.isDeadOrDying())) {
             this.discard();
         } else {
             super.tick();
 
-            if (this.level().isClientSide) return;
+            if (this.level().isClientSide()) return;
 
             if (this.tickCount >= DURATION) {
                 if (owner != null) {
@@ -106,7 +108,7 @@ public class AirFrameEntity extends Entity {
                             4.0F, (1.0F + (HelperMethods.RANDOM.nextFloat() - HelperMethods.RANDOM.nextFloat()) * 0.2F) * 0.7F);
 
                     for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, AABB.ofSize(center, RANGE, RANGE, RANGE))) {
-                        entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.AIR_FRAME.get()), DAMAGE * this.getPower());
+                        EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.AIR_FRAME.get()), DAMAGE * this.getPower());
                     }
                 }
                 this.discard();

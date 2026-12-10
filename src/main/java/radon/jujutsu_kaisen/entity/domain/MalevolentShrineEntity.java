@@ -1,6 +1,5 @@
 package radon.jujutsu_kaisen.entity.domain;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -15,10 +14,10 @@ import radon.jujutsu_kaisen.ability.shrine.MalevolentShrine;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.network.packet.s2c.CameraShakeS2CPacket;
 import radon.jujutsu_kaisen.sound.JJKSounds;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class MalevolentShrineEntity extends OpenDomainExpansionEntity implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -39,7 +38,7 @@ public class MalevolentShrineEntity extends OpenDomainExpansionEntity implements
             if (!(entity instanceof ServerPlayer player)) continue;
 
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, MalevolentShrine.DELAY, 0, false, false));
-            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.getHolder(JJKSounds.MALEVOLENT_SHRINE.getKey()).orElseThrow(), SoundSource.MASTER,
+            player.connection.send(new ClientboundSoundPacket(JJKSounds.MALEVOLENT_SHRINE, SoundSource.MASTER,
                     player.getX(), player.getY(), player.getZ(), 1.0F, 1.0F, this.random.nextLong()));
         }
     }
@@ -53,7 +52,7 @@ public class MalevolentShrineEntity extends OpenDomainExpansionEntity implements
     public void tick() {
         super.tick();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (this.getTime() >= MalevolentShrine.DELAY && this.getTime() % 10 == 0) {
             for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBounds())) {

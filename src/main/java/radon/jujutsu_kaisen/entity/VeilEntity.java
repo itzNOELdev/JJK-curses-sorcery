@@ -1,6 +1,12 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -42,7 +48,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 import java.util.List;
 import java.util.UUID;
 
-public class VeilEntity extends Entity implements IVeil {
+public class VeilEntity extends JJKEntity implements IVeil {
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(VeilEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_RADIUS = SynchedEntityData.defineId(VeilEntity.class, EntityDataSerializers.INT);
 
@@ -107,33 +113,29 @@ public class VeilEntity extends Entity implements IVeil {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putInt("total", this.total);
-        pCompound.putInt("time", this.getTime());
-        pCompound.putInt("radius", this.getRadius());
-        pCompound.put("modifiers", ModifierUtils.serialize(this.modifiers));
+        output.putInt("total", this.total);
+        output.putInt("time", this.getTime());
+        output.putInt("radius", this.getRadius());
+        output.store("modifiers", ExtraCodecs.NBT, ModifierUtils.serialize(this.modifiers));
 
         if (this.center != null) {
-            pCompound.put("center", NbtUtils.writeBlockPos(this.center));
+            output.store("center", BlockPos.CODEC, this.center);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.total = pCompound.getInt("total");
-        this.setTime(pCompound.getInt("time"));
-        this.setRadius(pCompound.getInt("radius"));
-        this.modifiers = ModifierUtils.deserialize(pCompound.getList("modifiers", CompoundTag.TAG_LIST));
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.total = input.getIntOr("total", 0);
+        this.setTime(input.getIntOr("time", 0));
+        this.setRadius(input.getIntOr("radius", 0));
+        this.modifiers = ModifierUtils.deserialize(input.read("modifiers", ExtraCodecs.NBT).flatMap(Tag::asList).orElseGet(ListTag::new));
 
-        if (pCompound.contains("center")) {
-            this.center = NbtUtils.readBlockPos(pCompound, "center").orElseThrow();
-        }
+        input.read("center", BlockPos.CODEC).ifPresent(pos -> this.center = pos);
     }
 
     @Nullable
@@ -192,7 +194,7 @@ public class VeilEntity extends Entity implements IVeil {
     }
 
     @Override
-    protected boolean updateInWaterStateAndDoFluidPushing() {
+    protected boolean updateFluidInteraction() {
         return false;
     }
 
@@ -243,7 +245,7 @@ public class VeilEntity extends Entity implements IVeil {
             int diameter = radius * 2;
 
             for (CursedSpirit curse : this.level().getEntitiesOfClass(CursedSpirit.class,
-                    AABB.ofSize(this.blockPosition().getCenter(), diameter, diameter, diameter))) {
+                    AABB.ofSize(Vec3.atCenterOf(this.blockPosition()), diameter, diameter, diameter))) {
                 curse.setHiding(false);
             }
         }
@@ -338,7 +340,7 @@ public class VeilEntity extends Entity implements IVeil {
     public void onAddedToLevel() {
         super.onAddedToLevel();
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             VeilHandler.barrier(this.level().dimension(), this.getUUID());
         }
     }
@@ -357,7 +359,7 @@ public class VeilEntity extends Entity implements IVeil {
 
         this.setTime(this.getTime() + 1);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         int radius = this.getRadius();
         boolean completed = this.getTime() >= radius * 2;

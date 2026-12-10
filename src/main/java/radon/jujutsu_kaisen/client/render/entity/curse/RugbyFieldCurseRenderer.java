@@ -1,18 +1,19 @@
 package radon.jujutsu_kaisen.client.render.entity.curse;
 
 
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.layer.RugbyFieldCurseEyesLayer;
-import radon.jujutsu_kaisen.client.model.DefaultedTurnHeadEntityGeoModel;
+import radon.jujutsu_kaisen.client.render.entity.HeadTrackingGeoEntityRenderer;
 import radon.jujutsu_kaisen.entity.curse.RugbyFieldCurseEntity;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.model.DefaultedEntityGeoModel;
 
-public class RugbyFieldCurseRenderer extends GeoEntityRenderer<RugbyFieldCurseEntity> {
+public class RugbyFieldCurseRenderer extends HeadTrackingGeoEntityRenderer<RugbyFieldCurseEntity> {
     public RugbyFieldCurseRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rugby_field_curse")));
+        super(renderManager, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rugby_field_curse")));
 
-        this.addRenderLayer(new RugbyFieldCurseEyesLayer(this));
+        this.withRenderLayer(new RugbyFieldCurseEyesLayer(this));
     }
 }

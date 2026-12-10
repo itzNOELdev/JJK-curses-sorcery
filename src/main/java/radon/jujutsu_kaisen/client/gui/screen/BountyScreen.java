@@ -1,19 +1,21 @@
 package radon.jujutsu_kaisen.client.gui.screen;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.menu.BountyMenu;
@@ -21,7 +23,7 @@ import radon.jujutsu_kaisen.network.packet.c2s.RequestBountyCostC2SPacket;
 import radon.jujutsu_kaisen.network.packet.c2s.SetTojiBountyC2SPacket;
 
 public class BountyScreen extends AbstractContainerScreen<BountyMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/container/bounty.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/container/bounty.png");
 
     private EditBox name;
 
@@ -47,7 +49,7 @@ public class BountyScreen extends AbstractContainerScreen<BountyMenu> {
 
         Button button = new Button.Builder(Component.translatable(String.format("container.%s.bounty.accept", JujutsuKaisen.MOD_ID)), ignored -> {
             if (this.menu.charge()) {
-                PacketDistributor.sendToServer(new SetTojiBountyC2SPacket(this.name.getValue()));
+                ClientPacketDistributor.sendToServer(new SetTojiBountyC2SPacket(this.name.getValue()));
                 this.onClose();
             }
         }).pos(i + 59, j + 46).size(58, 16).build();
@@ -56,53 +58,47 @@ public class BountyScreen extends AbstractContainerScreen<BountyMenu> {
 
     private void onNameChanged(String name) {
         if (!name.isEmpty()) {
-            PacketDistributor.sendToServer(new RequestBountyCostC2SPacket(name));
+            ClientPacketDistributor.sendToServer(new RequestBountyCostC2SPacket(name));
         }
     }
 
     @Override
-    public void resize(@NotNull Minecraft pMinecraft, int pWidth, int pHeight) {
+    public void resize(int pWidth, int pHeight) {
         String name = this.name.getValue();
-        this.init(pMinecraft, pWidth, pHeight);
+        this.init(pWidth, pHeight);
         this.name.setValue(name);
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == 256) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.minecraft.player.closeContainer();
             }
         }
-        return this.name.keyPressed(pKeyCode, pScanCode, pModifiers) || this.name.canConsumeInput() || super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        return this.name.keyPressed(event) || this.name.canConsumeInput() || super.keyPressed(event);
     }
 
-    private void renderPlaceholderSlot(GuiGraphics graphics, Slot slot) {
+    private void renderPlaceholderSlot(GuiGraphicsExtractor graphics, Slot slot) {
         int i = slot.x;
         int j = slot.y;
         String s = null;
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(0.0F, 0.0F, 100.0F);
-
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        graphics.pose().pushMatrix();
+        graphics.nextStratum();
 
         if (this.minecraft != null && this.minecraft.player != null) {
             ItemStack display = new ItemStack(Items.EMERALD, this.menu.getCost());
-            graphics.renderFakeItem(display, i, j);
-            graphics.renderItemDecorations(this.font, display, i, j, s);
+            graphics.fakeItem(display, i, j);
+            graphics.itemDecorations(this.font, display, i, j, s);
         }
 
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     @Override
-    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
 
         Slot slot = this.menu.slots.get(0);
 
@@ -110,19 +106,19 @@ public class BountyScreen extends AbstractContainerScreen<BountyMenu> {
             int i = this.leftPos;
             int j = this.topPos;
 
-            pGuiGraphics.pose().pushPose();
-            pGuiGraphics.pose().translate((float) i, (float) j, 0.0F);
+            pGuiGraphics.pose().pushMatrix();
+            pGuiGraphics.pose().translate((float) i, (float) j);
 
             this.renderPlaceholderSlot(pGuiGraphics, slot);
 
-            pGuiGraphics.pose().popPose();
+            pGuiGraphics.pose().popMatrix();
         }
-        this.renderTooltip(pGuiGraphics, pMouseX, pMouseY);
+        this.extractTooltip(pGuiGraphics, pMouseX, pMouseY);
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics pGuiGraphics, float pPartialTick, int pX, int pY) {
-        pGuiGraphics.blit(TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
-        pGuiGraphics.blit(TEXTURE, this.leftPos + 15, this.topPos + 25, 0, this.imageHeight, 110, 16);
+    public void extractBackground(@NotNull GuiGraphicsExtractor pGuiGraphics, int pX, int pY, float pPartialTick) {
+        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 15, this.topPos + 25, 0, this.imageHeight, 110, 16, 256, 256);
     }
 }

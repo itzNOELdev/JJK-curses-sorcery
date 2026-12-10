@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
@@ -36,10 +37,10 @@ public class MeleeScreen extends RadialScreen {
     }
 
     @Override
-    public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == JJKKeys.ACTIVATE_MELEE_MENU.getKey().getValue()) {
+    public boolean keyReleased(KeyEvent event) {
+        if (JJKKeys.ACTIVATE_MELEE_MENU.matches(event)) {
             this.onClose();
         }
-        return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+        return super.keyReleased(event);
     }
 }

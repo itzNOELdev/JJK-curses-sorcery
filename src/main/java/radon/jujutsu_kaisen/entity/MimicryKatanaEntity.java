@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -9,7 +12,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +35,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.UUID;
 
-public class MimicryKatanaEntity extends Entity {
+public class MimicryKatanaEntity extends JJKEntity {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(MimicryKatanaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DATA_TECHNIQUE = SynchedEntityData.defineId(MimicryKatanaEntity.class, EntityDataSerializers.STRING);
 
@@ -52,7 +55,7 @@ public class MimicryKatanaEntity extends Entity {
         this.setVariant(HelperMethods.randomEnum(Variant.class));
         this.setTechnique(technique);
 
-        this.moveTo(pos.x, pos.y, pos.z, (HelperMethods.RANDOM.nextFloat() - 0.5F) * 360.0F, (HelperMethods.RANDOM.nextFloat() - 0.5F) * 30.0F);
+        this.snapTo(pos.x, pos.y, pos.z, (HelperMethods.RANDOM.nextFloat() - 0.5F) * 360.0F, (HelperMethods.RANDOM.nextFloat() - 0.5F) * 30.0F);
     }
 
     @Override
@@ -65,7 +68,7 @@ public class MimicryKatanaEntity extends Entity {
     public void tick() {
         DomainExpansionEntity domain = this.getDomain();
 
-        if (!this.level().isClientSide && (domain == null || domain.isRemoved() || !domain.isAlive())) {
+        if (!this.level().isClientSide() && (domain == null || domain.isRemoved() || !domain.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -83,7 +86,7 @@ public class MimicryKatanaEntity extends Entity {
     }
 
     @Override
-    public @NotNull InteractionResult interact(@NotNull Player pPlayer, @NotNull InteractionHand pHand) {
+    public @NotNull InteractionResult interact(@NotNull Player pPlayer, @NotNull InteractionHand pHand, Vec3 location) {
         DomainExpansionEntity domain = this.getDomain();
 
         if (domain != null && pPlayer == domain.getOwner()) {
@@ -94,10 +97,10 @@ public class MimicryKatanaEntity extends Entity {
                 pPlayer.setItemInHand(pHand, stack);
                 this.discard();
 
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
-        return super.interact(pPlayer, pHand);
+        return super.interact(pPlayer, pHand, location);
     }
 
     public Item getItem() {
@@ -113,7 +116,7 @@ public class MimicryKatanaEntity extends Entity {
     }
 
     public CursedTechnique getTechnique() {
-        return JJKCursedTechniques.getValue(ResourceLocation.parse(this.entityData.get(DATA_TECHNIQUE)));
+        return JJKCursedTechniques.getValue(Identifier.parse(this.entityData.get(DATA_TECHNIQUE)));
     }
 
     private void setTechnique(CursedTechnique technique) {
@@ -140,21 +143,19 @@ public class MimicryKatanaEntity extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.domainUUID != null) {
-            pCompound.putUUID("domain", this.domainUUID);
+            output.store("domain", UUIDUtil.CODEC, this.domainUUID);
         }
-        pCompound.putInt("variant", this.getVariant().ordinal());
-        pCompound.putString("technique", JJKCursedTechniques.getKey(this.getTechnique()).toString());
+        output.putInt("variant", this.getVariant().ordinal());
+        output.putString("technique", JJKCursedTechniques.getKey(this.getTechnique()).toString());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("domain")) {
-            this.domainUUID = pCompound.getUUID("domain");
-        }
-        this.setVariant(Variant.values()[pCompound.getInt("variant")]);
-        this.setTechnique(JJKCursedTechniques.getValue(ResourceLocation.parse(pCompound.getString("technique"))));
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("domain", UUIDUtil.CODEC).ifPresent(id -> this.domainUUID = id);
+        this.setVariant(Variant.values()[input.getIntOr("variant", 0)]);
+        this.setTechnique(JJKCursedTechniques.getValue(Identifier.parse(input.getStringOr("technique", ""))));
     }
 
     @Override

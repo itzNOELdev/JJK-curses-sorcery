@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +21,7 @@ import radon.jujutsu_kaisen.entity.ten_shadows.ToadEntity;
 
 import java.util.UUID;
 
-public class ToadTongueProjectile extends JujutsuProjectile {
+public class ToadTongueProjectile extends JujutsuProjectile implements IUnculledEntity {
     public static final float SPEED = 2.0F;
     private static final int DURATION = 3 * 20;
 
@@ -29,7 +33,6 @@ public class ToadTongueProjectile extends JujutsuProjectile {
     public ToadTongueProjectile(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public ToadTongueProjectile(LivingEntity owner, int range, UUID target) {
@@ -45,19 +48,19 @@ public class ToadTongueProjectile extends JujutsuProjectile {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("range", this.range);
-        pCompound.putUUID("target", this.target);
+        output.putInt("range", this.range);
+        output.store("target", UUIDUtil.CODEC, this.target);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.range = pCompound.getInt("range");
-        this.target = pCompound.getUUID("target");
+        this.range = input.getIntOr("range", 0);
+        this.target = input.read("target", UUIDUtil.CODEC).orElseThrow();
     }
 
     @Override
@@ -92,7 +95,7 @@ public class ToadTongueProjectile extends JujutsuProjectile {
 
         Entity owner = this.getOwner();
 
-        if (this.level().isClientSide || owner == null) return;
+        if (this.level().isClientSide() || owner == null) return;
 
         if (this.getTime() >= DURATION) {
             this.discard();

@@ -1,17 +1,18 @@
 package radon.jujutsu_kaisen.data.sorcerer;
 
 
-import com.mojang.authlib.GameProfile;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ClientInformation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.GameProfileCache;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.players.PlayerList;
+import net.neoforged.neoforge.attachment.AttachmentHolder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -59,14 +60,18 @@ import radon.jujutsu_kaisen.util.*;
 import radon.jujutsu_kaisen.visual.ServerVisualHandler;
 
 import javax.annotation.Nullable;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 public class SorcererData implements ISorcererData {
-    private static final ResourceLocation ATTACK_DAMAGE_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/attack_damage");
-    private static final ResourceLocation ATTACK_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/attack_speed");
-    private static final ResourceLocation MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/movement_speed");
-    private static final ResourceLocation HEALTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/health");
-    private static final ResourceLocation SCALE_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/scale");
+    private static final Identifier ATTACK_DAMAGE_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/attack_damage");
+    private static final Identifier ATTACK_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/attack_speed");
+    private static final Identifier MOVEMENT_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/movement_speed");
+    private static final Identifier HEALTH_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/health");
+    private static final Identifier SCALE_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/scale");
     private final Set<Ability> unlocked;
     private final Set<CursedTechnique> additional;
     private final Set<Trait> traits;
@@ -130,7 +135,7 @@ public class SorcererData implements ISorcererData {
                 iter.remove();
                 continue;
             }
-            data.setChunkPos(entity.chunkPosition().toLong());
+            data.setChunkPos(entity.chunkPosition().pack());
         }
 
         if (dirty && this.owner instanceof ServerPlayer player) {
@@ -141,8 +146,8 @@ public class SorcererData implements ISorcererData {
     private void updateBrainDamage() {
         if (this.brainDamage == 0) return;
 
-        if (!this.owner.level().isClientSide) {
-            this.owner.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 10 * 20, this.brainDamage - 1, false, false, false));
+        if (!this.owner.level().isClientSide()) {
+            this.owner.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 10 * 20, this.brainDamage - 1, false, false, false));
         }
 
         this.brainDamageTimer++;
@@ -396,8 +401,8 @@ public class SorcererData implements ISorcererData {
         if (abilityPoints > 0) {
             this.abilityPoints += abilityPoints;
 
-            if (!this.owner.level().isClientSide && this.owner instanceof Player) {
-                this.owner.sendSystemMessage(Component.translatable(String.format("chat.%s.ability_points", JujutsuKaisen.MOD_ID), abilityPoints));
+            if (!this.owner.level().isClientSide() && this.owner instanceof Player) {
+                if (this.owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.ability_points", JujutsuKaisen.MOD_ID), abilityPoints));
             }
         }
 
@@ -406,8 +411,8 @@ public class SorcererData implements ISorcererData {
         if (skillPoints > 0) {
             this.skillPoints += skillPoints;
 
-            if (!this.owner.level().isClientSide && this.owner instanceof Player) {
-                this.owner.sendSystemMessage(Component.translatable(String.format("chat.%s.skill_points", JujutsuKaisen.MOD_ID), skillPoints));
+            if (!this.owner.level().isClientSide() && this.owner instanceof Player) {
+                if (this.owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.skill_points", JujutsuKaisen.MOD_ID), skillPoints));
             }
         }
 
@@ -417,9 +422,9 @@ public class SorcererData implements ISorcererData {
 
         SorcererGrade current = SorcererUtil.getGrade(this.experience);
 
-        if (!this.owner.level().isClientSide && this.owner instanceof Player) {
+        if (!this.owner.level().isClientSide() && this.owner instanceof Player) {
             if (previous != current) {
-                this.owner.sendSystemMessage(Component.translatable(String.format("chat.%s.rank_up", JujutsuKaisen.MOD_ID), current.getName()));
+                if (this.owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.rank_up", JujutsuKaisen.MOD_ID), current.getName()));
             }
         }
         return true;
@@ -656,7 +661,7 @@ public class SorcererData implements ISorcererData {
         amount += this.extraEnergy;
 
         if (contractData.hasBindingVow(JJKBindingVows.OVERTIME.get())) {
-            long time = this.owner.level().getLevelData().getDayTime();
+            long time = this.owner.level().clockManager().getInstance(this.owner.level().registryAccess().getOrThrow(WorldClocks.OVERWORLD)).totalTicks();
             boolean night = time >= 13000 && time < 24000;
             amount *= night ? 1.2F : 0.9F;
         }
@@ -872,30 +877,7 @@ public class SorcererData implements ISorcererData {
         Set<Trait> traits = new HashSet<>();
 
         if (ConfigHolder.SERVER.uniqueTraits.get()) {
-            GameProfileCache cache = owner.server.getProfileCache();
-
-            if (cache == null) throw new NullPointerException();
-
-            for (GameProfileCache.GameProfileInfo info : cache.load()) {
-                GameProfile profile = info.getProfile();
-
-                if (profile.getId().equals(owner.getUUID())) continue;
-
-                ServerPlayer player;
-
-                if ((player = owner.server.getPlayerList().getPlayerByName(profile.getName())) == null) {
-                    player = owner.server.getPlayerList().getPlayerForLogin(profile, ClientInformation.createDefault());
-                    owner.server.getPlayerList().load(player);
-                }
-
-                IJujutsuCapability cap = player.getCapability(JujutsuCapabilityHandler.INSTANCE);
-
-                if (cap == null) continue;
-
-                ISorcererData data = cap.getSorcererData();
-                taken.addAll(data.getActiveTechniques());
-                traits.addAll(data.getTraits());
-            }
+            this.readExistingSorcerers(owner, taken, traits);
         }
 
         if ((!ConfigHolder.SERVER.uniqueTraits.get() || !traits.contains(Trait.HEAVENLY_RESTRICTION_BODY)) &&
@@ -916,7 +898,7 @@ public class SorcererData implements ISorcererData {
 
             if (HelperMethods.RANDOM.nextInt(ConfigHolder.SERVER.cursedEnergyNatureRarity.get()) == 0) {
                 this.nature = HelperMethods.randomEnum(CursedEnergyNature.class, Set.of(CursedEnergyNature.BASIC));
-                owner.sendSystemMessage(Component.translatable(String.format("chat.%s.nature", JujutsuKaisen.MOD_ID), this.nature.getName()));
+                if (owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.nature", JujutsuKaisen.MOD_ID), this.nature.getName()));
             }
             this.type = HelperMethods.RANDOM.nextInt(ConfigHolder.SERVER.curseRarity.get()) == 0 ? JujutsuType.CURSE : JujutsuType.SORCERER;
 
@@ -931,13 +913,13 @@ public class SorcererData implements ISorcererData {
             }
 
             if (this.technique != null) {
-                owner.sendSystemMessage(Component.translatable(String.format("chat.%s.technique", JujutsuKaisen.MOD_ID), this.technique.getName()));
+                if (owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.technique", JujutsuKaisen.MOD_ID), this.technique.getName()));
             }
 
             if (this.type == JujutsuType.CURSE) {
-                owner.sendSystemMessage(Component.translatable(String.format("chat.%s.curse", JujutsuKaisen.MOD_ID)));
+                if (owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.curse", JujutsuKaisen.MOD_ID)));
             } else {
-                owner.sendSystemMessage(Component.translatable(String.format("chat.%s.sorcerer", JujutsuKaisen.MOD_ID)));
+                if (owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.sorcerer", JujutsuKaisen.MOD_ID)));
             }
         }
         this.energy = this.getMaxEnergy();
@@ -1008,6 +990,51 @@ public class SorcererData implements ISorcererData {
         return this.additional;
     }
 
+    private void readExistingSorcerers(ServerPlayer player, Set<CursedTechnique> taken, Set<Trait> traits) {
+        PlayerList players = player.level().getServer().getPlayerList();
+        Set<UUID> online = new HashSet<>();
+        online.add(player.getUUID());
+
+        for (ServerPlayer other : players.getPlayers()) {
+            if (!online.add(other.getUUID())) continue;
+
+            IJujutsuCapability capability = other.getCapability(JujutsuCapabilityHandler.INSTANCE);
+            if (capability == null) continue;
+
+            ISorcererData data = capability.getSorcererData();
+            taken.addAll(data.getActiveTechniques());
+            traits.addAll(data.getTraits());
+        }
+
+        Path directory = players.getPlayerIo().getPlayerDir().toPath();
+        try (var files = Files.list(directory)) {
+            for (Path file : files.toList()) {
+                String filename = file.getFileName().toString();
+                if (!filename.endsWith(".dat")) continue;
+
+                UUID id;
+                try {
+                    id = UUID.fromString(filename.substring(0, filename.length() - 4));
+                } catch (IllegalArgumentException ignored) {
+                    continue;
+                }
+                if (online.contains(id)) continue;
+
+                players.loadPlayerData(new NameAndId(id, id.toString())).ifPresent(saved -> {
+                    CompoundTag attachment = saved.getCompoundOrEmpty(AttachmentHolder.ATTACHMENTS_NBT_KEY);
+                    attachment.getCompound(JujutsuKaisen.MOD_ID + ":sorcerer").ifPresent(tag -> {
+                        SorcererData data = new SorcererData(player);
+                        data.deserializeNBT(player.registryAccess(), tag);
+                        taken.addAll(data.getActiveTechniques());
+                        traits.addAll(data.getTraits());
+                    });
+                });
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read JJK player data in " + directory, e);
+        }
+    }
+
     @Override
     public CompoundTag serializeNBT(HolderLookup.@NotNull Provider provider) {
         CompoundTag nbt = new CompoundTag();
@@ -1047,7 +1074,7 @@ public class SorcererData implements ISorcererData {
         ListTag unlockedTag = new ListTag();
 
         for (Ability ability : this.unlocked) {
-            ResourceLocation key = JJKAbilities.getKey(ability);
+            Identifier key = JJKAbilities.getKey(ability);
 
             if (key == null) continue;
 
@@ -1055,12 +1082,7 @@ public class SorcererData implements ISorcererData {
         }
         nbt.put("unlocked", unlockedTag);
 
-        List<Integer> traits = new ArrayList<>();
-
-        for (Trait trait : this.traits) {
-            traits.add(trait.ordinal());
-        }
-        nbt.putIntArray("traits", traits);
+        nbt.putIntArray("traits", this.traits.stream().mapToInt(Trait::ordinal).toArray());
 
         ListTag summonsTag = new ListTag();
 
@@ -1074,53 +1096,53 @@ public class SorcererData implements ISorcererData {
 
     @Override
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
-        this.initialized = nbt.getBoolean("initialized");
+        this.initialized = nbt.getBooleanOr("initialized", false);
 
-        this.cursedEnergyColor = nbt.getInt("cursed_energy_color");
+        this.cursedEnergyColor = nbt.getIntOr("cursed_energy_color", 0);
 
-        this.abilityPoints = nbt.getInt("ability_points");
-        this.skillPoints = nbt.getInt("skill_points");
+        this.abilityPoints = nbt.getIntOr("ability_points", 0);
+        this.skillPoints = nbt.getIntOr("skill_points", 0);
 
         if (nbt.contains("technique")) {
-            this.technique = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("technique")));
+            this.technique = JJKCursedTechniques.getValue(Identifier.parse(nbt.getStringOr("technique", "")));
         }
 
-        for (Tag tag : nbt.getList("additional", Tag.TAG_STRING)) {
-            this.additional.add(JJKCursedTechniques.getValue(ResourceLocation.parse(tag.getAsString())));
+        for (Tag tag : nbt.getListOrEmpty("additional")) {
+            this.additional.add(JJKCursedTechniques.getValue(Identifier.parse(tag.asString().orElseThrow())));
         }
 
         if (nbt.contains("current_additional")) {
-            this.currentAdditional = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("current_additional")));
+            this.currentAdditional = JJKCursedTechniques.getValue(Identifier.parse(nbt.getStringOr("current_additional", "")));
         }
-        this.nature = CursedEnergyNature.values()[nbt.getInt("nature")];
-        this.experience = nbt.getFloat("experience");
-        this.current = nbt.getFloat("current");
-        this.output = nbt.getFloat("output");
-        this.energy = nbt.getFloat("energy");
-        this.maxEnergy = nbt.getFloat("max_energy");
-        this.extraEnergy = nbt.getFloat("extra_energy");
-        this.type = JujutsuType.values()[nbt.getInt("type")];
-        this.burnout = nbt.getInt("burnout");
-        this.brainDamage = nbt.getInt("brain_damage");
-        this.brainDamageTimer = nbt.getInt("brain_damage_timer");
-        this.lastBlackFlashTime = nbt.getLong("last_black_flash_time");
-        this.fingers = nbt.getInt("fingers");
+        this.nature = CursedEnergyNature.values()[nbt.getIntOr("nature", 0)];
+        this.experience = nbt.getFloatOr("experience", 0.0F);
+        this.current = nbt.getFloatOr("current", 0.0F);
+        this.output = nbt.getFloatOr("output", 0.0F);
+        this.energy = nbt.getFloatOr("energy", 0.0F);
+        this.maxEnergy = nbt.getFloatOr("max_energy", 0.0F);
+        this.extraEnergy = nbt.getFloatOr("extra_energy", 0.0F);
+        this.type = JujutsuType.values()[nbt.getIntOr("type", 0)];
+        this.burnout = nbt.getIntOr("burnout", 0);
+        this.brainDamage = nbt.getIntOr("brain_damage", 0);
+        this.brainDamageTimer = nbt.getIntOr("brain_damage_timer", 0);
+        this.lastBlackFlashTime = nbt.getLongOr("last_black_flash_time", 0L);
+        this.fingers = nbt.getIntOr("fingers", 0);
 
         this.unlocked.clear();
 
-        for (Tag tag : nbt.getList("unlocked", Tag.TAG_STRING)) {
-            this.unlocked.add(JJKAbilities.getValue(ResourceLocation.parse(tag.getAsString())));
+        for (Tag tag : nbt.getListOrEmpty("unlocked")) {
+            this.unlocked.add(JJKAbilities.getValue(Identifier.parse(tag.asString().orElseThrow())));
         }
 
         this.traits.clear();
 
-        for (int ordinal : nbt.getIntArray("traits")) {
+        for (int ordinal : nbt.getIntArray("traits").orElseGet(() -> new int[0])) {
             this.traits.add(Trait.values()[ordinal]);
         }
 
         this.summons.clear();
 
-        for (Tag tag : nbt.getList("summons", Tag.TAG_COMPOUND)) {
+        for (Tag tag : nbt.getListOrEmpty("summons")) {
             this.summons.add(new SummonData((CompoundTag) tag));
         }
     }

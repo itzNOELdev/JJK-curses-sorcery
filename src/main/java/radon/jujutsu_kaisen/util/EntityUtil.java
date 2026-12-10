@@ -1,7 +1,7 @@
 package radon.jujutsu_kaisen.util;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +31,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EntityUtil {
+    public static boolean hurt(Entity target, DamageSource source, float amount) {
+        return target.level() instanceof ServerLevel level && target.hurtServer(level, source, amount);
+    }
+
     public static Vec3 getPosition(Entity entity, float partialTicks) {
         return getPosition(entity, 0.0F, partialTicks);
     }
@@ -51,7 +55,7 @@ public class EntityUtil {
         float f1 = Mth.clamp(armor - damage / f, armor * 0.2F, 20.0F);
         damage /= 1.0F - f1 / 25.0F;
 
-        MobEffectInstance instance = target.getEffect(MobEffects.DAMAGE_RESISTANCE);
+        MobEffectInstance instance = target.getEffect(MobEffects.RESISTANCE);
 
         if (instance != null) {
             int resistance = instance.getAmplifier();
@@ -142,7 +146,7 @@ public class EntityUtil {
                 dst.setCustomNameVisible(src.isCustomNameVisible());
             }
 
-            dst.setInvulnerable(src.isInvulnerable());
+            dst.setPermanentlyInvulnerable(src.isInvulnerable());
 
             if (transferInventory) {
                 for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -161,13 +165,15 @@ public class EntityUtil {
                 src.stopRiding();
 
                 if (vehicle != null) {
-                    vehicle.startRiding(vehicle, true);
+                    dst.startRiding(vehicle, true, true);
                 }
             }
 
             if (kill) {
                 if (src instanceof Player) {
-                    src.kill();
+                    if (src.level() instanceof ServerLevel serverLevel) {
+                        src.kill(serverLevel);
+                    }
                 } else {
                     src.discard();
                 }
@@ -184,7 +190,7 @@ public class EntityUtil {
         return null;
     }
 
-    public static boolean applyModifier(LivingEntity owner, Holder<Attribute> holder, ResourceLocation identifier, double amount, AttributeModifier.Operation operation) {
+    public static boolean applyModifier(LivingEntity owner, Holder<Attribute> holder, Identifier identifier, double amount, AttributeModifier.Operation operation) {
         AttributeInstance instance = owner.getAttribute(holder);
         if (instance == null) return false;
 
@@ -198,7 +204,7 @@ public class EntityUtil {
         return true;
     }
 
-    public static void removeModifier(LivingEntity owner, Holder<Attribute> holder, ResourceLocation identifier) {
+    public static void removeModifier(LivingEntity owner, Holder<Attribute> holder, Identifier identifier) {
         AttributeInstance instance = owner.getAttribute(holder);
 
         if (instance != null) {

@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -17,7 +20,8 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.Set;
 
@@ -63,15 +67,15 @@ public class KuchisakeOnnaEntity extends CursedSpirit {
         return false;
     }
 
-    private PlayState walkPredicate(AnimationState<KuchisakeOnnaEntity> animationState) {
+    private PlayState walkPredicate(AnimationTest<KuchisakeOnnaEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(WALK);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<KuchisakeOnnaEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<KuchisakeOnnaEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
         return PlayState.STOP;
@@ -79,8 +83,8 @@ public class KuchisakeOnnaEntity extends CursedSpirit {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk", this::walkPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk", this::walkPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", this::swingPredicate));
     }
 
     @Override
@@ -115,8 +119,8 @@ public class KuchisakeOnnaEntity extends CursedSpirit {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         this.setOpen(this.getTarget() != null);
     }

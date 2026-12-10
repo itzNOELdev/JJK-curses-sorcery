@@ -5,7 +5,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -19,7 +19,7 @@ import java.util.UUID;
 
 public record ScissorsAnswerC2SPacket(UUID identifier) implements CustomPacketPayload {
 
-    public static final CustomPacketPayload.Type<ScissorsAnswerC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "scissors_answer_serverbound"));
+    public static final CustomPacketPayload.Type<ScissorsAnswerC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "scissors_answer_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, ScissorsAnswerC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             ScissorsAnswerC2SPacket::identifier,
@@ -30,7 +30,7 @@ public record ScissorsAnswerC2SPacket(UUID identifier) implements CustomPacketPa
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sender)) return;
 
-            ServerLevel level = sender.serverLevel();
+            ServerLevel level = sender.level();
 
             for (ScissorEntity scissor : level.getEntitiesOfClass(ScissorEntity.class, AABB.ofSize(sender.position(), 16.0D, 16.0D, 16.0D))) {
                 Entity owner = scissor.getOwner();

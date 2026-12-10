@@ -90,7 +90,7 @@ public class JJKEventHandler {
 
             if (target.isDeadOrDying()) return;
 
-            if (!target.getType().is(JJKEntityTypeTags.FORCE_FEEDABLE)) return;
+            if (!target.typeHolder().is(JJKEntityTypeTags.FORCE_FEEDABLE)) return;
 
             IJujutsuCapability cap = target.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -125,7 +125,7 @@ public class JJKEventHandler {
         public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 
@@ -278,7 +278,7 @@ public class JJKEventHandler {
             LivingEntity victim = event.getEntity();
 
             if (Slam.TARGETS.containsKey(victim.getUUID())) {
-                Slam.onHitGround(victim, event.getDistance());
+                Slam.onHitGround(victim, (float) event.getDistance());
                 event.setDamageMultiplier(0.0F);
             }
 
@@ -302,7 +302,7 @@ public class JJKEventHandler {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 
@@ -358,7 +358,7 @@ public class JJKEventHandler {
         public static void onLivingDeath(LivingDeathEvent event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability cap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

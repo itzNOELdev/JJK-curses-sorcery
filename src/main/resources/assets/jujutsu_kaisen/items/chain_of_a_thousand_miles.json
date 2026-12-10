@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "jujutsu_kaisen:item/chain_of_a_thousand_miles_inventory"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "jujutsu_kaisen:item/chain_of_a_thousand_miles",
+      "model": {
+        "type": "geckolib:geckolib"
+      }
+    }
+  }
+}

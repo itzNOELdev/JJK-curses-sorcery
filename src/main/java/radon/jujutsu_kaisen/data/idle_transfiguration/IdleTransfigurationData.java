@@ -42,6 +42,6 @@ public class IdleTransfigurationData implements IIdleTransfigurationData {
 
     @Override
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
-        this.transfiguredSouls = nbt.getInt("transfigured_souls");
+        this.transfiguredSouls = nbt.getIntOr("transfigured_souls", 0);
     }
 }

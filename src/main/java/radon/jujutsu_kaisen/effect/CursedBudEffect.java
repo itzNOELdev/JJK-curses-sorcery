@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.effect;
 
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,6 +12,7 @@ import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.effect.registry.JJKEffects;
+import radon.jujutsu_kaisen.util.EntityUtil;
 
 import java.util.HashMap;
 import java.util.UUID;
@@ -41,10 +43,10 @@ public class CursedBudEffect extends JJKEffect {
     }
 
     @Override
-    public boolean applyEffectTick(@NotNull LivingEntity pLivingEntity, int pAmplifier) {
-        super.applyEffectTick(pLivingEntity, pAmplifier);
+    public boolean applyEffectTick(ServerLevel level, @NotNull LivingEntity pLivingEntity, int pAmplifier) {
+        super.applyEffectTick(level, pLivingEntity, pAmplifier);
 
-        if (pLivingEntity.level().isClientSide) return false;
+        if (pLivingEntity.level().isClientSide()) return false;
 
         if (pLivingEntity.isDeadOrDying()) return false;
 
@@ -68,7 +70,7 @@ public class CursedBudEffect extends JJKEffect {
         float previous = AMOUNTS.getOrDefault(pLivingEntity.getUUID(), sorcererData.getEnergy());
 
         if (previous > sorcererData.getEnergy()) {
-            pLivingEntity.hurt(pLivingEntity.level().damageSources().generic(), (previous - sorcererData.getEnergy()) * 0.1F);
+            EntityUtil.hurt(pLivingEntity, pLivingEntity.level().damageSources().generic(), (previous - sorcererData.getEnergy()) * 0.1F);
         }
         AMOUNTS.put(pLivingEntity.getUUID(), sorcererData.getEnergy());
 

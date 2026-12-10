@@ -1,9 +1,9 @@
 package radon.jujutsu_kaisen.ability.misc;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -12,12 +12,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
@@ -36,8 +36,10 @@ import radon.jujutsu_kaisen.data.stat.ISkillData;
 import radon.jujutsu_kaisen.data.stat.Skill;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncAbilityDataS2CPacket;
 import radon.jujutsu_kaisen.util.DamageUtil;
+import radon.jujutsu_kaisen.util.LegacySavedData;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -123,30 +125,22 @@ public class DomainAmplification extends Ability implements IToggled {
 
     public static class DomainAmplificationData extends SavedData {
         public static final String IDENTIFIER = "domain_amplification_data";
-        private static final SavedData.Factory<DomainAmplificationData> FACTORY = new SavedData.Factory<>(DomainAmplificationData::new, DomainAmplificationData::new, null);
-        private final Map<UUID, HitsNBT> hits;
+        private static final Identifier ID = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, IDENTIFIER);
+        private static final Codec<DomainAmplificationData> CODEC = HitsNBT.CODEC.listOf()
+                .optionalFieldOf("hits", List.of())
+                .xmap(DomainAmplificationData::new, data -> List.copyOf(data.hits.values()))
+                .codec();
+        private static final SavedDataType<DomainAmplificationData> TYPE = new SavedDataType<>(ID,
+                level -> LegacySavedData.load(level, ID, CODEC).orElseGet(DomainAmplificationData::new), level -> CODEC);
+        private final Map<UUID, HitsNBT> hits = new HashMap<>();
 
         public DomainAmplificationData() {
-            this.hits = new HashMap<>();
         }
 
-        public DomainAmplificationData(CompoundTag nbt, HolderLookup.Provider registries) {
-            this();
-
-            ListTag frozenTag = nbt.getList("hits", Tag.TAG_COMPOUND);
-
-            for (Tag tag : frozenTag) {
-                HitsNBT frozen = new HitsNBT((CompoundTag) tag);
-                this.hits.put(frozen.getVictim(), frozen);
+        private DomainAmplificationData(List<HitsNBT> entries) {
+            for (HitsNBT entry : entries) {
+                this.hits.put(entry.victim(), entry);
             }
-        }
-
-        @Override
-        public @NotNull CompoundTag save(CompoundTag pCompoundTag, HolderLookup.@NotNull Provider pRegistries) {
-            ListTag frozenTag = new ListTag();
-            frozenTag.addAll(this.hits.values());
-            pCompoundTag.put("hits", frozenTag);
-            return pCompoundTag;
         }
 
         public void hit(LivingEntity attacker, LivingEntity victim) {
@@ -156,7 +150,7 @@ public class DomainAmplification extends Ability implements IToggled {
             if (attackerCap == null || victimCap == null) return;
 
             if (!this.hits.containsKey(victim.getUUID())) {
-                this.hits.put(victim.getUUID(), new HitsNBT(victim, 0));
+                this.hits.put(victim.getUUID(), new HitsNBT(victim.getUUID(), 0, 0));
             }
 
             ISkillData attackerData = attackerCap.getSkillData();
@@ -209,7 +203,7 @@ public class DomainAmplification extends Ability implements IToggled {
                 }
                 nbt.setDuration(duration);
 
-                if (!(level.getEntity(nbt.getVictim()) instanceof LivingEntity victim) || victim.isRemoved() || victim.isDeadOrDying()) {
+                if (!(level.getEntity(nbt.victim()) instanceof LivingEntity victim) || victim.isRemoved() || victim.isDeadOrDying()) {
                     iter.remove();
                     this.setDirty();
                     continue;
@@ -218,38 +212,43 @@ public class DomainAmplification extends Ability implements IToggled {
             }
         }
 
-        private static class HitsNBT extends CompoundTag {
+        private static final class HitsNBT {
             private static final int DURATION = 5 * 20;
+            private static final Codec<HitsNBT> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    UUIDUtil.CODEC.fieldOf("victim").forGetter(HitsNBT::victim),
+                    Codec.INT.optionalFieldOf("hits", 0).forGetter(HitsNBT::getHits),
+                    Codec.INT.optionalFieldOf("duration", DURATION).forGetter(HitsNBT::getDuration)
+            ).apply(instance, HitsNBT::new));
 
-            public HitsNBT(LivingEntity victim, int hits) {
-                this.putUUID("victim", victim.getUUID());
-                this.putInt("hits", hits);
+            private final UUID victim;
+            private int hits;
+            private int duration;
+
+            private HitsNBT(UUID victim, int hits, int duration) {
+                this.victim = victim;
+                this.hits = hits;
+                this.duration = duration;
             }
 
-            public HitsNBT(CompoundTag nbt) {
-                this.putUUID("victim", nbt.getUUID("victim"));
-                this.putInt("hits", nbt.getInt("hits"));
-            }
-
-            public UUID getVictim() {
-                return this.getUUID("victim");
+            public UUID victim() {
+                return this.victim;
             }
 
             public int getHits() {
-                return this.getInt("hits");
+                return this.hits;
             }
 
             public int getDuration() {
-                return this.getInt("duration");
+                return this.duration;
             }
 
             public void setDuration(int duration) {
-                this.putInt("duration", duration);
+                this.duration = duration;
             }
 
             public void hit(int count) {
-                this.putInt("hits", this.getHits() + count);
-                this.setDuration(DURATION);
+                this.hits += count;
+                this.duration = DURATION;
             }
         }
     }
@@ -260,7 +259,7 @@ public class DomainAmplification extends Ability implements IToggled {
         public static void onLevelTickPre(LevelTickEvent.Pre event) {
             if (!(event.getLevel() instanceof ServerLevel level)) return;
 
-            DomainAmplificationData storage = level.getDataStorage().computeIfAbsent(DomainAmplificationData.FACTORY, DomainAmplificationData.IDENTIFIER);
+            DomainAmplificationData storage = level.getDataStorage().computeIfAbsent(DomainAmplificationData.TYPE);
             storage.tick(level);
         }
 
@@ -268,7 +267,7 @@ public class DomainAmplification extends Ability implements IToggled {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 
@@ -284,7 +283,7 @@ public class DomainAmplification extends Ability implements IToggled {
 
             if (!data.hasToggled(JJKAbilities.DOMAIN_AMPLIFICATION.get())) return;
 
-            DomainAmplificationData storage = ((ServerLevel) victim.level()).getDataStorage().computeIfAbsent(DomainAmplificationData.FACTORY, DomainAmplificationData.IDENTIFIER);
+            DomainAmplificationData storage = ((ServerLevel) victim.level()).getDataStorage().computeIfAbsent(DomainAmplificationData.TYPE);
             storage.hit(attacker, victim);
         }
 

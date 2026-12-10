@@ -1,13 +1,13 @@
 package radon.jujutsu_kaisen.client.render.domain;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 
 public class CoffinOfTheIronMountainRenderer extends TextureDomainRenderer {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/domain/coffin_of_the_iron_mountain.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/domain/coffin_of_the_iron_mountain.png");
 
     @Override
-    protected ResourceLocation getTexture() {
+    protected Identifier getTexture() {
         return TEXTURE;
     }
 }

@@ -36,7 +36,7 @@ public class WeaponEventHandler {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 
@@ -63,7 +63,7 @@ public class WeaponEventHandler {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             if (!DamageUtil.isMelee(source) && !(source.getDirectEntity() instanceof ThrownChainProjectile)) return;
 
@@ -84,7 +84,7 @@ public class WeaponEventHandler {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             if (!DamageUtil.isMelee(source) && !(source.getDirectEntity() instanceof ThrownChainProjectile)) return;
 

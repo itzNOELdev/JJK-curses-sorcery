@@ -1,7 +1,10 @@
 package radon.jujutsu_kaisen.item.armor;
 
 
-import net.minecraft.core.Holder;
+import radon.jujutsu_kaisen.client.render.item.armor.InventoryCurseRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import java.util.function.Consumer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
@@ -12,37 +15,41 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.item.registry.JJKDataComponentTypes;
 import radon.jujutsu_kaisen.sound.JJKSounds;
 import radon.jujutsu_kaisen.util.CuriosUtil;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.type.capability.ICurio;
+import top.theillusivec4.curios.api.common.DropRule;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 
-public class InventoryCurseItem extends ArmorItem implements GeoItem, MenuProvider, ICurioItem {
+public class InventoryCurseItem extends Item implements GeoItem, MenuProvider, ICurioItem {
     private static final int CAPACITY = 9;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public InventoryCurseItem(Holder<ArmorMaterial> pMaterial, Type pType, Properties pProperties) {
-        super(pMaterial, pType, pProperties);
+    public InventoryCurseItem(Properties pProperties) {
+        super(pProperties);
     }
 
     @NotNull
     @Override
-    public ICurio.DropRule getDropRule(SlotContext slotContext, DamageSource source, boolean recentlyHit, ItemStack stack) {
-        return slotContext.entity() instanceof Player ? ICurioItem.super.getDropRule(slotContext, source, recentlyHit, stack) : ICurio.DropRule.DESTROY;
+    public DropRule getDropRule(SlotContext slotContext, DamageSource source, boolean recentlyHit, ItemStack stack) {
+        return slotContext.entity() instanceof Player ? ICurioItem.super.getDropRule(slotContext, source, recentlyHit, stack) : DropRule.DESTROY;
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.armorRenderer(InventoryCurseRenderer::new));
     }
 
     @Override
@@ -67,22 +74,24 @@ public class InventoryCurseItem extends ArmorItem implements GeoItem, MenuProvid
         List<ItemStack> inventory = chest.get(JJKDataComponentTypes.HIDDEN_INVENTORY);
         if (inventory == null) return null;
 
-        SimpleContainer container = new SimpleContainer(CAPACITY) {
+        ItemStack[] contents = new ItemStack[CAPACITY];
+        for (int slot = 0; slot < contents.length; slot++) {
+            contents[slot] = slot < inventory.size() ? inventory.get(slot).copy() : ItemStack.EMPTY;
+        }
+
+        SimpleContainer container = new SimpleContainer(contents) {
             @Override
             public boolean stillValid(Player player) {
                 return InventoryCurseItem.this.getEquippedStack(player) == chest;
             }
+
+            @Override
+            public void setChanged() {
+                chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, this.getItems().stream().map(ItemStack::copy).toList());
+                pPlayer.level().playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(),
+                        JJKSounds.SWALLOW.get(), SoundSource.MASTER, 1.0F, 1.0F);
+            }
         };
-
-        for (int slot = 0; slot < Math.min(CAPACITY, inventory.size()); slot++) {
-            container.setItem(slot, inventory.get(slot).copy());
-        }
-
-        container.addListener(pContainer -> {
-            chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, container.getItems().stream().map(ItemStack::copy).toList());
-            pPlayer.level().playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(),
-                    JJKSounds.SWALLOW.get(), SoundSource.MASTER, 1.0F, 1.0F);
-        });
 
         return new ChestMenu(MenuType.GENERIC_9x1, pContainerId, pPlayerInventory, container, 1);
     }

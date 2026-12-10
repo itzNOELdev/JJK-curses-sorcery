@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,7 +39,8 @@ import radon.jujutsu_kaisen.entity.ai.goal.WaterWalkingFloatGoal;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.List;
 
@@ -62,9 +65,9 @@ public class RikaEntity extends SummonEntity implements ICommandable, ISorcerer 
         Vec3 pos = owner.position()
                 .subtract(RotationUtil.getTargetAdjustedLookAngle(owner)
                         .multiply(this.getBbWidth() / 2.0F, 0.0D, this.getBbWidth() / 2.0F));
-        this.moveTo(pos.x, pos.y, pos.z);
+        this.snapTo(pos.x, pos.y, pos.z);
 
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl<>(this, 20, true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -85,7 +88,7 @@ public class RikaEntity extends SummonEntity implements ICommandable, ISorcerer 
         FlyingPathNavigation navigation = new FlyingPathNavigation(this, pLevel);
         navigation.setCanOpenDoors(false);
         navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
+        navigation.getNodeEvaluator().setCanPassDoors(true);
         return navigation;
     }
 
@@ -135,26 +138,25 @@ public class RikaEntity extends SummonEntity implements ICommandable, ISorcerer 
         this.entityData.set(DATA_SHOOTING, duration);
     }
 
-    private PlayState openPredicate(AnimationState<RikaEntity> animationState) {
+    private PlayState openPredicate(AnimationTest<RikaEntity> animationState) {
         if (this.isShooting()) {
             return animationState.setAndContinue(SHOOT);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<RikaEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<RikaEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Idle", state -> state.setAndContinue(IDLE)));
-        controllerRegistrar.add(new AnimationController<>(this, "Open", this::openPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Idle", state -> state.setAndContinue(IDLE)));
+        controllerRegistrar.add(new AnimationController<>("Open", this::openPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 
     @Override
@@ -166,7 +168,7 @@ public class RikaEntity extends SummonEntity implements ICommandable, ISorcerer 
     public void tick() {
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && owner != null) {
+        if (!this.level().isClientSide() && owner != null) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;
@@ -179,7 +181,7 @@ public class RikaEntity extends SummonEntity implements ICommandable, ISorcerer 
             }
         }
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -191,13 +193,13 @@ public class RikaEntity extends SummonEntity implements ICommandable, ISorcerer 
                 Vec3 pos = owner.position()
                         .subtract(RotationUtil.getTargetAdjustedLookAngle(owner).multiply(this.getBbWidth(), 0.0D, this.getBbWidth()))
                         .add(RotationUtil.getTargetAdjustedLookAngle(owner).yRot(90.0F).scale(-0.45D));
-                this.moveTo(pos.x, pos.y, pos.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
+                this.snapTo(pos.x, pos.y, pos.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
 
                 this.yHeadRot = this.getYRot();
                 this.yHeadRotO = this.yHeadRot;
             }
 
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 int open = this.getOpen();
 
                 if (open > 0) {

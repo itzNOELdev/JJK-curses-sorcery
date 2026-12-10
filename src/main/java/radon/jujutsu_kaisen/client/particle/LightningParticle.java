@@ -2,20 +2,20 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import radon.jujutsu_kaisen.particle.LightningParticleOptions;
 
-public class LightningParticle extends TextureSheetParticle {
+public class LightningParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     protected LightningParticle(ClientLevel pLevel, double pX, double pY, double pZ, LightningParticleOptions options, SpriteSet pSprites) {
-        super(pLevel, pX, pY, pZ);
+        super(pLevel, pX, pY, pZ, pSprites.first());
 
         Vector3f color = options.color();
         this.rCol = color.x;
@@ -40,15 +40,15 @@ public class LightningParticle extends TextureSheetParticle {
     }
 
     @Override
-    public @NotNull ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return JJKParticleRenderTypes.ADDITIVE;
     }
 
     @Override
-    protected int getLightColor(float pPartialTick) {
+    protected int getLightCoords(float pPartialTick) {
         float f = ((float) this.age + pPartialTick) / (float) this.lifetime;
         f = Mth.clamp(f, 0.0F, 1.0F);
-        int i = super.getLightColor(pPartialTick);
+        int i = super.getLightCoords(pPartialTick);
         int j = i & 255;
         int k = i >> 16 & 255;
         j += (int) (f * 15.0F * 16.0F);
@@ -68,7 +68,7 @@ public class LightningParticle extends TextureSheetParticle {
 
         @Override
         public LightningParticle createParticle(@NotNull LightningParticleOptions options, @NotNull ClientLevel level, double x, double y, double z,
-                                                double xSpeed, double ySpeed, double zSpeed) {
+                                                double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new LightningParticle(level, x, y, z, options, this.sprites);
         }
     }

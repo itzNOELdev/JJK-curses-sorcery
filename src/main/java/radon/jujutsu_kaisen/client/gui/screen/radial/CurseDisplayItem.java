@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +28,7 @@ public class CurseDisplayItem extends DisplayItem {
     }
 
     @Override
-    public void drawHover(GuiGraphics graphics, int x, int y) {
+    public void drawHover(GuiGraphicsExtractor graphics, int x, int y) {
         List<Component> lines = new ArrayList<>();
 
         Component costText = Component.translatable(String.format("gui.%s.ability_overlay.cost", JujutsuKaisen.MOD_ID),
@@ -40,13 +40,13 @@ public class CurseDisplayItem extends DisplayItem {
         lines.add(experienceText);
 
         for (Component line : lines) {
-            graphics.drawCenteredString(this.minecraft.font, line, x, y - ((lines.size() - 1) * this.minecraft.font.lineHeight), 0xFFFFFF);
+            graphics.centeredText(this.minecraft.font, line, x, y - ((lines.size() - 1) * this.minecraft.font.lineHeight), 0xFFFFFFFF);
             y += this.minecraft.font.lineHeight;
         }
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int x, int y) {
+    public void draw(GuiGraphicsExtractor graphics, int x, int y) {
         if (!(CurseManipulationUtil.createCurse(this.minecraft.player, this.curse) instanceof LivingEntity instance))
             return;
 

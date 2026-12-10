@@ -1,6 +1,11 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import radon.jujutsu_kaisen.util.EntityUtil;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,7 +28,7 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
 import java.util.UUID;
 
-public class FilmGaugeProjectile extends JujutsuProjectile {
+public class FilmGaugeProjectile extends JujutsuProjectile implements IUnculledEntity {
     private static final float SPEED = 3.0F;
     private static final float DAMAGE = 10.0F;
 
@@ -35,7 +40,6 @@ public class FilmGaugeProjectile extends JujutsuProjectile {
     public FilmGaugeProjectile(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public FilmGaugeProjectile(LivingEntity owner, float power, LivingEntity target) {
@@ -69,21 +73,19 @@ public class FilmGaugeProjectile extends JujutsuProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.targetUUID != null) {
-            pCompound.putUUID("target", this.targetUUID);
+            output.store("target", UUIDUtil.CODEC, this.targetUUID);
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.hasUUID("target")) {
-            this.targetUUID = pCompound.getUUID("target");
-        }
+        input.read("target", UUIDUtil.CODEC).ifPresent(id -> this.targetUUID = id);
     }
 
     @Override
@@ -97,7 +99,7 @@ public class FilmGaugeProjectile extends JujutsuProjectile {
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
         super.onHitEntity(pResult);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (!(pResult.getEntity() instanceof LivingEntity entity)) return;
 
@@ -112,7 +114,7 @@ public class FilmGaugeProjectile extends JujutsuProjectile {
 
             if (domain == null) return;
 
-            if (entity.hurt(JJKDamageSources.indirectJujutsuAttack(domain, owner, null), DAMAGE * this.getPower())) {
+            if (EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(domain, owner, null), DAMAGE * this.getPower())) {
                 entity.addEffect(new MobEffectInstance(JJKEffects.STUN, 20, 1, false, false, false));
             }
             this.discard();
@@ -121,7 +123,7 @@ public class FilmGaugeProjectile extends JujutsuProjectile {
 
     @Override
     public void tick() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.getOwner() instanceof LivingEntity owner) {
                 IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

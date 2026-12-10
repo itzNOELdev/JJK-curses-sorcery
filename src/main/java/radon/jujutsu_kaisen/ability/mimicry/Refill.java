@@ -33,7 +33,7 @@ public class Refill extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability ownerCap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

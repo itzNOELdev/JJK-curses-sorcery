@@ -2,6 +2,7 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SmokeParticle;
 import net.minecraft.client.particle.SpriteSet;
@@ -38,7 +39,7 @@ public class BetterSmokeParticle extends SmokeParticle {
 
         @Override
         public BetterSmokeParticle createParticle(@NotNull BetterSmokeParticleOptions options, @NotNull ClientLevel level, double x, double y, double z,
-                                                  double xSpeed, double ySpeed, double zSpeed) {
+                                                  double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new BetterSmokeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, options, this.sprites);
         }
     }

@@ -3,7 +3,7 @@ package radon.jujutsu_kaisen.ability.registry;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -54,7 +54,7 @@ import java.util.List;
 import java.util.Set;
 
 public class JJKAbilities {
-    public static ResourceKey<Registry<Ability>> ABILITY_KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "technique"));
+    public static ResourceKey<Registry<Ability>> ABILITY_KEY = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "technique"));
     public static Registry<Ability> ABILITY_REGISTRY = new RegistryBuilder<>(ABILITY_KEY).sync(true).create();
     public static DeferredRegister<Ability> ABILITIES = DeferredRegister.create(ABILITY_REGISTRY, JujutsuKaisen.MOD_ID);
 
@@ -224,12 +224,12 @@ public class JJKAbilities {
     public static DeferredHolder<Ability, AirFrame> AIR_FRAME = ABILITIES.register("air_frame", AirFrame::new);
     public static DeferredHolder<Ability, TimeCellMoonPalace> TIME_CELL_MOON_PALACE = ABILITIES.register("time_cell_moon_palace", TimeCellMoonPalace::new);
 
-    public static ResourceLocation getKey(Ability ability) {
+    public static Identifier getKey(Ability ability) {
         return ABILITY_REGISTRY.getKey(ability);
     }
 
-    public static Ability getValue(ResourceLocation key) {
-        return ABILITY_REGISTRY.get(key);
+    public static Ability getValue(Identifier key) {
+        return ABILITY_REGISTRY.getValue(key);
     }
 
     public static List<Ability> getAbilities(LivingEntity owner) {

@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.entity.registry;
 
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -32,567 +32,453 @@ import radon.jujutsu_kaisen.entity.ten_shadows.*;
 public class JJKEntities {
     public static DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, JujutsuKaisen.MOD_ID);
 
-    public static DeferredHolder<EntityType<?>, EntityType<ClosedDomainExpansionEntity>> CLOSED_DOMAIN_EXPANSION = ENTITIES.register("closed_domain_expansion", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<ClosedDomainExpansionEntity>> CLOSED_DOMAIN_EXPANSION = ENTITIES.register("closed_domain_expansion", id ->
             EntityType.Builder.<ClosedDomainExpansionEntity>of(ClosedDomainExpansionEntity::new, MobCategory.MISC)
                     .fireImmune()
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "closed_domain_expansion")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<AuthenticMutualLoveEntity>> AUTHENTIC_MUTUAL_LOVE = ENTITIES.register("authentic_mutual_love", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<AuthenticMutualLoveEntity>> AUTHENTIC_MUTUAL_LOVE = ENTITIES.register("authentic_mutual_love", id ->
             EntityType.Builder.<AuthenticMutualLoveEntity>of(AuthenticMutualLoveEntity::new, MobCategory.MISC)
                     .fireImmune()
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "authentic_mutual_love")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MalevolentShrineEntity>> MALEVOLENT_SHRINE = ENTITIES.register("malevolent_shrine", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MalevolentShrineEntity>> MALEVOLENT_SHRINE = ENTITIES.register("malevolent_shrine", id ->
             EntityType.Builder.<MalevolentShrineEntity>of(MalevolentShrineEntity::new, MobCategory.MISC)
                     .sized(8.4F, 9.6F)
                     .fireImmune()
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "malevolent_shrine")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<ChimeraShadowGardenEntity>> CHIMERA_SHADOW_GARDEN = ENTITIES.register("chimera_shadow_garden", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<ChimeraShadowGardenEntity>> CHIMERA_SHADOW_GARDEN = ENTITIES.register("chimera_shadow_garden", id ->
             EntityType.Builder.<ChimeraShadowGardenEntity>of(ChimeraShadowGardenEntity::new, MobCategory.MISC)
                     .sized(3.0F, 4.0F)
                     .fireImmune()
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "chimera_shadow_garden")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<VeilEntity>> VEIL = ENTITIES.register("veil", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<VeilEntity>> VEIL = ENTITIES.register("veil", id ->
             EntityType.Builder.<VeilEntity>of(VeilEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "veil")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<JogoEntity>> JOGO = ENTITIES.register("jogo", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<JogoEntity>> JOGO = ENTITIES.register("jogo", id ->
             EntityType.Builder.of(JogoEntity::new, MobCategory.CREATURE)
                     .sized(0.9F, 1.9F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jogo")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<JogoatEntity>> JOGOAT = ENTITIES.register("jogoat", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<JogoatEntity>> JOGOAT = ENTITIES.register("jogoat", id ->
             EntityType.Builder.of(JogoatEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 2.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jogoat")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<DagonEntity>> DAGON = ENTITIES.register("dagon", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<DagonEntity>> DAGON = ENTITIES.register("dagon", id ->
             EntityType.Builder.of(DagonEntity::new, MobCategory.CREATURE)
                     .sized(1.4F, 3.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dagon")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<HanamiEntity>> HANAMI = ENTITIES.register("hanami", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<HanamiEntity>> HANAMI = ENTITIES.register("hanami", id ->
             EntityType.Builder.of(HanamiEntity::new, MobCategory.CREATURE)
                     .sized(1.4F, 3.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hanami")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<RugbyFieldCurseEntity>> RUGBY_FIELD_CURSE = ENTITIES.register("rugby_field_curse", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<RugbyFieldCurseEntity>> RUGBY_FIELD_CURSE = ENTITIES.register("rugby_field_curse", id ->
             EntityType.Builder.of(RugbyFieldCurseEntity::new, MobCategory.CREATURE)
                     .sized(2.0F, 1.8F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rugby_field_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FishCurseEntity>> FISH_CURSE = ENTITIES.register("fish_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FishCurseEntity>> FISH_CURSE = ENTITIES.register("fish_curse", id ->
             EntityType.Builder.<FishCurseEntity>of(FishCurseEntity::new, MobCategory.CREATURE)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "fish_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<CyclopsCurseEntity>> CYCLOPS_CURSE = ENTITIES.register("cyclops_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<CyclopsCurseEntity>> CYCLOPS_CURSE = ENTITIES.register("cyclops_curse", id ->
             EntityType.Builder.of(CyclopsCurseEntity::new, MobCategory.CREATURE)
                     .sized(1.6F, 6.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cyclops_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<KuchisakeOnnaEntity>> KUCHISAKE_ONNA = ENTITIES.register("kuchisake_onna", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<KuchisakeOnnaEntity>> KUCHISAKE_ONNA = ENTITIES.register("kuchisake_onna", id ->
             EntityType.Builder.of(KuchisakeOnnaEntity::new, MobCategory.CREATURE)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "kuchisake_onna")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ZombaCurseEntity>> ZOMBA_CURSE = ENTITIES.register("zomba_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ZombaCurseEntity>> ZOMBA_CURSE = ENTITIES.register("zomba_curse", id ->
             EntityType.Builder.of(ZombaCurseEntity::new, MobCategory.CREATURE)
                     .sized(1.2F, 2.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "zomba_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WormCurseEntity>> WORM_CURSE = ENTITIES.register("worm_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WormCurseEntity>> WORM_CURSE = ENTITIES.register("worm_curse", id ->
             EntityType.Builder.of(WormCurseEntity::new, MobCategory.CREATURE)
                     .sized(1.1875F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "worm_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FelineCurseEntity>> FELINE_CURSE = ENTITIES.register("feline_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FelineCurseEntity>> FELINE_CURSE = ENTITIES.register("feline_curse", id ->
             EntityType.Builder.<FelineCurseEntity>of(FelineCurseEntity::new, MobCategory.CREATURE)
                     .sized(1.6F, 1.8F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "feline_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FuglyCurseEntity>> FUGLY_CURSE = ENTITIES.register("fugly_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FuglyCurseEntity>> FUGLY_CURSE = ENTITIES.register("fugly_curse", id ->
             EntityType.Builder.of(FuglyCurseEntity::new, MobCategory.CREATURE)
                     .sized(1.6F, 2.4F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "fugly_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<BirdCurseEntity>> BIRD_CURSE = ENTITIES.register("bird_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<BirdCurseEntity>> BIRD_CURSE = ENTITIES.register("bird_curse", id ->
             EntityType.Builder.of(BirdCurseEntity::new, MobCategory.CREATURE)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "bird_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FingerBearerEntity>> FINGER_BEARER = ENTITIES.register("finger_bearer", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FingerBearerEntity>> FINGER_BEARER = ENTITIES.register("finger_bearer", id ->
             EntityType.Builder.of(FingerBearerEntity::new, MobCategory.CREATURE)
                     .sized(1.4F, 3.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "finger_bearer")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<RainbowDragonEntity>> RAINBOW_DRAGON = ENTITIES.register("rainbow_dragon", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<RainbowDragonEntity>> RAINBOW_DRAGON = ENTITIES.register("rainbow_dragon", id ->
             EntityType.Builder.of(RainbowDragonEntity::new, MobCategory.CREATURE)
                     .sized(1.5F, 1.125F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rainbow_dragon")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<DinoCurseEntity>> DINO_CURSE = ENTITIES.register("dino_curse", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<DinoCurseEntity>> DINO_CURSE = ENTITIES.register("dino_curse", id ->
             EntityType.Builder.of(DinoCurseEntity::new, MobCategory.CREATURE)
                     .sized(4.0F, 3.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dino_curse")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<KoGuyEntity>> KO_GUY = ENTITIES.register("ko_guy", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<KoGuyEntity>> KO_GUY = ENTITIES.register("ko_guy", id ->
             EntityType.Builder.of(KoGuyEntity::new, MobCategory.CREATURE)
                     .sized(2.0F, 2.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ko_guy")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<AbsorbedPlayerEntity>> ABSORBED_PLAYER = ENTITIES.register("absorbed_player", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<AbsorbedPlayerEntity>> ABSORBED_PLAYER = ENTITIES.register("absorbed_player", id ->
             EntityType.Builder.of(AbsorbedPlayerEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "absorbed_player")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<SukunaEntity>> SUKUNA = ENTITIES.register("sukuna", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<SukunaEntity>> SUKUNA = ENTITIES.register("sukuna", id ->
             EntityType.Builder.<SukunaEntity>of(SukunaEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sukuna")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<HeianSukunaEntity>> HEIAN_SUKUNA = ENTITIES.register("heian_sukuna", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<HeianSukunaEntity>> HEIAN_SUKUNA = ENTITIES.register("heian_sukuna", id ->
             EntityType.Builder.<HeianSukunaEntity>of(HeianSukunaEntity::new, MobCategory.MISC)
                     .sized(1.0F, 2.9F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "heian_sukuna")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<TojiFushiguroEntity>> TOJI_FUSHIGURO = ENTITIES.register("toji_fushiguro", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<TojiFushiguroEntity>> TOJI_FUSHIGURO = ENTITIES.register("toji_fushiguro", id ->
             EntityType.Builder.of(TojiFushiguroEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "toji_fushiguro")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<SatoruGojoEntity>> SATORU_GOJO = ENTITIES.register("satoru_gojo", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<SatoruGojoEntity>> SATORU_GOJO = ENTITIES.register("satoru_gojo", id ->
             EntityType.Builder.of(SatoruGojoEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "satoru_gojo")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<YutaOkkotsuEntity>> YUTA_OKKOTSU = ENTITIES.register("yuta_okkotsu", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<YutaOkkotsuEntity>> YUTA_OKKOTSU = ENTITIES.register("yuta_okkotsu", id ->
             EntityType.Builder.of(YutaOkkotsuEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "yuta_okkotsu")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MegumiFushiguroEntity>> MEGUMI_FUSHIGURO = ENTITIES.register("megumi_fushiguro", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MegumiFushiguroEntity>> MEGUMI_FUSHIGURO = ENTITIES.register("megumi_fushiguro", id ->
             EntityType.Builder.of(MegumiFushiguroEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "megumi_fushiguro")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<YujiItadoriEntity>> YUJI_ITADORI = ENTITIES.register("yuji_itadori", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<YujiItadoriEntity>> YUJI_ITADORI = ENTITIES.register("yuji_itadori", id ->
             EntityType.Builder.of(YujiItadoriEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "yuji_itadori")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<TogeInumakiEntity>> TOGE_INUMAKI = ENTITIES.register("toge_inumaki", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<TogeInumakiEntity>> TOGE_INUMAKI = ENTITIES.register("toge_inumaki", id ->
             EntityType.Builder.of(TogeInumakiEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "toge_inumaki")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<SuguruGetoEntity>> SUGURU_GETO = ENTITIES.register("suguru_geto", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<SuguruGetoEntity>> SUGURU_GETO = ENTITIES.register("suguru_geto", id ->
             EntityType.Builder.of(SuguruGetoEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "suguru_geto")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<NaoyaZeninEntity>> NAOYA_ZENIN = ENTITIES.register("naoya_zenin", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<NaoyaZeninEntity>> NAOYA_ZENIN = ENTITIES.register("naoya_zenin", id ->
             EntityType.Builder.of(NaoyaZeninEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "naoya_zenin")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<HajimeKashimoEntity>> HAJIME_KASHIMO = ENTITIES.register("hajime_kashimo", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<HajimeKashimoEntity>> HAJIME_KASHIMO = ENTITIES.register("hajime_kashimo", id ->
             EntityType.Builder.of(HajimeKashimoEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hajime_kashimo")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MakiZeninEntity>> MAKI_ZENIN = ENTITIES.register("maki_zenin", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MakiZeninEntity>> MAKI_ZENIN = ENTITIES.register("maki_zenin", id ->
             EntityType.Builder.of(MakiZeninEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "maki_zenin")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<AoiTodoEntity>> AOI_TODO = ENTITIES.register("aoi_todo", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<AoiTodoEntity>> AOI_TODO = ENTITIES.register("aoi_todo", id ->
             EntityType.Builder.of(AoiTodoEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "aoi_todo")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MiwaKasumiEntity>> MIWA_KASUMI = ENTITIES.register("miwa_kasumi", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MiwaKasumiEntity>> MIWA_KASUMI = ENTITIES.register("miwa_kasumi", id ->
             EntityType.Builder.of(MiwaKasumiEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "miwa_kasumi")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WindowEntity>> WINDOW = ENTITIES.register("window", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WindowEntity>> WINDOW = ENTITIES.register("window", id ->
             EntityType.Builder.of(WindowEntity::new, MobCategory.AMBIENT)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "window")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
 
-    public static DeferredHolder<EntityType<?>, EntityType<RikaEntity>> RIKA = ENTITIES.register("rika", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<RikaEntity>> RIKA = ENTITIES.register("rika", id ->
             EntityType.Builder.<RikaEntity>of(RikaEntity::new, MobCategory.MISC)
                     .sized(1.4F, 3.4F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rika")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<MahoragaEntity>> MAHORAGA = ENTITIES.register("mahoraga", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<MahoragaEntity>> MAHORAGA = ENTITIES.register("mahoraga", id ->
             EntityType.Builder.<MahoragaEntity>of(MahoragaEntity::new, MobCategory.MISC)
                     .sized(1.4F, 5.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "mahoraga").toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<DivineDogWhiteEntity>> DIVINE_DOG_WHITE = ENTITIES.register("divine_dog_white", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<DivineDogWhiteEntity>> DIVINE_DOG_WHITE = ENTITIES.register("divine_dog_white", id ->
             EntityType.Builder.<DivineDogWhiteEntity>of(DivineDogWhiteEntity::new, MobCategory.MISC)
                     .sized(0.8F, 1.3F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "divine_dog_white")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<DivineDogBlackEntity>> DIVINE_DOG_BLACK = ENTITIES.register("divine_dog_black", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<DivineDogBlackEntity>> DIVINE_DOG_BLACK = ENTITIES.register("divine_dog_black", id ->
             EntityType.Builder.<DivineDogBlackEntity>of(DivineDogBlackEntity::new, MobCategory.MISC)
                     .sized(0.8F, 1.3F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "divine_dog_black")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<DivineDogTotalityEntity>> DIVINE_DOG_TOTALITY = ENTITIES.register("divine_dog_totality", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<DivineDogTotalityEntity>> DIVINE_DOG_TOTALITY = ENTITIES.register("divine_dog_totality", id ->
             EntityType.Builder.<DivineDogTotalityEntity>of(DivineDogTotalityEntity::new, MobCategory.MISC)
                     .sized(1.6F, 2.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "divine_dog_totality")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ToadEntity>> TOAD = ENTITIES.register("toad", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ToadEntity>> TOAD = ENTITIES.register("toad", id ->
             EntityType.Builder.<ToadEntity>of(ToadEntity::new, MobCategory.MISC)
                     .sized(0.8F, 1.2F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "toad")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ToadFusionEntity>> TOAD_FUSION = ENTITIES.register("toad_fusion", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ToadFusionEntity>> TOAD_FUSION = ENTITIES.register("toad_fusion", id ->
             EntityType.Builder.<ToadFusionEntity>of(ToadFusionEntity::new, MobCategory.MISC)
                     .sized(0.8F, 1.2F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "toad_fusion")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ToadTongueProjectile>> TOAD_TONGUE = ENTITIES.register("toad_tongue", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ToadTongueProjectile>> TOAD_TONGUE = ENTITIES.register("toad_tongue", id ->
             EntityType.Builder.<ToadTongueProjectile>of(ToadTongueProjectile::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "toad_tongue")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<RabbitEscapeEntity>> RABBIT_ESCAPE = ENTITIES.register("rabbit_escape", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<RabbitEscapeEntity>> RABBIT_ESCAPE = ENTITIES.register("rabbit_escape", id ->
             EntityType.Builder.<RabbitEscapeEntity>of(RabbitEscapeEntity::new, MobCategory.MISC)
                     .sized(0.4F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rabbit_escape")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<NueEntity>> NUE = ENTITIES.register("nue", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<NueEntity>> NUE = ENTITIES.register("nue", id ->
             EntityType.Builder.<NueEntity>of(NueEntity::new, MobCategory.MISC)
                     .sized(0.9F, 2.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "nue")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<NueTotalityEntity>> NUE_TOTALITY = ENTITIES.register("nue_totality", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<NueTotalityEntity>> NUE_TOTALITY = ENTITIES.register("nue_totality", id ->
             EntityType.Builder.<NueTotalityEntity>of(NueTotalityEntity::new, MobCategory.MISC)
                     .sized(4.0F, 10.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "nue_totality")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<GreatSerpentEntity>> GREAT_SERPENT = ENTITIES.register("great_serpent", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<GreatSerpentEntity>> GREAT_SERPENT = ENTITIES.register("great_serpent", id ->
             EntityType.Builder.<GreatSerpentEntity>of(GreatSerpentEntity::new, MobCategory.MISC)
                     .sized(1.4375F, 0.8125F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "great_serpent")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MaxElephantEntity>> MAX_ELEPHANT = ENTITIES.register("max_elephant", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MaxElephantEntity>> MAX_ELEPHANT = ENTITIES.register("max_elephant", id ->
             EntityType.Builder.<MaxElephantEntity>of(MaxElephantEntity::new, MobCategory.MISC)
                     .sized(3.8F, 3.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "max_elephant")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<TranquilDeerEntity>> TRANQUIL_DEER = ENTITIES.register("tranquil_deer", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<TranquilDeerEntity>> TRANQUIL_DEER = ENTITIES.register("tranquil_deer", id ->
             EntityType.Builder.<TranquilDeerEntity>of(TranquilDeerEntity::new, MobCategory.MISC)
                     .sized(3.0F, 3.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "tranquil_deer")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<PiercingBullEntity>> PIERCING_BULL = ENTITIES.register("piercing_bull", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<PiercingBullEntity>> PIERCING_BULL = ENTITIES.register("piercing_bull", id ->
             EntityType.Builder.<PiercingBullEntity>of(PiercingBullEntity::new, MobCategory.MISC)
                     .sized(2.0F, 1.8F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "piercing_bull")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<AgitoEntity>> AGITO = ENTITIES.register("agito", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<AgitoEntity>> AGITO = ENTITIES.register("agito", id ->
             EntityType.Builder.<AgitoEntity>of(AgitoEntity::new, MobCategory.MISC)
                     .sized(1.6F, 4.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "agito")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulSmallEntity>> TRANSFIGURED_SOUL_SMALL = ENTITIES.register("transfigured_soul_small", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulSmallEntity>> TRANSFIGURED_SOUL_SMALL = ENTITIES.register("transfigured_soul_small", id ->
             EntityType.Builder.<TransfiguredSoulSmallEntity>of(TransfiguredSoulSmallEntity::new, MobCategory.MISC)
                     .sized(0.6F, 1.2F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "transfigured_soul_small")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulNormalEntity>> TRANSFIGURED_SOUL_NORMAL = ENTITIES.register("transfigured_soul_normal", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulNormalEntity>> TRANSFIGURED_SOUL_NORMAL = ENTITIES.register("transfigured_soul_normal", id ->
             EntityType.Builder.<TransfiguredSoulNormalEntity>of(TransfiguredSoulNormalEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "transfigured_soul_normal")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulLargeEntity>> TRANSFIGURED_SOUL_LARGE = ENTITIES.register("transfigured_soul_large", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulLargeEntity>> TRANSFIGURED_SOUL_LARGE = ENTITIES.register("transfigured_soul_large", id ->
             EntityType.Builder.<TransfiguredSoulLargeEntity>of(TransfiguredSoulLargeEntity::new, MobCategory.MISC)
                     .sized(1.4F, 2.7F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "transfigured_soul_large")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<PolymorphicSoulIsomerEntity>> POLYMORPHIC_SOUL_ISOMER = ENTITIES.register("polymorphic_soul_isomer", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<PolymorphicSoulIsomerEntity>> POLYMORPHIC_SOUL_ISOMER = ENTITIES.register("polymorphic_soul_isomer", id ->
             EntityType.Builder.<PolymorphicSoulIsomerEntity>of(PolymorphicSoulIsomerEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "polymorphic_soul_isomer")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
 
-    public static DeferredHolder<EntityType<?>, EntityType<SimpleDomainEntity>> SIMPLE_DOMAIN = ENTITIES.register("simple_domain", () ->
+    public static DeferredHolder<EntityType<?>, EntityType<SimpleDomainEntity>> SIMPLE_DOMAIN = ENTITIES.register("simple_domain", id ->
             EntityType.Builder.<SimpleDomainEntity>of(SimpleDomainEntity::new, MobCategory.MISC)
                     .sized(SimpleDomainEntity.RADIUS, SimpleDomainEntity.RADIUS)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "simple_domain")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<RedProjectile>> RED = ENTITIES.register("red", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<RedProjectile>> RED = ENTITIES.register("red", id ->
             EntityType.Builder.<RedProjectile>of(RedProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "red")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<BlueProjectile>> BLUE = ENTITIES.register("blue", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<BlueProjectile>> BLUE = ENTITIES.register("blue", id ->
             EntityType.Builder.<BlueProjectile>of(BlueProjectile::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "blue")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<HollowPurpleProjectile>> HOLLOW_PURPLE = ENTITIES.register("hollow_purple", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<HollowPurpleProjectile>> HOLLOW_PURPLE = ENTITIES.register("hollow_purple", id ->
             EntityType.Builder.<HollowPurpleProjectile>of(HollowPurpleProjectile::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hollow_purple")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<HollowPurpleExplosion>> HOLLOW_PURPLE_EXPLOSION = ENTITIES.register("hollow_purple_explosion", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<HollowPurpleExplosion>> HOLLOW_PURPLE_EXPLOSION = ENTITIES.register("hollow_purple_explosion", id ->
             EntityType.Builder.<HollowPurpleExplosion>of(HollowPurpleExplosion::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hollow_purple_explosion")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<DismantleProjectile>> DISMANTLE = ENTITIES.register("dismantle", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<DismantleProjectile>> DISMANTLE = ENTITIES.register("dismantle", id ->
             EntityType.Builder.<DismantleProjectile>of(DismantleProjectile::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dismantle")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<BigDismantleProjectile>> BIG_DISMANTLE = ENTITIES.register("big_dismantle", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<BigDismantleProjectile>> BIG_DISMANTLE = ENTITIES.register("big_dismantle", id ->
             EntityType.Builder.<BigDismantleProjectile>of(BigDismantleProjectile::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "big_dismantle")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WorldSlashProjectile>> WORLD_SLASH = ENTITIES.register("world_slash", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WorldSlashProjectile>> WORLD_SLASH = ENTITIES.register("world_slash", id ->
             EntityType.Builder.<WorldSlashProjectile>of(WorldSlashProjectile::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "world_slash")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FireArrowProjectile>> FIRE_ARROW = ENTITIES.register("fire_arrow", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FireArrowProjectile>> FIRE_ARROW = ENTITIES.register("fire_arrow", id ->
             EntityType.Builder.<FireArrowProjectile>of(FireArrowProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "fire_arrow")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<PureLoveBeamEntity>> PURE_LOVE = ENTITIES.register("pure_love", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<PureLoveBeamEntity>> PURE_LOVE = ENTITIES.register("pure_love", id ->
             EntityType.Builder.<PureLoveBeamEntity>of(PureLoveBeamEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "pure_love")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<EmberInsectProjectile>> EMBER_INSECT = ENTITIES.register("ember_insect", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<EmberInsectProjectile>> EMBER_INSECT = ENTITIES.register("ember_insect", id ->
             EntityType.Builder.<EmberInsectProjectile>of(EmberInsectProjectile::new, MobCategory.MISC)
                     .sized(0.1F, 0.1F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ember_insect")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<EmberInsectFlightEntity>> EMBER_INSECT_FLIGHT = ENTITIES.register("ember_insect_flight", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<EmberInsectFlightEntity>> EMBER_INSECT_FLIGHT = ENTITIES.register("ember_insect_flight", id ->
             EntityType.Builder.<EmberInsectFlightEntity>of(EmberInsectFlightEntity::new, MobCategory.MISC)
                     .sized(1.0F, 0.2F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ember_insect_flight")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<VolcanoEntity>> VOLCANO = ENTITIES.register("volcano", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<VolcanoEntity>> VOLCANO = ENTITIES.register("volcano", id ->
             EntityType.Builder.<VolcanoEntity>of(VolcanoEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "volcano")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MeteorEntity>> METEOR = ENTITIES.register("meteor", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MeteorEntity>> METEOR = ENTITIES.register("meteor", id ->
             EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "meteor")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ThrownChainProjectile>> THROWN_CHAIN = ENTITIES.register("throw_chain", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ThrownChainProjectile>> THROWN_CHAIN = ENTITIES.register("throw_chain", id ->
             EntityType.Builder.<ThrownChainProjectile>of(ThrownChainProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "throw_chain")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ScissorEntity>> SCISSOR = ENTITIES.register("scissor", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ScissorEntity>> SCISSOR = ENTITIES.register("scissor", id ->
             EntityType.Builder.<ScissorEntity>of(ScissorEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "scissor")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FireballProjectile>> FIREBALL = ENTITIES.register("fireball", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FireballProjectile>> FIREBALL = ENTITIES.register("fireball", id ->
             EntityType.Builder.<FireballProjectile>of(FireballProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "fireball")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<PiercingWaterEntity>> PIERCING_WATER = ENTITIES.register("piercing_water", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<PiercingWaterEntity>> PIERCING_WATER = ENTITIES.register("piercing_water", id ->
             EntityType.Builder.<PiercingWaterEntity>of(PiercingWaterEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "piercing_water")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<JujutsuLightningEntity>> JUJUTSU_LIGHTNING = ENTITIES.register("jujutsu_lightning", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<JujutsuLightningEntity>> JUJUTSU_LIGHTNING = ENTITIES.register("jujutsu_lightning", id ->
             EntityType.Builder.<JujutsuLightningEntity>of(JujutsuLightningEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jujutsu_lightning")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<SkyStrikeEntity>> SKY_STRIKE = ENTITIES.register("sky_strike", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<SkyStrikeEntity>> SKY_STRIKE = ENTITIES.register("sky_strike", id ->
             EntityType.Builder.<SkyStrikeEntity>of(SkyStrikeEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sky_strike")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MaximumUzumakiProjectile>> MAXIMUM_UZUMAKI = ENTITIES.register("maximum_uzumaki", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MaximumUzumakiProjectile>> MAXIMUM_UZUMAKI = ENTITIES.register("maximum_uzumaki", id ->
             EntityType.Builder.<MaximumUzumakiProjectile>of(MaximumUzumakiProjectile::new, MobCategory.MISC)
                     .sized(2.0F, 2.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "maximum_uzumaki")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MiniUzumakiProjectile>> MINI_UZUMAKI = ENTITIES.register("mini_uzumaki", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MiniUzumakiProjectile>> MINI_UZUMAKI = ENTITIES.register("mini_uzumaki", id ->
             EntityType.Builder.<MiniUzumakiProjectile>of(MiniUzumakiProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "mini_uzumaki")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WaterballEntity>> WATERBALL = ENTITIES.register("waterball", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WaterballEntity>> WATERBALL = ENTITIES.register("waterball", id ->
             EntityType.Builder.<WaterballEntity>of(WaterballEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "waterball")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<EelShikigamiProjectile>> EEL_SHIKIGAMI = ENTITIES.register("eel_shikigami", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<EelShikigamiProjectile>> EEL_SHIKIGAMI = ENTITIES.register("eel_shikigami", id ->
             EntityType.Builder.<EelShikigamiProjectile>of(EelShikigamiProjectile::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "eel_shikigami")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<PiranhaShikigamiProjectile>> PIRANHA_SHIKIGAMI = ENTITIES.register("piranha_shikigami", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<PiranhaShikigamiProjectile>> PIRANHA_SHIKIGAMI = ENTITIES.register("piranha_shikigami", id ->
             EntityType.Builder.<PiranhaShikigamiProjectile>of(PiranhaShikigamiProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "piranha_shikigami")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<SharkShikigamiProjectile>> SHARK_SHIKIGAMI = ENTITIES.register("shark_shikigami", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<SharkShikigamiProjectile>> SHARK_SHIKIGAMI = ENTITIES.register("shark_shikigami", id ->
             EntityType.Builder.<SharkShikigamiProjectile>of(SharkShikigamiProjectile::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "shark_shikigami")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WaterTorrentEntity>> WATER_TORRENT = ENTITIES.register("water_torrent", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WaterTorrentEntity>> WATER_TORRENT = ENTITIES.register("water_torrent", id ->
             EntityType.Builder.<WaterTorrentEntity>of(WaterTorrentEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "water_torrent")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ForestSpikeEntity>> FOREST_SPIKE = ENTITIES.register("forest_spike", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ForestSpikeEntity>> FOREST_SPIKE = ENTITIES.register("forest_spike", id ->
             EntityType.Builder.<ForestSpikeEntity>of(ForestSpikeEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "forest_spike")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WoodSegmentEntity>> WOOD_SEGMENT = ENTITIES.register("wood_segment", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WoodSegmentEntity>> WOOD_SEGMENT = ENTITIES.register("wood_segment", id ->
             EntityType.Builder.<WoodSegmentEntity>of(WoodSegmentEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wood_segment")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WoodShieldSegmentEntity>> WOOD_SHIELD_SEGMENT = ENTITIES.register("wood_shield_segment", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WoodShieldSegmentEntity>> WOOD_SHIELD_SEGMENT = ENTITIES.register("wood_shield_segment", id ->
             EntityType.Builder.<WoodShieldSegmentEntity>of(WoodShieldSegmentEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wood_shield_segment")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WoodShieldEntity>> WOOD_SHIELD = ENTITIES.register("wood_shield", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WoodShieldEntity>> WOOD_SHIELD = ENTITIES.register("wood_shield", id ->
             EntityType.Builder.<WoodShieldEntity>of(WoodShieldEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wood_shield")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<CursedBudProjectile>> CURSED_BUD = ENTITIES.register("cursed_bud", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<CursedBudProjectile>> CURSED_BUD = ENTITIES.register("cursed_bud", id ->
             EntityType.Builder.<CursedBudProjectile>of(CursedBudProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_bud")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ForestWaveEntity>> FOREST_WAVE = ENTITIES.register("forest_wave", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ForestWaveEntity>> FOREST_WAVE = ENTITIES.register("forest_wave", id ->
             EntityType.Builder.<ForestWaveEntity>of(ForestWaveEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "forest_wave")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<LavaRockProjectile>> LAVA_ROCK = ENTITIES.register("lava_rock", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<LavaRockProjectile>> LAVA_ROCK = ENTITIES.register("lava_rock", id ->
             EntityType.Builder.<LavaRockProjectile>of(LavaRockProjectile::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "lava_rock")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<LightningEntity>> LIGHTNING = ENTITIES.register("lightning", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<LightningEntity>> LIGHTNING = ENTITIES.register("lightning", id ->
             EntityType.Builder.<LightningEntity>of(LightningEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "lightning")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ProjectionFrameEntity>> PROJECTION_FRAME = ENTITIES.register("projection_frame", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ProjectionFrameEntity>> PROJECTION_FRAME = ENTITIES.register("projection_frame", id ->
             EntityType.Builder.<ProjectionFrameEntity>of(ProjectionFrameEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_frame")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<AirFrameEntity>> AIR_FRAME = ENTITIES.register("air_frame", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<AirFrameEntity>> AIR_FRAME = ENTITIES.register("air_frame", id ->
             EntityType.Builder.<AirFrameEntity>of(AirFrameEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "air_frame")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<BlackFlashEntity>> BLACk_FLASH = ENTITIES.register("black_flash", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<BlackFlashEntity>> BLACk_FLASH = ENTITIES.register("black_flash", id ->
             EntityType.Builder.<BlackFlashEntity>of(BlackFlashEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "black_flash")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ForestRootsEntity>> FOREST_ROOTS = ENTITIES.register("forest_roots", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ForestRootsEntity>> FOREST_ROOTS = ENTITIES.register("forest_roots", id ->
             EntityType.Builder.<ForestRootsEntity>of(ForestRootsEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "forest_roots")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FilmGaugeProjectile>> FILM_GAUGE = ENTITIES.register("film_gauge", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FilmGaugeProjectile>> FILM_GAUGE = ENTITIES.register("film_gauge", id ->
             EntityType.Builder.<FilmGaugeProjectile>of(FilmGaugeProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "film_gauge")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<TimeCellMoonPalaceEntity>> TIME_CELL_MOON_PALACE = ENTITIES.register("time_cell_moon_palace", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<TimeCellMoonPalaceEntity>> TIME_CELL_MOON_PALACE = ENTITIES.register("time_cell_moon_palace", id ->
             EntityType.Builder.<TimeCellMoonPalaceEntity>of(TimeCellMoonPalaceEntity::new, MobCategory.MISC)
                     .sized(1.9F, 2.4F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "time_cell_moon_palace")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<SelfEmbodimentOfPerfectionEntity>> SELF_EMBODIMENT_OF_PERFECTION = ENTITIES.register("self_embodiment_of_perfection", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<SelfEmbodimentOfPerfectionEntity>> SELF_EMBODIMENT_OF_PERFECTION = ENTITIES.register("self_embodiment_of_perfection", id ->
             EntityType.Builder.<SelfEmbodimentOfPerfectionEntity>of(SelfEmbodimentOfPerfectionEntity::new, MobCategory.MISC)
                     .sized(3.0F, 3.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "self_embodiment_of_perfection")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<DisasterPlantEntity>> DISASTER_PLANT = ENTITIES.register("disaster_plant", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<DisasterPlantEntity>> DISASTER_PLANT = ENTITIES.register("disaster_plant", id ->
             EntityType.Builder.<DisasterPlantEntity>of(DisasterPlantEntity::new, MobCategory.MISC)
                     .sized(3.0F, 5.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "disaster_plant")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<WheelEntity>> WHEEL = ENTITIES.register("wheel", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<WheelEntity>> WHEEL = ENTITIES.register("wheel", id ->
             EntityType.Builder.<WheelEntity>of(WheelEntity::new, MobCategory.MISC)
                     .sized(1.0F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wheel")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<NyoiStaffEntity>> NYOI_STAFF = ENTITIES.register("nyoi_staff", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<NyoiStaffEntity>> NYOI_STAFF = ENTITIES.register("nyoi_staff", id ->
             EntityType.Builder.<NyoiStaffEntity>of(NyoiStaffEntity::new, MobCategory.MISC)
                     .sized(0.5F, 2.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "nyoi_staff")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<MimicryKatanaEntity>> MIMICRY_KATANA = ENTITIES.register("mimicry_katana", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<MimicryKatanaEntity>> MIMICRY_KATANA = ENTITIES.register("mimicry_katana", id ->
             EntityType.Builder.<MimicryKatanaEntity>of(MimicryKatanaEntity::new, MobCategory.MISC)
                     .sized(0.5F, 2.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "mimicry_katana")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FireBeamEntity>> FIRE_BEAM = ENTITIES.register("fire_beam", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FireBeamEntity>> FIRE_BEAM = ENTITIES.register("fire_beam", id ->
             EntityType.Builder.<FireBeamEntity>of(FireBeamEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "fire_beam")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ForestDashEntity>> FOREST_DASH = ENTITIES.register("forest_dash", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ForestDashEntity>> FOREST_DASH = ENTITIES.register("forest_dash", id ->
             EntityType.Builder.<ForestDashEntity>of(ForestDashEntity::new, MobCategory.MISC)
                     .sized(ForestDashEntity.SIZE, ForestDashEntity.SIZE)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "forest_dash")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<CursedEnergyImbuedItemProjectile>> CURSED_ENERGY_IMBUED_ITEM = ENTITIES.register("cursed_energy_imbued_item", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<CursedEnergyImbuedItemProjectile>> CURSED_ENERGY_IMBUED_ITEM = ENTITIES.register("cursed_energy_imbued_item", id ->
             EntityType.Builder.<CursedEnergyImbuedItemProjectile>of(CursedEnergyImbuedItemProjectile::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_imbued_item")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<CursedEnergyBombEntity>> CURSED_ENERGY_BOMB = ENTITIES.register("cursed_energy_bomb", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<CursedEnergyBombEntity>> CURSED_ENERGY_BOMB = ENTITIES.register("cursed_energy_bomb", id ->
             EntityType.Builder.<CursedEnergyBombEntity>of(CursedEnergyBombEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_bomb")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<CursedEnergyBlastEntity>> CURSED_ENERGY_BLAST = ENTITIES.register("cursed_energy_blast", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<CursedEnergyBlastEntity>> CURSED_ENERGY_BLAST = ENTITIES.register("cursed_energy_blast", id ->
             EntityType.Builder.<CursedEnergyBlastEntity>of(CursedEnergyBlastEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_blast")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<EelGrappleProjectile>> EEL_GRAPPLE = ENTITIES.register("eel_grapple", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<EelGrappleProjectile>> EEL_GRAPPLE = ENTITIES.register("eel_grapple", id ->
             EntityType.Builder.<EelGrappleProjectile>of(EelGrappleProjectile::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "eel_grapple")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulProjectile>> TRANSFIGURED_SOUL = ENTITIES.register("transfigured_soul", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<TransfiguredSoulProjectile>> TRANSFIGURED_SOUL = ENTITIES.register("transfigured_soul", id ->
             EntityType.Builder.<TransfiguredSoulProjectile>of(TransfiguredSoulProjectile::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "transfigured_soul")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<ElectricBlastEntity>> ELECTRIC_BLAST = ENTITIES.register("electric_blast", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<ElectricBlastEntity>> ELECTRIC_BLAST = ENTITIES.register("electric_blast", id ->
             EntityType.Builder.<ElectricBlastEntity>of(ElectricBlastEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "electric_blast")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<BodyRepelEntity>> BODY_REPEL = ENTITIES.register("body_repel", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<BodyRepelEntity>> BODY_REPEL = ENTITIES.register("body_repel", id ->
             EntityType.Builder.<BodyRepelEntity>of(BodyRepelEntity::new, MobCategory.MISC)
                     .sized(1.3125F, 1.375F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "body_repel")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<FerociousBodyRepelEntity>> FEROCIOUS_BODY_REPEL = ENTITIES.register("ferocious_body_repel", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<FerociousBodyRepelEntity>> FEROCIOUS_BODY_REPEL = ENTITIES.register("ferocious_body_repel", id ->
             EntityType.Builder.<FerociousBodyRepelEntity>of(FerociousBodyRepelEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.6F)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ferocious_body_repel")
-                            .toString()));
-    public static DeferredHolder<EntityType<?>, EntityType<SpiderwebEntity>> SPIDERWEB = ENTITIES.register("spiderweb", () ->
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static DeferredHolder<EntityType<?>, EntityType<SpiderwebEntity>> SPIDERWEB = ENTITIES.register("spiderweb", id ->
             EntityType.Builder.<SpiderwebEntity>of(SpiderwebEntity::new, MobCategory.MISC)
-                    .build(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "spiderweb")
-                            .toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     @SubscribeEvent
     public static void onSpawnPlacementsRegister(RegisterSpawnPlacementsEvent event) {

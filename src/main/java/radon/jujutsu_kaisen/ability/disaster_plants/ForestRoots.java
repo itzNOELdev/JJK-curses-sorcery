@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_plants;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +29,7 @@ public class ForestRoots extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, AABB.ofSize(owner.position(), RANGE, RANGE, RANGE))) {
             owner.level().addFreshEntity(new ForestRootsEntity(owner, this.getOutput(owner), entity));

@@ -68,7 +68,7 @@ public class AirJump extends Ability {
             float f = owner.getYRot() * (Mth.PI / 180.0F);
             owner.setDeltaMovement(owner.getDeltaMovement().add(-Mth.sin(f) * 0.2F, 0.0D, Mth.cos(f) * 0.2F));
         }
-        owner.hasImpulse = true;
+        owner.syncVelocity = true;
     }
 
     @Nullable

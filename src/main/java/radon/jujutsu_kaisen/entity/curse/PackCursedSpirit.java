@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +36,7 @@ public abstract class PackCursedSpirit extends CursedSpirit {
     protected abstract PackCursedSpirit spawn();
 
     @Override
-    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor pLevel, @NotNull DifficultyInstance pDifficulty, @NotNull MobSpawnType pSpawnType, @Nullable SpawnGroupData pSpawnGroupData) {
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor pLevel, @NotNull DifficultyInstance pDifficulty, @NotNull EntitySpawnReason pSpawnType, @Nullable SpawnGroupData pSpawnGroupData) {
         if (this.getLeader() == null) {
             int x = Mth.floor(this.getX());
             int y = Mth.floor(this.getY());
@@ -47,9 +50,9 @@ public abstract class PackCursedSpirit extends CursedSpirit {
                 );
 
                 if (SpawnPlacements.getPlacementType(this.getType()).isSpawnPositionOk(this.level(), pos, this.getType())
-                        && SpawnPlacements.checkSpawnRules(this.getType(), pLevel.getLevel(), MobSpawnType.REINFORCEMENT, pos, this.level().random)) {
+                        && SpawnPlacements.checkSpawnRules(this.getType(), pLevel.getLevel(), EntitySpawnReason.REINFORCEMENT, pos, this.level().getRandom())) {
                     PackCursedSpirit entity = this.spawn();
-                    entity.moveTo(
+                    entity.snapTo(
                             (double) pos.getX() + 0.5D,
                             pos.getY(),
                             (double) pos.getZ() + 0.5D,
@@ -64,8 +67,8 @@ public abstract class PackCursedSpirit extends CursedSpirit {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         if (this.getTarget() != null) {
             double d0 = this.getAttributeValue(Attributes.FOLLOW_RANGE);
@@ -108,20 +111,18 @@ public abstract class PackCursedSpirit extends CursedSpirit {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.leaderUUID != null) {
-            pCompound.putUUID("leader", this.leaderUUID);
+            output.store("leader", UUIDUtil.CODEC, this.leaderUUID);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.hasUUID("leader")) {
-            this.leaderUUID = pCompound.getUUID("leader");
-        }
+        input.read("leader", UUIDUtil.CODEC).ifPresent(id -> this.leaderUUID = id);
     }
 }

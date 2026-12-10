@@ -1,29 +1,24 @@
 package radon.jujutsu_kaisen.client.render.entity.sorcerer;
 
 
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.JujutsuKaisen;
-import radon.jujutsu_kaisen.client.layer.JJKOverlayLayer;
 import radon.jujutsu_kaisen.client.model.entity.WindowModel;
 import radon.jujutsu_kaisen.entity.sorcerer.WindowEntity;
 
-public class WindowRenderer extends HumanoidMobRenderer<WindowEntity, WindowModel> {
+public class WindowRenderer extends SkinRenderer<WindowEntity, WindowModel> {
     public WindowRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new WindowModel(pContext.bakeLayer(WindowModel.LAYER)), 0.5F);
 
-        this.addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(pContext.bakeLayer(WindowModel.INNER_LAYER)),
-                new HumanoidModel<>(pContext.bakeLayer(WindowModel.OUTER_LAYER)), pContext.getModelManager()));
-        this.addLayer(new JJKOverlayLayer<>(this));
+        this.addJujutsuOverlay();
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull WindowEntity pEntity) {
-        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/entity/window_%d.png", pEntity.getVariant()));
+    protected @NotNull Identifier getTexture(WindowEntity pEntity, AvatarRenderState state) {
+        return Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/entity/window_%d.png", pEntity.getVariant()));
     }
 }
 

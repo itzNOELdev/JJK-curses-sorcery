@@ -1,6 +1,11 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import radon.jujutsu_kaisen.entity.JJKEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,10 +24,10 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
 import java.util.UUID;
 
-public class BlackFlashEntity extends Entity {
+public class BlackFlashEntity extends JJKEntity implements IUnculledEntity {
     public static final int DURATION = 10;
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(BlackFlashEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Vector3f> DATA_START = SynchedEntityData.defineId(BlackFlashEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<org.joml.Vector3fc> DATA_START = SynchedEntityData.defineId(BlackFlashEntity.class, EntityDataSerializers.VECTOR3);
     @Nullable
     private UUID victimUUID;
     @Nullable
@@ -36,7 +41,6 @@ public class BlackFlashEntity extends Entity {
     public BlackFlashEntity(EntityType<?> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public BlackFlashEntity(LivingEntity owner, LivingEntity target) {
@@ -65,34 +69,30 @@ public class BlackFlashEntity extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.victimUUID != null) {
-            pCompound.putUUID("victim", this.victimUUID);
+            output.store("victim", UUIDUtil.CODEC, this.victimUUID);
         }
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putInt("time", this.getTime());
+        output.putInt("time", this.getTime());
 
-        Vector3f start = this.entityData.get(DATA_START);
-        pCompound.putFloat("start_x", start.x);
-        pCompound.putFloat("start_y", start.y);
-        pCompound.putFloat("start_z", start.z);
+        var start = this.entityData.get(DATA_START);
+        output.putFloat("start_x", start.x());
+        output.putFloat("start_y", start.y());
+        output.putFloat("start_z", start.z());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("victim")) {
-            this.victimUUID = pCompound.getUUID("victim");
-        }
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.setTime(pCompound.getInt("time"));
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("victim", UUIDUtil.CODEC).ifPresent(id -> this.victimUUID = id);
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.setTime(input.getIntOr("time", 0));
         this.entityData.set(DATA_START, new Vector3f(
-                pCompound.getFloat("start_x"),
-                pCompound.getFloat("start_y"),
-                pCompound.getFloat("start_z")
+                input.getFloatOr("start_x", 0.0F),
+                input.getFloatOr("start_y", 0.0F),
+                input.getFloatOr("start_z", 0.0F)
         ));
     }
 

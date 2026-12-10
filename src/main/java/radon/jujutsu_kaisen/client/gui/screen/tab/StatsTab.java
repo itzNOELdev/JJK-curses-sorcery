@@ -3,7 +3,7 @@ package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.*;
 import net.minecraft.util.FormattedCharSequence;
@@ -57,7 +57,7 @@ public class StatsTab extends JJKTab {
     }
 
     @Override
-    public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void drawContents(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         super.drawContents(pGuiGraphics, pX, pY);
 
         if (this.minecraft.player == null) return;
@@ -102,7 +102,7 @@ public class StatsTab extends JJKTab {
         int offset = 0;
 
         for (FormattedCharSequence line : lines) {
-            pGuiGraphics.drawString(this.minecraft.font, line, xOffset, yOffset + offset, 16777215);
+            pGuiGraphics.text(this.minecraft.font, line, xOffset, yOffset + offset, 0xFFFFFFFF);
             offset += this.minecraft.font.lineHeight;
         }
     }

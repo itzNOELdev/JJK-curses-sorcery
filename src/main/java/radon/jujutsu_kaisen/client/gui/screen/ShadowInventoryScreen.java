@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.gui.screen;
 
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import radon.jujutsu_kaisen.client.gui.screen.radial.DisplayItem;
 import radon.jujutsu_kaisen.client.gui.screen.radial.ItemStackDisplayItem;
 import radon.jujutsu_kaisen.client.gui.screen.radial.RadialScreen;
@@ -26,6 +26,6 @@ public class ShadowInventoryScreen extends RadialScreen {
         ITenShadowsData data = cap.getTenShadowsData();
         List<ItemStack> inventory = data.getShadowInventory();
         return inventory.stream().map(stack -> new ItemStackDisplayItem(this.minecraft, this, () ->
-                PacketDistributor.sendToServer(new ShadowInventoryTakeC2SPacket((page * MAX_ITEMS) + inventory.indexOf(stack))), stack)).toList();
+                ClientPacketDistributor.sendToServer(new ShadowInventoryTakeC2SPacket((page * MAX_ITEMS) + inventory.indexOf(stack))), stack)).toList();
     }
 }

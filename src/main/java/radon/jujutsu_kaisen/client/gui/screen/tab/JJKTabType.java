@@ -1,8 +1,9 @@
 package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public enum JJKTabType {
@@ -12,15 +13,15 @@ public enum JJKTabType {
     RIGHT(32, 28, 5);
 
     public static final int MAX_TABS = java.util.Arrays.stream(values()).mapToInt(e -> e.max).sum();
-    private static final ResourceLocation[] SELECTED = {
-            ResourceLocation.parse("advancements/tab_above_left_selected"),
-            ResourceLocation.parse("advancements/tab_above_middle_selected"),
-            ResourceLocation.parse("advancements/tab_above_right_selected")
+    private static final Identifier[] SELECTED = {
+            Identifier.parse("advancements/tab_above_left_selected"),
+            Identifier.parse("advancements/tab_above_middle_selected"),
+            Identifier.parse("advancements/tab_above_right_selected")
     };
-    private static final ResourceLocation[] UNSELECTED = {
-            ResourceLocation.parse("advancements/tab_above_left"),
-            ResourceLocation.parse("advancements/tab_above_middle"),
-            ResourceLocation.parse("advancements/tab_above_right")
+    private static final Identifier[] UNSELECTED = {
+            Identifier.parse("advancements/tab_above_left"),
+            Identifier.parse("advancements/tab_above_middle"),
+            Identifier.parse("advancements/tab_above_right")
     };
     private final int width;
     private final int height;
@@ -36,10 +37,10 @@ public enum JJKTabType {
         return this.max;
     }
 
-    public void draw(GuiGraphics pGuiGraphics, int pOffsetX, int pOffsetY, boolean pIsSelected, int pIndex) {
-        ResourceLocation[] sprites = pIsSelected ? SELECTED : UNSELECTED;
+    public void draw(GuiGraphicsExtractor pGuiGraphics, int pOffsetX, int pOffsetY, boolean pIsSelected, int pIndex) {
+        Identifier[] sprites = pIsSelected ? SELECTED : UNSELECTED;
 
-        ResourceLocation sprite;
+        Identifier sprite;
 
         if (pIndex == 0) {
             sprite = sprites[0];
@@ -48,10 +49,10 @@ public enum JJKTabType {
         } else {
             sprite = sprites[1];
         }
-        pGuiGraphics.blitSprite(sprite, pOffsetX + this.getX(pIndex), pOffsetY + this.getY(pIndex), this.width, this.height);
+        pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, pOffsetX + this.getX(pIndex), pOffsetY + this.getY(pIndex), this.width, this.height);
     }
 
-    public void drawIcon(GuiGraphics pGuiGraphics, int pOffsetX, int pOffsetY, int pIndex, ItemStack pStack) {
+    public void drawIcon(GuiGraphicsExtractor pGuiGraphics, int pOffsetX, int pOffsetY, int pIndex, ItemStack pStack) {
         int i = pOffsetX + this.getX(pIndex);
         int j = pOffsetY + this.getY(pIndex);
 
@@ -73,7 +74,7 @@ public enum JJKTabType {
                 j += 5;
             }
         }
-        pGuiGraphics.renderFakeItem(pStack, i, j);
+        pGuiGraphics.fakeItem(pStack, i, j);
     }
 
     public int getX(int pIndex) {

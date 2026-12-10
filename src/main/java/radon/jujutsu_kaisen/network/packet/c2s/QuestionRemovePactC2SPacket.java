@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -26,7 +26,7 @@ import radon.jujutsu_kaisen.pact.Pact;
 import java.util.UUID;
 
 public record QuestionRemovePactC2SPacket(UUID identifier, Pact pact) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<QuestionRemovePactC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "question_remove_pact_serverbound"));
+    public static final CustomPacketPayload.Type<QuestionRemovePactC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "question_remove_pact_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, QuestionRemovePactC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             QuestionRemovePactC2SPacket::identifier,
@@ -47,21 +47,21 @@ public record QuestionRemovePactC2SPacket(UUID identifier, Pact pact) implements
 
             data.createPactRemovalRequest(this.identifier, this.pact);
 
-            Player player = sender.serverLevel().getPlayerByUUID(this.identifier);
+            Player player = sender.level().getPlayerByUUID(this.identifier);
 
             if (player == sender) return;
 
             if (player != null) {
                 Component accept = Component.translatable(String.format("chat.%s.pact_question_accept", JujutsuKaisen.MOD_ID))
                         .withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)
-                                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, String.format("/jjkpactremovalaccept %s %s",
+                                .withClickEvent(new ClickEvent.RunCommand(String.format("/jjkpactremovalaccept %s %s",
                                         sender.getName().getString(), JJKPacts.getKey(this.pact).toString())))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(String.format("chat.%s.pact_question_remove", JujutsuKaisen.MOD_ID)))));
+                                .withHoverEvent(new HoverEvent.ShowText(Component.translatable(String.format("chat.%s.pact_question_remove", JujutsuKaisen.MOD_ID)))));
                 Component decline = Component.translatable(String.format("chat.%s.pact_question_decline", JujutsuKaisen.MOD_ID))
                         .withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
-                                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, String.format("/jjkpactremovaldecline %s %s",
+                                .withClickEvent(new ClickEvent.RunCommand(String.format("/jjkpactremovaldecline %s %s",
                                         sender.getName().getString(), JJKPacts.getKey(this.pact).toString())))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(String.format("chat.%s.pact_question_remove", JujutsuKaisen.MOD_ID)))));
+                                .withHoverEvent(new HoverEvent.ShowText(Component.translatable(String.format("chat.%s.pact_question_remove", JujutsuKaisen.MOD_ID)))));
 
                 Component message = Component.translatable(String.format("chat.%s.pact_question_remove", JujutsuKaisen.MOD_ID), accept, decline,
                         this.pact.getName(), sender.getName());

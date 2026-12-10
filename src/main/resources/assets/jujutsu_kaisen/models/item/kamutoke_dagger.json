@@ -1,6 +1,5 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "builtin/entity",
   "texture_size": [
     32,
     32
@@ -27,5 +26,8 @@
         50.54
       ]
     }
+  },
+  "textures": {
+    "particle": "jujutsu_kaisen:item/kamutoke_dagger"
   }
 }

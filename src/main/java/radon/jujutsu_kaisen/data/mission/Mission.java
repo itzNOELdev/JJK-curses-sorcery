@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.data.mission;
 
 
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
@@ -8,7 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 
@@ -37,26 +40,26 @@ public class Mission {
     }
 
     public Mission(CompoundTag nbt) {
-        this.dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(nbt.getString("dimension")));
-        this.type = MissionType.values()[nbt.getInt("type")];
-        this.grade = MissionGrade.values()[nbt.getInt("grade")];
-        this.pos = NbtUtils.readBlockPos(nbt, "pos").orElseThrow();
+        this.dimension = ResourceKey.create(Registries.DIMENSION, Identifier.parse(nbt.getStringOr("dimension", "")));
+        this.type = MissionType.values()[nbt.getIntOr("type", 0)];
+        this.grade = MissionGrade.values()[nbt.getIntOr("grade", 0)];
+        this.pos = nbt.read("pos", BlockPos.CODEC).orElseThrow();
 
         this.curses = new HashSet<>();
 
-        for (Tag key : nbt.getList("curses", Tag.TAG_INT_ARRAY)) {
-            this.curses.add(NbtUtils.loadUUID(key));
+        for (Tag key : nbt.getListOrEmpty("curses")) {
+            this.curses.add(UUIDUtil.uuidFromIntArray(key.asIntArray().orElseThrow()));
         }
 
         this.spawns = new HashSet<>();
 
-        for (Tag key : nbt.getList("spawns", Tag.TAG_INT_ARRAY)) {
+        for (Tag key : nbt.getListOrEmpty("spawns")) {
             int[] data = ((IntArrayTag) key).getAsIntArray();
             this.spawns.add(new BlockPos(data[0], data[1], data[2]));
         }
 
-        this.total = nbt.getInt("total");
-        this.initialized = nbt.getBoolean("initialized");
+        this.total = nbt.getIntOr("total", 0);
+        this.initialized = nbt.getBooleanOr("initialized", false);
     }
 
     public ResourceKey<Level> getDimension() {
@@ -107,22 +110,22 @@ public class Mission {
 
     public CompoundTag serializeNBT() {
         CompoundTag nbt = new CompoundTag();
-        nbt.putString("dimension", this.dimension.location().toString());
+        nbt.putString("dimension", this.dimension.identifier().toString());
         nbt.putInt("type", this.type.ordinal());
         nbt.putInt("grade", this.grade.ordinal());
-        nbt.put("pos", NbtUtils.writeBlockPos(this.pos));
+        nbt.store("pos", BlockPos.CODEC, this.pos);
 
         ListTag cursesTag = new ListTag();
 
         for (UUID identifier : this.curses) {
-            cursesTag.add(NbtUtils.createUUID(identifier));
+            cursesTag.add(new IntArrayTag(UUIDUtil.uuidToIntArray(identifier)));
         }
         nbt.put("curses", cursesTag);
 
         ListTag spawnsTag = new ListTag();
 
         for (BlockPos pos : this.spawns) {
-            spawnsTag.add(NbtUtils.writeBlockPos(pos));
+            spawnsTag.add(BlockPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).getOrThrow());
         }
         nbt.put("spawns", spawnsTag);
 

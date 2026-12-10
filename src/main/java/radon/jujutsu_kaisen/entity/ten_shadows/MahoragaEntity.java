@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -29,8 +30,9 @@ import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.sound.JJKSounds;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.List;
 
@@ -61,7 +63,7 @@ public class MahoragaEntity extends TenShadowsSummon {
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
@@ -75,8 +77,8 @@ public class MahoragaEntity extends TenShadowsSummon {
     }
 
     @Override
-    public boolean isInvulnerableTo(@NotNull DamageSource pSource) {
-        return (!this.isTame() && this.getTime() <= RITUAL_DURATION) || super.isInvulnerableTo(pSource);
+    public boolean isInvulnerableTo(ServerLevel level, @NotNull DamageSource pSource) {
+        return (!this.isTame() && this.getTime() <= RITUAL_DURATION) || super.isInvulnerableTo(level, pSource);
     }
 
     @Override
@@ -122,7 +124,7 @@ public class MahoragaEntity extends TenShadowsSummon {
         pBuilder.define(DATA_BATTLE, false);
     }
 
-    private PlayState walkRunIdlePredicate(AnimationState<MahoragaEntity> animationState) {
+    private PlayState walkRunIdlePredicate(AnimationTest<MahoragaEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         } else {
@@ -130,34 +132,32 @@ public class MahoragaEntity extends TenShadowsSummon {
         }
     }
 
-    private PlayState swingPredicate(AnimationState<MahoragaEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<MahoragaEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState slashPredicate(AnimationState<MahoragaEntity> animationState) {
+    private PlayState slashPredicate(AnimationTest<MahoragaEntity> animationState) {
         int slash = this.entityData.get(DATA_SLASH);
 
         if (slash > 0) {
             return animationState.setAndContinue(SLASH);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run/Idle", this::walkRunIdlePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Slash", this::slashPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run/Idle", this::walkRunIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Slash", this::slashPredicate));
     }
 
     @Override
-    public boolean doHurtTarget(@NotNull Entity pEntity) {
-        boolean result = super.doHurtTarget(pEntity);
+    public boolean doHurtTarget(ServerLevel level, @NotNull Entity pEntity) {
+        boolean result = super.doHurtTarget(level, pEntity);
 
         if (result) {
             if (!(pEntity instanceof LivingEntity living)) return true;
@@ -172,15 +172,15 @@ public class MahoragaEntity extends TenShadowsSummon {
 
             if (data.getType() == JujutsuType.CURSE) {
                 DamageSource source = this.damageSources().mobAttack(this);
-                pEntity.hurt(source, EntityUtil.calculateDamage(source, living));
+                EntityUtil.hurt(pEntity, source, EntityUtil.calculateDamage(source, living));
             }
         }
         return result;
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity target = this.getTarget();
 
@@ -194,11 +194,11 @@ public class MahoragaEntity extends TenShadowsSummon {
             if (target != null) {
                 if (this.onGround() && this.distanceTo(target) < 3.0D) {
 
-                    if (this.doHurtTarget(target)) {
+                    if (this.doHurtTarget(level, target)) {
                         this.entityData.set(DATA_SLASH, SLASH_DURATION);
 
                         target.setDeltaMovement(RotationUtil.getTargetAdjustedLookAngle(this).scale(SLASH_LAUNCH));
-                        target.hurtMarked = true;
+                        target.syncVelocity = true;
 
                         Vec3 center = target.position().add(0.0D, target.getBbHeight() / 2, 0.0D);
                         ((ServerLevel) this.level()).sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 0, 1.0D, 0.0D, 0.0D, 1.0D);

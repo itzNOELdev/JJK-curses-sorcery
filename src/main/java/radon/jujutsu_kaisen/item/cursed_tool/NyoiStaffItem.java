@@ -1,11 +1,14 @@
 package radon.jujutsu_kaisen.item.cursed_tool;
 
 
+import radon.jujutsu_kaisen.client.render.item.NyoiStaffRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import java.util.function.Consumer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.Vec3;
@@ -18,17 +21,17 @@ import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.NyoiStaffEntity;
 import radon.jujutsu_kaisen.item.CursedToolItem;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 
 public class NyoiStaffItem extends CursedToolItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public NyoiStaffItem(Tier pTier, Properties pProperties) {
-        super(pTier, pProperties);
+    public NyoiStaffItem(Properties pProperties) {
+        super(pProperties);
     }
 
     @Override
@@ -71,7 +74,12 @@ public class NyoiStaffItem extends CursedToolItem implements GeoItem {
         stack.shrink(1);
         ctx.getLevel().addFreshEntity(staff);
 
-        return InteractionResult.sidedSuccess(ctx.getLevel().isClientSide);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.itemRenderer(NyoiStaffRenderer::new));
     }
 
     @Override

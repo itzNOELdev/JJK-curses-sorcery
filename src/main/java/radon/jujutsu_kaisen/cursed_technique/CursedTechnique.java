@@ -3,7 +3,7 @@ package radon.jujutsu_kaisen.cursed_technique;
 
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
@@ -38,7 +38,7 @@ public class CursedTechnique {
     }
 
     public Component getName() {
-        ResourceLocation key = JJKCursedTechniques.getKey(this);
+        Identifier key = JJKCursedTechniques.getKey(this);
         return Component.translatable(String.format("cursed_technique.%s.%s", key.getNamespace(), key.getPath()));
     }
 

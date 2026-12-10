@@ -3,18 +3,18 @@ package radon.jujutsu_kaisen.util;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 
 public class PlayerUtil {
     public static void giveAdvancement(ServerPlayer player, String name) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
 
         if (server == null) return;
 
-        AdvancementHolder advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
+        AdvancementHolder advancement = server.getAdvancements().get(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
                 String.format("%s/%s", JujutsuKaisen.MOD_ID, name)));
 
         if (advancement != null) {
@@ -29,11 +29,11 @@ public class PlayerUtil {
     }
 
     public static void removeAdvancement(ServerPlayer player, String name) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
 
         if (server == null) return;
 
-        AdvancementHolder advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
+        AdvancementHolder advancement = server.getAdvancements().get(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
                 String.format("%s/%s", JujutsuKaisen.MOD_ID, name)));
 
         if (advancement != null) {

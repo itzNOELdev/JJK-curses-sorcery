@@ -1,12 +1,9 @@
 package radon.jujutsu_kaisen.client.visual;
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
@@ -15,12 +12,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
-import radon.jujutsu_kaisen.client.visual.base.IOverlay;
 import radon.jujutsu_kaisen.client.visual.base.IVisual;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
@@ -85,7 +81,7 @@ public class ClientVisualHandler {
     public static void onEntityTickPre(EntityTickEvent.Pre event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) return;
 
-        if (!entity.level().isClientSide) return;
+        if (!entity.level().isClientSide()) return;
 
         ClientData client = get(entity);
 
@@ -94,17 +90,6 @@ public class ClientVisualHandler {
         for (IVisual visual : JJKVisuals.VISUALS) {
             if (!visual.isValid(entity, client)) continue;
             visual.tick(entity, client);
-        }
-    }
-
-    public static <T extends LivingEntity> void renderOverlays(T entity, ResourceLocation texture, EntityModel<T> model, PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
-        ClientData client = get(entity);
-
-        if (client == null) return;
-
-        for (IOverlay overlay : JJKOverlays.OVERLAYS) {
-            if (!overlay.isValid(entity, client)) continue;
-            overlay.render(entity, client, texture, model, poseStack, buffer, partialTicks, packedLight);
         }
     }
 
@@ -127,7 +112,7 @@ public class ClientVisualHandler {
 
         if (cap == null) return;
 
-        PacketDistributor.sendToServer(new RequestVisualDataC2SPacket(entity.getUUID()));
+        ClientPacketDistributor.sendToServer(new RequestVisualDataC2SPacket(entity.getUUID()));
     }
 
     public static class ClientData {
@@ -157,29 +142,29 @@ public class ClientVisualHandler {
         }
 
         public void deserializeNBT(CompoundTag nbt) {
-            this.channeled = nbt.contains("channeled") ? JJKAbilities.getValue(ResourceLocation.parse(nbt.getString("channeled"))) : null;
+            this.channeled = nbt.contains("channeled") ? JJKAbilities.getValue(Identifier.parse(nbt.getStringOr("channeled", ""))) : null;
 
             this.toggled = new HashSet<>();
 
-            for (Tag key : nbt.getList("toggled", Tag.TAG_STRING)) {
-                this.toggled.add(JJKAbilities.getValue(ResourceLocation.parse(key.getAsString())));
+            for (Tag key : nbt.getListOrEmpty("toggled")) {
+                this.toggled.add(JJKAbilities.getValue(Identifier.parse(key.asString().orElseThrow())));
             }
 
             this.traits = new HashSet<>();
 
-            for (Tag tag : nbt.getList("traits", Tag.TAG_INT)) {
-                this.traits.add(Trait.values()[((IntTag) tag).getAsInt()]);
+            for (Tag tag : nbt.getListOrEmpty("traits")) {
+                this.traits.add(Trait.values()[((IntTag) tag).value()]);
             }
 
             this.techniques = new HashSet<>();
 
-            for (Tag key : nbt.getList("techniques", Tag.TAG_STRING)) {
-                this.techniques.add(JJKCursedTechniques.getValue(ResourceLocation.parse(key.getAsString())));
+            for (Tag key : nbt.getListOrEmpty("techniques")) {
+                this.techniques.add(JJKCursedTechniques.getValue(Identifier.parse(key.asString().orElseThrow())));
             }
 
-            this.type = JujutsuType.values()[nbt.getInt("type")];
-            this.experience = nbt.getFloat("experience");
-            this.cursedEnergyColor = nbt.getInt("cursed_energy_color");
+            this.type = JujutsuType.values()[nbt.getIntOr("type", 0)];
+            this.experience = nbt.getFloatOr("experience", 0.0F);
+            this.cursedEnergyColor = nbt.getIntOr("cursed_energy_color", 0);
         }
 
         public CompoundTag serializeNBT() {

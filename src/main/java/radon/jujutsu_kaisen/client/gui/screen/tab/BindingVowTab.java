@@ -2,13 +2,13 @@ package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.binding_vow.BindingVow;
@@ -52,7 +52,7 @@ public class BindingVowTab extends JJKTab {
     }
 
     @Override
-    public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void drawContents(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         super.drawContents(pGuiGraphics, pX, pY);
 
         int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
@@ -61,7 +61,7 @@ public class BindingVowTab extends JJKTab {
         int xOffset = i + (JujutsuScreen.WINDOW_WIDTH - JujutsuScreen.WINDOW_INSIDE_WIDTH);
         int yOffset = j + (JujutsuScreen.WINDOW_HEIGHT - JujutsuScreen.WINDOW_INSIDE_HEIGHT);
 
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.binding_vow.binding_vows", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.binding_vow.binding_vows", JujutsuKaisen.MOD_ID)),
                 xOffset, yOffset, 16777215, true);
 
         if (this.minecraft.player == null) return;
@@ -79,10 +79,10 @@ public class BindingVowTab extends JJKTab {
             int remaining = seconds - (minutes * 60);
 
             if (seconds > 60) {
-                pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.binding_vow.cooldown.minutes", JujutsuKaisen.MOD_ID),
+                pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.binding_vow.cooldown.minutes", JujutsuKaisen.MOD_ID),
                         minutes, remaining), xOffset + 86, yOffset + this.minecraft.font.lineHeight + 1 - this.minecraft.font.lineHeight + 1, 16777215, true);
             } else if (seconds % 60 != 0) {
-                pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.binding_vow.cooldown.seconds", JujutsuKaisen.MOD_ID),
+                pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.binding_vow.cooldown.seconds", JujutsuKaisen.MOD_ID),
                         remaining), xOffset + 86, yOffset + this.minecraft.font.lineHeight + 1 - this.minecraft.font.lineHeight + 1, 16777215, true);
             }
         }
@@ -126,7 +126,7 @@ public class BindingVowTab extends JJKTab {
 
             IContractData data = cap.getContractData();
 
-            PacketDistributor.sendToServer(new AddBindingVowC2SPacket(this.vow.get()));
+            ClientPacketDistributor.sendToServer(new AddBindingVowC2SPacket(this.vow.get()));
             data.addBindingVow(this.vow.get());
 
             this.add.active = !data.hasBindingVow(this.vow.get());
@@ -145,7 +145,7 @@ public class BindingVowTab extends JJKTab {
 
             IContractData data = cap.getContractData();
 
-            PacketDistributor.sendToServer(new RemoveBindingVowC2SPacket(this.vow.get()));
+            ClientPacketDistributor.sendToServer(new RemoveBindingVowC2SPacket(this.vow.get()));
             data.removeBindingVow(this.vow.get());
 
             this.add.active = !data.hasBindingVow(this.vow.get());

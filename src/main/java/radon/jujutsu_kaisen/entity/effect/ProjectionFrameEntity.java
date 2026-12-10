@@ -1,6 +1,11 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import radon.jujutsu_kaisen.entity.JJKEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -23,7 +28,7 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
 import java.util.UUID;
 
-public class ProjectionFrameEntity extends Entity {
+public class ProjectionFrameEntity extends JJKEntity implements IUnculledEntity {
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(ProjectionFrameEntity.class, EntityDataSerializers.INT);
 
     private static final int DURATION = 3 * 20;
@@ -44,7 +49,6 @@ public class ProjectionFrameEntity extends Entity {
     public ProjectionFrameEntity(EntityType<?> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public ProjectionFrameEntity(LivingEntity owner, LivingEntity target, float power) {
@@ -57,7 +61,7 @@ public class ProjectionFrameEntity extends Entity {
 
         this.pos = target.position();
 
-        this.moveTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
+        this.snapTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
     }
 
     @Override
@@ -74,33 +78,29 @@ public class ProjectionFrameEntity extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        pCompound.putDouble("pos_x", this.pos.x);
-        pCompound.putDouble("pos_y", this.pos.y);
-        pCompound.putDouble("pos_z", this.pos.z);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        output.putDouble("pos_x", this.pos.x);
+        output.putDouble("pos_y", this.pos.y);
+        output.putDouble("pos_z", this.pos.z);
 
         if (this.victimUUID != null) {
-            pCompound.putUUID("victim", this.victimUUID);
+            output.store("victim", UUIDUtil.CODEC, this.victimUUID);
         }
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putFloat("power", this.power);
-        pCompound.putInt("time", this.getTime());
+        output.putFloat("power", this.power);
+        output.putInt("time", this.getTime());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        this.pos = new Vec3(pCompound.getDouble("pos_x"), pCompound.getDouble("pos_y"), pCompound.getDouble("pos_z"));
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        this.pos = new Vec3(input.getDoubleOr("pos_x", 0.0D), input.getDoubleOr("pos_y", 0.0D), input.getDoubleOr("pos_z", 0.0D));
 
-        if (pCompound.hasUUID("victim")) {
-            this.victimUUID = pCompound.getUUID("victim");
-        }
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.power = pCompound.getFloat("power");
-        this.setTime(pCompound.getInt("time"));
+        input.read("victim", UUIDUtil.CODEC).ifPresent(id -> this.victimUUID = id);
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.power = input.getFloatOr("power", 0.0F);
+        this.setTime(input.getIntOr("time", 0));
     }
 
     public float getPower() {
@@ -124,12 +124,12 @@ public class ProjectionFrameEntity extends Entity {
 
         LivingEntity victim = this.getVictim();
 
-        if (!this.level().isClientSide && (victim == null || victim.isRemoved() || victim.isDeadOrDying())) {
+        if (!this.level().isClientSide() && (victim == null || victim.isRemoved() || victim.isDeadOrDying())) {
             this.discard();
         } else {
             super.tick();
 
-            if (this.level().isClientSide) return;
+            if (this.level().isClientSide()) return;
 
             if (this.getTime() >= DURATION) {
                 this.discard();

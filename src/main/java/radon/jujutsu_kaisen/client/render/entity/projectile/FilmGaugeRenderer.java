@@ -4,13 +4,12 @@ package radon.jujutsu_kaisen.client.render.entity.projectile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -20,8 +19,8 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.projectile.FilmGaugeProjectile;
 import radon.jujutsu_kaisen.util.EntityUtil;
 
-public class FilmGaugeRenderer extends EntityRenderer<FilmGaugeProjectile> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/film_gauge.png");
+public class FilmGaugeRenderer extends EffectRenderer<FilmGaugeProjectile> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/film_gauge.png");
 
     public FilmGaugeRenderer(EntityRendererProvider.Context pContext) {
         super(pContext);
@@ -37,11 +36,9 @@ public class FilmGaugeRenderer extends EntityRenderer<FilmGaugeProjectile> {
     }
 
     @Override
-    public void render(@NotNull FilmGaugeProjectile pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        if (!(pEntity.getOwner() instanceof LivingEntity owner)) return;
+    protected Effect extractEffect(FilmGaugeProjectile pEntity, State state, float pPartialTick) {
+        if (!(pEntity.getOwner() instanceof LivingEntity owner)) return null;
 
-        pPoseStack.pushPose();
-        pPoseStack.translate(0.0D, pEntity.getBbHeight() / 2, 0.0D);
         Vec3 ownerPos = EntityUtil.getPosition(owner, owner.getBbHeight() / 2, pPartialTick);
         Vec3 projectilePos = EntityUtil.getPosition(pEntity, pEntity.getBbHeight() / 2, pPartialTick);
         Vec3 relative = ownerPos.subtract(projectilePos);
@@ -49,9 +46,20 @@ public class FilmGaugeRenderer extends EntityRenderer<FilmGaugeProjectile> {
         relative = relative.normalize();
         float f1 = (float) Math.acos(relative.y);
         float f2 = (float) Math.atan2(relative.z, relative.x);
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2.0F) - f2) * (180.0F / Mth.PI)));
-        pPoseStack.mulPose(Axis.XP.rotationDegrees(f1 * (180.0F / Mth.PI)));
+        float height = pEntity.getBbHeight();
+        int pPackedLight = state.lightCoords;
+        return (pPoseStack, collector, camera) -> {
+            pPoseStack.pushPose();
+            pPoseStack.translate(0.0D, height / 2, 0.0D);
+            pPoseStack.rotate(Axis.YP.rotationDegrees(((Mth.PI / 2.0F) - f2) * (180.0F / Mth.PI)));
+            pPoseStack.rotate(Axis.XP.rotationDegrees(f1 * (180.0F / Mth.PI)));
+            collector.submitCustomGeometry(pPoseStack, RenderTypes.entityCutout(TEXTURE),
+                    (pose, consumer) -> this.draw(pose, consumer, f0, pPackedLight));
+            pPoseStack.popPose();
+        };
+    }
 
+    private void draw(PoseStack.Pose pose, VertexConsumer consumer, float f0, int pPackedLight) {
         float f3 = -1.0F;
         int j = 255;
         int k = 255;
@@ -69,10 +77,8 @@ public class FilmGaugeRenderer extends EntityRenderer<FilmGaugeProjectile> {
         float f14 = 0.75F;
         float f15 = f0 + f14;
 
-        VertexConsumer consumer = pBuffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        PoseStack.Pose pose = pPoseStack.last();
         Matrix4f matrix4f = pose.pose();
-        pPoseStack.pushPose();
+
         vertex(matrix4f, pose, consumer, f4, f0, f5, j, k, l, 0.4999F, f13, pPackedLight);
         vertex(matrix4f, pose, consumer, f4, 0.0F, f5, j, k, l, 0.4999F, f12, pPackedLight);
         vertex(matrix4f, pose, consumer, f6, 0.0F, f7, j, k, l, 0.0F, f12, pPackedLight);
@@ -82,12 +88,7 @@ public class FilmGaugeRenderer extends EntityRenderer<FilmGaugeProjectile> {
         vertex(matrix4f, pose, consumer, f8, 0.0F, f9, j, k, l, 0.4999F, f14, pPackedLight);
         vertex(matrix4f, pose, consumer, f10, 0.0F, f11, j, k, l, 0.0F, f14, pPackedLight);
         vertex(matrix4f, pose, consumer, f10, f0, f11, j, k, l, 0.0F, f15, pPackedLight);
-        pPoseStack.popPose();
-        pPoseStack.popPose();
     }
 
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull FilmGaugeProjectile pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
-    }
+
 }

@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -23,7 +23,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.SetOverlayMessageS2CPacket;
 import radon.jujutsu_kaisen.network.packet.s2c.TriggerAbilityS2CPacket;
 
 public record TriggerAbilityC2SPacket(Ability ability) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<TriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "trigger_ability_serverbound"));
+    public static final CustomPacketPayload.Type<TriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "trigger_ability_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, TriggerAbilityC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             TriggerAbilityC2SPacket::ability,

@@ -44,7 +44,7 @@ public class WaterWalkingFloatGoal extends Goal {
 
         boolean success = ability.shouldTrigger(this.mob, this.mob.getTarget());
 
-        if (this.mob.isInWater() && this.mob.getFluidHeight(FluidTags.WATER) > this.mob.getFluidJumpThreshold() || this.mob.isInLava() || this.mob.isInFluidType((fluidType, height) -> this.mob.canSwimInFluidType(fluidType) && height > this.mob.getFluidJumpThreshold())) {
+        if (this.mob.isInWater() && this.mob.getFluidHeight(FluidTags.WATER) > this.mob.getFluidJumpThreshold() || this.mob.isInLava() || this.mob.isInFluidType((entity, fluidType, height) -> this.mob.canSwimInFluidType(fluidType) && height > this.mob.getFluidJumpThreshold())) {
             if (this.mob.getRandom().nextFloat() < 0.8F) {
                 this.mob.getJumpControl().jump();
             }

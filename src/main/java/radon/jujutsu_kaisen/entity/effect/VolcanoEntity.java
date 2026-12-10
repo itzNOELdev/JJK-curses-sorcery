@@ -20,10 +20,10 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class VolcanoEntity extends JujutsuProjectile implements GeoEntity {
     public static final int DELAY = 20;
@@ -40,7 +40,7 @@ public class VolcanoEntity extends JujutsuProjectile implements GeoEntity {
     public VolcanoEntity(LivingEntity owner, float power, BlockPos pos, Direction face) {
         super(JJKEntities.VOLCANO.get(), owner.level(), owner, power);
 
-        Vec3 center = pos.relative(face).getCenter();
+        Vec3 center = Vec3.atCenterOf(pos.relative(face));
         center = center.subtract(face.getStepX() * 0.5D, face.getStepY() * 0.5D, face.getStepZ() * 0.5D);
         float xRot = (float) (Mth.atan2(face.getStepY(), face.getStepX()) * 180.0F / Mth.PI);
 
@@ -48,7 +48,7 @@ public class VolcanoEntity extends JujutsuProjectile implements GeoEntity {
             case UP, DOWN -> xRot = -xRot;
             case WEST -> xRot -= 180.0F;
         }
-        this.moveTo(center.x(), center.y() - this.getBbHeight() / 2, center.z(), face.toYRot(), xRot);
+        this.snapTo(center.x(), center.y() - this.getBbHeight() / 2, center.z(), face.toYRot(), xRot);
     }
 
     @Override
@@ -86,7 +86,7 @@ public class VolcanoEntity extends JujutsuProjectile implements GeoEntity {
                 for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, bounds)) {
                     if (!RotationUtil.hasLineOfSight(this, entity)) continue;
 
-                    if (entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.VOLCANO.get()), DAMAGE * this.getPower())) {
+                    if (EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.VOLCANO.get()), DAMAGE * this.getPower())) {
                         entity.setRemainingFireTicks(5 * 20);
                     }
                 }

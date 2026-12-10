@@ -1,10 +1,9 @@
 package radon.jujutsu_kaisen.data.stat;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 
-public interface ISkillData extends INBTSerializable<CompoundTag> {
+public interface ISkillData extends AttachmentData {
     int getSkill(Skill skill);
 
     void setSkill(Skill skill, int level);

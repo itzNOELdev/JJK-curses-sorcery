@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.sorcerer;
 
 
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -20,7 +22,8 @@ import radon.jujutsu_kaisen.item.cursed_tool.KamutokeDaggerItem;
 import radon.jujutsu_kaisen.item.registry.JJKDataComponentTypes;
 import radon.jujutsu_kaisen.item.registry.JJKItems;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +56,7 @@ public class HeianSukunaEntity extends SukunaEntity {
 
         ItemStack stack = new ItemStack(JJKItems.SUKUNA_FINGER.get());
         stack.set(JJKDataComponentTypes.IS_FULL_SOUL, true);
-        this.spawnAtLocation(stack);
+        this.spawnAtLocation(level, stack);
     }
 
     public void setBarrage(int barrage) {
@@ -77,8 +80,8 @@ public class HeianSukunaEntity extends SukunaEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         this.entityData.set(DATA_IDLE, this.getTarget() == null && this.getDeltaMovement().lengthSqr() < 9.01D);
 
@@ -101,7 +104,7 @@ public class HeianSukunaEntity extends SukunaEntity {
         }
     }
 
-    private PlayState walkRunSitPredicate(AnimationState<HeianSukunaEntity> animationState) {
+    private PlayState walkRunSitPredicate(AnimationTest<HeianSukunaEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         } else if (this.entityData.get(DATA_IDLE)) {
@@ -110,20 +113,19 @@ public class HeianSukunaEntity extends SukunaEntity {
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<HeianSukunaEntity> animationState) {
+    private PlayState swingPredicate(AnimationTest<HeianSukunaEntity> animationState) {
         if (this.entityData.get(DATA_BARRAGE) > 0) {
             return animationState.setAndContinue(BARRAGE);
-        } else if (this.swinging) {
+        } else if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run/Sit", this::walkRunSitPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run/Sit", this::walkRunSitPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 
     @Override

@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,7 +18,8 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.data.sorcerer.CursedEnergyNature;
 import radon.jujutsu_kaisen.data.sorcerer.Trait;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.List;
 
@@ -93,8 +97,8 @@ public class JogoatEntity extends CursedSpirit {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity target = this.getTarget();
 
@@ -108,7 +112,7 @@ public class JogoatEntity extends CursedSpirit {
                     this.entityData.set(DATA_SMASH, SMASH_DURATION);
 
                     target.setDeltaMovement(RotationUtil.getTargetAdjustedLookAngle(this).scale(SMASH_LAUNCH));
-                    target.hurtMarked = true;
+                    target.syncVelocity = true;
 
                     Vec3 explosionPos = new Vec3(this.getX(), this.getEyeY() - 0.2D, this.getZ()).add(RotationUtil.getTargetAdjustedLookAngle(this));
                     this.level().explode(this, explosionPos.x, explosionPos.y, explosionPos.z, SMASH_EXPLOSION, false, Level.ExplosionInteraction.NONE);
@@ -117,35 +121,33 @@ public class JogoatEntity extends CursedSpirit {
         }
     }
 
-    private PlayState walkRunPredicate(AnimationState<JogoatEntity> animationState) {
+    private PlayState walkRunPredicate(AnimationTest<JogoatEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<JogoatEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<JogoatEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState smashPredicate(AnimationState<JogoatEntity> animationState) {
+    private PlayState smashPredicate(AnimationTest<JogoatEntity> animationState) {
         int smash = this.entityData.get(DATA_SMASH);
 
         if (smash > 0) {
             return animationState.setAndContinue(SMASH);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run", this::walkRunPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Smash", this::smashPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run", this::walkRunPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Smash", this::smashPredicate));
     }
 }

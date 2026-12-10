@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.Level;
@@ -12,7 +14,8 @@ import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.item.CursedObjectItem;
 import radon.jujutsu_kaisen.item.registry.JJKItems;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class FingerBearerEntity extends CursedSpirit {
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
@@ -77,24 +80,23 @@ public class FingerBearerEntity extends CursedSpirit {
         data.addExtraEnergy(((CursedObjectItem) JJKItems.SUKUNA_FINGER.get().getDefaultInstance().getItem()).getEnergy());
     }
 
-    private PlayState walkRunPredicate(AnimationState<FingerBearerEntity> animationState) {
+    private PlayState walkRunPredicate(AnimationTest<FingerBearerEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<FingerBearerEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<FingerBearerEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run", this::walkRunPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run", this::walkRunPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 }

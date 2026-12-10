@@ -3,12 +3,22 @@ package radon.jujutsu_kaisen.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.LightningBoltRenderer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import com.google.common.reflect.TypeToken;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import radon.jujutsu_kaisen.client.event.ClientAbilityHandler;
+import radon.jujutsu_kaisen.client.event.TransformationHandler;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -18,7 +28,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.block.JJKBlocks;
@@ -56,9 +66,7 @@ import radon.jujutsu_kaisen.menu.JJKMenus;
 import radon.jujutsu_kaisen.network.packet.c2s.*;
 import radon.jujutsu_kaisen.util.CuriosUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
-
-import java.awt.event.KeyEvent;
+import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 public class JJKClientEventHandler {
     @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
@@ -73,7 +81,7 @@ public class JJKClientEventHandler {
                 if (mc.options.keyShift.isDown()) {
                     if (RotationUtil.getLookAtHit(mc.player, 64.0D) instanceof EntityHitResult hit) {
                         if (hit.getEntity() instanceof LivingEntity target) {
-                            PacketDistributor.sendToServer(new CommandableTargetC2SPacket(target.getUUID()));
+                            ClientPacketDistributor.sendToServer(new CommandableTargetC2SPacket(target.getUUID()));
                         }
                     }
                 }
@@ -86,23 +94,23 @@ public class JJKClientEventHandler {
 
             if (mc.player == null) return;
 
-            if (event.getKey() == KeyEvent.VK_SPACE) {
+            if (mc.options.keyJump.matches(event.getKeyEvent())) {
                 if (event.getAction() == InputConstants.PRESS || event.getAction() == InputConstants.RELEASE) {
                     boolean down = event.getAction() == InputConstants.PRESS;
 
                     if (mc.player.getVehicle() instanceof IControllableFlyingRide listener) {
                         listener.setJump(down);
-                        PacketDistributor.sendToServer(new JumpInputListenerC2SPacket(down));
+                        ClientPacketDistributor.sendToServer(new JumpInputListenerC2SPacket(down));
                     } else if (mc.player.getFirstPassenger() instanceof IControllableFlyingRide listener) {
                         listener.setJump(down);
-                        PacketDistributor.sendToServer(new JumpInputListenerC2SPacket(down));
+                        ClientPacketDistributor.sendToServer(new JumpInputListenerC2SPacket(down));
                     }
                 }
             }
 
             if (event.getAction() == InputConstants.PRESS) {
                 if (mc.options.keyJump.consumeClick()) {
-                    PacketDistributor.sendToServer(new TriggerAbilityC2SPacket(JJKAbilities.AIR_JUMP.get()));
+                    ClientPacketDistributor.sendToServer(new TriggerAbilityC2SPacket(JJKAbilities.AIR_JUMP.get()));
                 }
             }
         }
@@ -113,10 +121,10 @@ public class JJKClientEventHandler {
 
             if (mc.player == null) return;
 
-            if (mc.screen == null && JJKKeys.OPEN_INVENTORY_CURSE.consumeClick()
+            if (mc.gui.screen() == null && JJKKeys.OPEN_INVENTORY_CURSE.consumeClick()
                     && (mc.player.getItemBySlot(EquipmentSlot.CHEST).is(JJKItems.INVENTORY_CURSE.get())
                     || CuriosUtil.findSlot(mc.player, "body").is(JJKItems.INVENTORY_CURSE.get()))) {
-                PacketDistributor.sendToServer(OpenInventoryCurseC2SPacket.INSTANCE);
+                ClientPacketDistributor.sendToServer(OpenInventoryCurseC2SPacket.INSTANCE);
             }
         }
 
@@ -131,7 +139,7 @@ public class JJKClientEventHandler {
                 if (curse.getVictim() != mc.player) continue;
 
                 mc.player.sendSystemMessage(Component.literal(String.format("<%s> %s", mc.player.getName().getString(), event.getMessage())));
-                PacketDistributor.sendToServer(new ScissorsAnswerC2SPacket(curse.getUUID()));
+                ClientPacketDistributor.sendToServer(new ScissorsAnswerC2SPacket(curse.getUUID()));
                 event.setCanceled(true);
 
                 break;
@@ -143,27 +151,53 @@ public class JJKClientEventHandler {
     public static class ModEvents {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
-            CuriosRendererRegistry.register(JJKItems.INVENTORY_CURSE.get(), InventoryCurseRenderer::new);
+            ICurioRenderer.register(JJKItems.INVENTORY_CURSE.get(), InventoryCurseRenderer::new);
         }
 
         @SubscribeEvent
-        public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
-            event.register((pState, pLevel, pPos, pTintIndex) -> pState.getValue(VeilBlock.COLOR).getMapColor().col,
-                    JJKBlocks.VEIL.get());
+        public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
+            event.register(java.util.List.of(new BlockTintSource() {
+                @Override
+                public int color(BlockState state) {
+                    return 0xFF000000 | state.getValue(VeilBlock.COLOR).getMapColor().col;
+                }
+
+                @Override
+                public java.util.Set<Property<?>> relevantProperties() {
+                    return java.util.Set.of(VeilBlock.COLOR);
+                }
+            }), JJKBlocks.VEIL.get());
         }
 
         @SubscribeEvent
         public static void onRegisterPlayerLayers(EntityRenderersEvent.AddLayers event) {
-            if (event.getSkin(PlayerSkin.Model.WIDE) instanceof PlayerRenderer renderer) {
-                renderer.addLayer(new JJKOverlayLayer<>(renderer));
-            }
-            if (event.getSkin(PlayerSkin.Model.SLIM) instanceof PlayerRenderer renderer) {
-                renderer.addLayer(new JJKOverlayLayer<>(renderer));
+            JJKPartEntityRenderDispatcher.bake(event.getContext());
+            for (PlayerModelType skin : event.getSkins()) {
+                AvatarRenderer<?> renderer = event.getPlayerRenderer(skin);
+                if (renderer != null) {
+                    renderer.addLayer(new JJKOverlayLayer<>(renderer, renderer::getTextureLocation));
+                }
             }
         }
 
         @SubscribeEvent
+        public static void onRegisterRenderStates(RegisterRenderStateModifiersEvent event) {
+            event.registerEntityModifier(new TypeToken<LivingEntityRenderer<LivingEntity, LivingEntityRenderState, ?>>() {},
+                    (entity, state) -> {
+                        ClientAbilityHandler.ForgeEvents.extractVisibility(entity, state);
+                        if (state instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState humanoid) {
+                            radon.jujutsu_kaisen.client.visual.overlay.PerfectBodyOverlay.extractPose(entity, humanoid);
+                        }
+                        if (state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar) {
+                            TransformationHandler.extract(entity, avatar);
+                            JJKOverlayLayer.extract(entity, avatar);
+                        }
+                    });
+        }
+
+        @SubscribeEvent
         public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+            event.registerCategory(JJKKeys.JJK_CATEGORY);
             event.register(JJKKeys.ACTIVATE_MELEE_MENU);
             event.register(JJKKeys.MELEE_MENU_UP);
             event.register(JJKKeys.MELEE_MENU_DOWN);
@@ -181,11 +215,11 @@ public class JJKClientEventHandler {
 
         @SubscribeEvent
         public static void onRegisterGuiOverlays(RegisterGuiLayersEvent event) {
-            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ability_overlay"), AbilityOverlay.OVERLAY);
-            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_overlay"), CursedEnergyOverlay.OVERLAY);
-            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "six_eyes_overlay"), SixEyesOverlay.OVERLAY);
-            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "screen_flash_overlay"), ScreenFlashOverlay.OVERLAY);
-            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "mission_overlay"), MissionOverlay.OVERLAY);
+            event.registerAboveAll(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "ability_overlay"), AbilityOverlay.OVERLAY);
+            event.registerAboveAll(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_overlay"), CursedEnergyOverlay.OVERLAY);
+            event.registerAboveAll(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "six_eyes_overlay"), SixEyesOverlay.OVERLAY);
+            event.registerAboveAll(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "screen_flash_overlay"), ScreenFlashOverlay.OVERLAY);
+            event.registerAboveAll(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "mission_overlay"), MissionOverlay.OVERLAY);
         }
 
         @SubscribeEvent

@@ -1,11 +1,10 @@
-#version 150
-
-#moj_import <matrix.glsl>
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D Sampler0;
 
-in vec4 texProj0;
-out vec4 fragColor;
+layout(location = 0) in vec4 texProj0;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     fragColor = textureProj(Sampler0, texProj0);

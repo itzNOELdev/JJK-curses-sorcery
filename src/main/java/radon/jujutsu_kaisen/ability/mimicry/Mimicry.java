@@ -78,7 +78,7 @@ public class Mimicry extends Ability implements IToggled, IAttack {
 
     @Override
     public boolean attack(DamageSource source, LivingEntity owner, LivingEntity target) {
-        if (owner.level().isClientSide) return false;
+        if (owner.level().isClientSide()) return false;
         if (!DamageUtil.isMelee(source)) return false;
 
         IJujutsuCapability ownerCap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -100,7 +100,7 @@ public class Mimicry extends Ability implements IToggled, IAttack {
         if (copied == null || current == null || ownerSorcererData.hasTechnique(copied) || current == copied)
             return false;
 
-        owner.sendSystemMessage(Component.translatable(String.format("chat.%s.mimicry", JujutsuKaisen.MOD_ID), copied.getName()));
+        if (owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.translatable(String.format("chat.%s.mimicry", JujutsuKaisen.MOD_ID), copied.getName()));
 
         ownerMimicryData.copy(copied);
 

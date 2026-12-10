@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -85,7 +87,7 @@ public class DismantleProjectile extends JujutsuProjectile {
     public DismantleProjectile(LivingEntity owner, float power, float roll, Vec3 pos, int length, boolean destroy, boolean instant) {
         this(owner, power, roll, pos, length, destroy);
 
-        this.moveTo(pos.x, pos.y, pos.z, (this.random.nextFloat() - 0.5F) * 360.0F, 0.0F);
+        this.snapTo(pos.x, pos.y, pos.z, (this.random.nextFloat() - 0.5F) * 360.0F, 0.0F);
 
         this.instant = instant;
     }
@@ -149,27 +151,27 @@ public class DismantleProjectile extends JujutsuProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("death", this.getDeath());
-        pCompound.putFloat("roll", this.getRoll());
-        pCompound.putInt("length", this.getLength());
-        pCompound.putBoolean("instant", this.instant);
-        pCompound.putBoolean("destroy", this.destroy);
-        pCompound.putInt("destroyed", this.destroyed);
+        output.putInt("death", this.getDeath());
+        output.putFloat("roll", this.getRoll());
+        output.putInt("length", this.getLength());
+        output.putBoolean("instant", this.instant);
+        output.putBoolean("destroy", this.destroy);
+        output.putInt("destroyed", this.destroyed);
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATA_DEATH, pCompound.getInt("death"));
-        this.entityData.set(DATA_ROLL, pCompound.getFloat("roll"));
-        this.entityData.set(DATA_LENGTH, pCompound.getInt("length"));
-        this.instant = pCompound.getBoolean("instant");
-        this.destroy = pCompound.getBoolean("destroy");
-        this.destroyed = pCompound.getInt("destroyed");
+        this.entityData.set(DATA_DEATH, input.getIntOr("death", 0));
+        this.entityData.set(DATA_ROLL, input.getFloatOr("roll", 0.0F));
+        this.entityData.set(DATA_LENGTH, input.getIntOr("length", 0));
+        this.instant = input.getBooleanOr("instant", false);
+        this.destroy = input.getBooleanOr("destroy", false);
+        this.destroyed = input.getIntOr("destroyed", 0);
     }
 
     @Override
@@ -210,7 +212,7 @@ public class DismantleProjectile extends JujutsuProjectile {
             for (int x = 0; x < length; x++) {
                 BlockPos current = BlockPos.containing(start.add(end.subtract(start).scale((1.0D / length) * x).add(forward.scale(z))));
 
-                AABB bounds = AABB.ofSize(current.getCenter(), 0.5D, 0.5D, 0.5D);
+                AABB bounds = AABB.ofSize(Vec3.atCenterOf(current), 0.5D, 0.5D, 0.5D);
 
                 for (Entity entity : entities) {
                     if (entity.getBoundingBox().intersects(bounds)) {
@@ -253,7 +255,7 @@ public class DismantleProjectile extends JujutsuProjectile {
             this.setDeath(death);
         }
 
-        if (!this.level().isClientSide && !this.isDying()) {
+        if (!this.level().isClientSide() && !this.isDying()) {
             for (Entity entity : this.getHits()) {
                 if (!(entity instanceof LivingEntity living)) continue;
                 if (!(this.getOwner() instanceof LivingEntity owner)) continue;
@@ -267,7 +269,7 @@ public class DismantleProjectile extends JujutsuProjectile {
                 ISorcererData data = cap.getSorcererData();
 
                 DomainExpansionEntity domain = data.getSummonByClass(DomainExpansionEntity.class);
-                living.hurt(JJKDamageSources.indirectJujutsuAttack(domain == null ? this : domain, owner, JJKAbilities.DISMANTLE.get()),
+                EntityUtil.hurt(living, JJKDamageSources.indirectJujutsuAttack(domain == null ? this : domain, owner, JJKAbilities.DISMANTLE.get()),
                         this.getDamage() * this.getPower());
 
                 if (!living.isDeadOrDying()) {

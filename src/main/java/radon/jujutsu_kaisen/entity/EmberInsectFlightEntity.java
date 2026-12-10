@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -21,16 +24,16 @@ import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-public class EmberInsectFlightEntity extends Entity implements GeoEntity, PlayerRideable, IControllableFlyingRide {
+public class EmberInsectFlightEntity extends JJKEntity implements GeoEntity, PlayerRideable, IControllableFlyingRide {
     private static final float SPEED = 0.05F;
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
@@ -68,7 +71,7 @@ public class EmberInsectFlightEntity extends Entity implements GeoEntity, Player
     public void tick() {
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && owner != null) {
+        if (!this.level().isClientSide() && owner != null) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;
@@ -81,7 +84,7 @@ public class EmberInsectFlightEntity extends Entity implements GeoEntity, Player
             }
         }
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive() || !this.isPassenger())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive() || !this.isPassenger())) {
             this.discard();
         } else {
             super.tick();
@@ -123,7 +126,7 @@ public class EmberInsectFlightEntity extends Entity implements GeoEntity, Player
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Idle", animationState -> animationState.setAndContinue(IDLE)));
+        controllerRegistrar.add(new AnimationController<>("Idle", animationState -> animationState.setAndContinue(IDLE)));
     }
 
     @Override
@@ -137,17 +140,15 @@ public class EmberInsectFlightEntity extends Entity implements GeoEntity, Player
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
     }
 
     @Override

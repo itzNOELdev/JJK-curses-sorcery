@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,7 +40,7 @@ public abstract class JJKPartEntity<T extends Entity> extends PartEntity<T> {
 
         for (int i = 0, length = parts.length; i < length; i++) {
             PartEntity<?> part = parts[i];
-            part.setId(parent.getId() + i);
+            part.setId(parent.getId() + i + 1);
         }
     }
 
@@ -57,13 +60,12 @@ public abstract class JJKPartEntity<T extends Entity> extends PartEntity<T> {
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource pSource, float pAmount) {
-        return !this.isInvulnerableTo(pSource) && this.getParent().hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel level, @NotNull DamageSource pSource, float pAmount) {
+        return !this.isPartInvulnerableTo(pSource) && this.getParent().hurtServer(level, pSource, pAmount);
     }
 
-    @Override
-    public boolean isInvulnerableTo(DamageSource pSource) {
-        return pSource.getEntity() == this.getParent() || super.isInvulnerableTo(pSource);
+    private boolean isPartInvulnerableTo(DamageSource pSource) {
+        return pSource.getEntity() == this.getParent() || this.isInvulnerableToBase(pSource);
     }
 
     @Override
@@ -84,11 +86,11 @@ public abstract class JJKPartEntity<T extends Entity> extends PartEntity<T> {
     public void recreateFromPacket(@NotNull ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
 
-        JJKPartEntity.assignPartIDs(this);
+        JJKPartEntity.assignPartIDs(this.getParent());
     }
 
     public final void updateLastPos() {
-        this.moveTo(this.getX(), this.getY(), this.getZ());
+        this.snapTo(this.getX(), this.getY(), this.getZ());
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
         this.tickCount++;
@@ -122,11 +124,6 @@ public abstract class JJKPartEntity<T extends Entity> extends PartEntity<T> {
     }
 
     @Override
-    public void setId(int pId) {
-        super.setId(pId + 1);
-    }
-
-    @Override
     public boolean isCurrentlyGlowing() {
         return this.getParent().isCurrentlyGlowing();
     }
@@ -147,12 +144,12 @@ public abstract class JJKPartEntity<T extends Entity> extends PartEntity<T> {
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
 
     }
 }

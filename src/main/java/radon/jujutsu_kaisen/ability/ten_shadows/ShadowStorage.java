@@ -59,7 +59,7 @@ public class ShadowStorage extends Ability {
 
             data.addShadowInventory(owner.getMainHandItem());
             owner.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        } else if (owner.level().isClientSide) {
+        } else if (owner.level().isClientSide()) {
             ClientWrapper.openShadowInventory();
         }
     }

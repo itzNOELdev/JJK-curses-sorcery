@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -35,7 +35,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public record AcceptMissionC2SPacket(BlockPos pos) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<AcceptMissionC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "accept_mission_serverbound"));
+    public static final CustomPacketPayload.Type<AcceptMissionC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "accept_mission_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, AcceptMissionC2SPacket> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC,
             AcceptMissionC2SPacket::pos,
@@ -70,7 +70,7 @@ public record AcceptMissionC2SPacket(BlockPos pos) implements CustomPacketPayloa
 
             PacketDistributor.sendToAllPlayers(new SyncMissionLevelDataS2CPacket(sender.level().dimension(), levelData.get().serializeNBT(sender.registryAccess())));
 
-            Vec3 pos = this.pos.getCenter();
+            Vec3 pos = Vec3.atCenterOf(this.pos);
             sender.teleportTo(pos.x, pos.y, pos.z);
 
             //PacketDistributor.sendToPlayer(sender, new FadeScreenTransitionS2CPacket(20));

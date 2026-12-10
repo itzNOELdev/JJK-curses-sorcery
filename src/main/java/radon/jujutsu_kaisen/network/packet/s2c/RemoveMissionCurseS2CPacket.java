@@ -8,7 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -22,7 +22,7 @@ import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 import java.util.UUID;
 
 public record RemoveMissionCurseS2CPacket(ResourceKey<Level> dimension, BlockPos pos, UUID identifier) implements CustomPacketPayload {
-    public static final Type<RemoveMissionCurseS2CPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "remove_mission_curse_clientbound"));
+    public static final Type<RemoveMissionCurseS2CPacket> TYPE = new Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "remove_mission_curse_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RemoveMissionCurseS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ResourceKey.streamCodec(Registries.DIMENSION),
             RemoveMissionCurseS2CPacket::dimension,

@@ -5,7 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.ability.AbilityHandler;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 
 public record UntriggerAbilityC2SPacket(Ability ability) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<UntriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "untrigger_ability_serverbound"));
+    public static final CustomPacketPayload.Type<UntriggerAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "untrigger_ability_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, UntriggerAbilityC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             UntriggerAbilityC2SPacket::ability,

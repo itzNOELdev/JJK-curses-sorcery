@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,7 +16,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -36,7 +40,7 @@ import radon.jujutsu_kaisen.util.RotationUtil;
 
 import java.util.List;
 
-public class MeteorEntity extends JujutsuProjectile {
+public class MeteorEntity extends JujutsuProjectile implements IUnculledEntity {
     public static final int SIZE = 5;
     public static final int HEIGHT = 30;
     public static final int DELAY = 3 * 20;
@@ -46,17 +50,9 @@ public class MeteorEntity extends JujutsuProjectile {
     private static final int DURATION = 5 * 20;
     private static final float DAMAGE = 10.0F;
 
-    private int lerpSteps;
-    private double lerpX;
-    private double lerpY;
-    private double lerpZ;
-    private double lerpYRot;
-    private double lerpXRot;
-
     public MeteorEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public MeteorEntity(LivingEntity owner, float power) {
@@ -77,7 +73,7 @@ public class MeteorEntity extends JujutsuProjectile {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return true;
     }
 
@@ -105,17 +101,17 @@ public class MeteorEntity extends JujutsuProjectile {
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setExplosionTime(pCompound.getInt("explosion_time"));
+        this.setExplosionTime(input.getIntOr("explosion_time", 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("explosion_time", this.getExplosionTime());
+        output.putInt("explosion_time", this.getExplosionTime());
     }
 
     private float getFrictionInfluencedSpeed(float pFriction) {
@@ -135,13 +131,13 @@ public class MeteorEntity extends JujutsuProjectile {
     private void pushEntities() {
         AABB bounds = AABB.ofSize(this.position(), this.getSize() * 2, this.getSize() * 2, this.getSize() * 2);
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.level().getEntities(EntityTypeTest.forClass(Player.class), bounds, EntitySelector.pushableBy(this)).forEach(this::doPush);
         } else {
             List<Entity> entities = this.level().getEntities(this, bounds, EntitySelector.pushableBy(this));
 
             if (!entities.isEmpty()) {
-                int i = this.level().getGameRules().getInt(GameRules.RULE_MAX_ENTITY_CRAMMING);
+                int i = ((ServerLevel) this.level()).getGameRules().get(GameRules.MAX_ENTITY_CRAMMING);
 
                 if (i > 0 && entities.size() > i - 1 && this.random.nextInt(4) == 0) {
                     int j = 0;
@@ -153,7 +149,7 @@ public class MeteorEntity extends JujutsuProjectile {
                     }
 
                     if (j > i - 1) {
-                        this.hurt(this.damageSources().cramming(), 6.0F);
+                        EntityUtil.hurt(this, this.damageSources().cramming(), 6.0F);
                     }
                 }
 
@@ -165,17 +161,12 @@ public class MeteorEntity extends JujutsuProjectile {
     }
 
     @Override
-    public void lerpTo(double pX, double pY, double pZ, float pYaw, float pPitch, int pPosRotationIncrements) {
-        this.lerpX = pX;
-        this.lerpY = pY;
-        this.lerpZ = pZ;
-        this.lerpYRot = pYaw;
-        this.lerpXRot = pPitch;
-        this.lerpSteps = pPosRotationIncrements;
+    protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler() {
+        return net.minecraft.world.entity.LinearInterpolationHandler.create(this);
     }
 
     public void travel() {
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             double d0 = 0.08D;
 
             BlockPos pos = this.getBlockPosBelowThatAffectsMyMovement();
@@ -185,8 +176,8 @@ public class MeteorEntity extends JujutsuProjectile {
 
             double d2 = vec35.y;
 
-            if (this.level().isClientSide && !this.level().hasChunkAt(pos)) {
-                if (this.getY() > (double) this.level().getMinBuildHeight()) {
+            if (this.level().isClientSide() && !this.level().hasChunkAt(pos)) {
+                if (this.getY() > (double) this.level().getMinY()) {
                     d2 = -0.1D;
                 } else {
                     d2 = 0.0D;
@@ -199,22 +190,12 @@ public class MeteorEntity extends JujutsuProjectile {
     }
 
     public void aiStep() {
-        if (this.isControlledByLocalInstance()) {
-            this.lerpSteps = 0;
+        if (this.isLocalInstanceAuthoritative()) {
+            this.getInterpolation().cancel();
             this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
         }
 
-        if (this.lerpSteps > 0) {
-            double d0 = this.getX() + (this.lerpX - this.getX()) / (double) this.lerpSteps;
-            double d2 = this.getY() + (this.lerpY - this.getY()) / (double) this.lerpSteps;
-            double d4 = this.getZ() + (this.lerpZ - this.getZ()) / (double) this.lerpSteps;
-            double d6 = Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot());
-            this.setYRot(this.getYRot() + (float) d6 / (float) this.lerpSteps);
-            this.setXRot(this.getXRot() + (float) (this.lerpXRot - (double) this.getXRot()) / (float) this.lerpSteps);
-            --this.lerpSteps;
-            this.setPos(d0, d2, d4);
-            this.setRot(this.getYRot(), this.getXRot());
-        } else if (!this.isEffectiveAi()) {
+        if (!this.isInterpolating() && !this.isEffectiveAi()) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.98D));
         }
 
@@ -255,7 +236,7 @@ public class MeteorEntity extends JujutsuProjectile {
             for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, bounds)) {
                 if (Math.sqrt(entity.distanceToSqr(this.getX(), this.getY() + (this.getBbHeight() / 2), this.getZ())) >= this.getSize())
                     continue;
-                if (!entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.MAXIMUM_METEOR.get()), DAMAGE * this.getPower()))
+                if (!EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.MAXIMUM_METEOR.get()), DAMAGE * this.getPower()))
                     continue;
                 entity.setRemainingFireTicks(10 * 20);
             }
@@ -286,7 +267,7 @@ public class MeteorEntity extends JujutsuProjectile {
             double z = center.z + zOffset;
 
             this.level().addParticle(new TravelParticleOptions(center, ParticleColors.FIRE_ORANGE, radius * 0.4F, 0.25F, true, true, 20),
-                    true, x, y, z, 0.0D, 0.0D, 0.0D);
+                    true, false, x, y, z, 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -391,10 +372,10 @@ public class MeteorEntity extends JujutsuProjectile {
                     owner.moveRelative(0.02F * 2, new Vec3(owner.xxa, 0.0D, owner.zza));
                 }
 
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     this.applyOffset();
                 }
-            } else if (!this.level().isClientSide) {
+            } else if (!this.level().isClientSide()) {
                 this.hurtEntities();
 
                 if (this.getTime() == DELAY) {

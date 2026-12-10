@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.ai.goal;
 
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -42,7 +43,7 @@ public class NearestAttackableSorcererGoal extends TargetGoal {
 
         this.randomInterval = reducedTickDelay(pRandomInterval);
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
-        this.targetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(pTargetPredicate);
+        this.targetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(pTargetPredicate == null ? null : (target, level) -> pTargetPredicate.test(target));
     }
 
     @Override
@@ -60,7 +61,9 @@ public class NearestAttackableSorcererGoal extends TargetGoal {
     }
 
     protected void findTarget() {
-        this.target = this.mob.level().getNearestEntity(this.mob.level().getEntitiesOfClass(LivingEntity.class, this.getTargetSearchArea(this.getFollowDistance()), entity -> {
+        if (!(this.mob.level() instanceof ServerLevel level)) return;
+
+        this.target = level.getNearestEntity(this.mob.level().getEntitiesOfClass(LivingEntity.class, this.getTargetSearchArea(this.getFollowDistance()), entity -> {
             IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return false;

@@ -1,12 +1,15 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -19,12 +22,13 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.GoalUtils;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.ability.Summon;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -36,7 +40,7 @@ import radon.jujutsu_kaisen.entity.ICommandable;
 import radon.jujutsu_kaisen.entity.ISorcerer;
 import radon.jujutsu_kaisen.entity.SummonEntity;
 import radon.jujutsu_kaisen.entity.ai.goal.*;
-import software.bernie.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.GeoEntity;
 
 public abstract class CursedSpirit extends SummonEntity implements GeoEntity, ISorcerer, ICommandable {
     private static final double HUNGRY_RANGE = 128.0D;
@@ -64,17 +68,17 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putBoolean("hungry", this.hungry);
+        output.putBoolean("hungry", this.hungry);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.hungry = pCompound.getBoolean("hungry");
+        this.hungry = input.getBooleanOr("hungry", false);
     }
 
     @Override
@@ -166,8 +170,8 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
     }
 
     @Override
-    protected void actuallyHurt(@NotNull DamageSource pDamageSource, float pDamageAmount) {
-        super.actuallyHurt(pDamageSource, pDamageAmount);
+    protected void actuallyHurt(ServerLevel level, @NotNull DamageSource pDamageSource, float pDamageAmount) {
+        super.actuallyHurt(level, pDamageSource, pDamageAmount);
 
         if (!this.isTame() && pDamageSource.getEntity() instanceof LivingEntity attacker && this.canAttack(attacker) && attacker != this) {
             this.setTarget(attacker);
@@ -185,8 +189,8 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
     }
 
     @Override
-    public boolean isInvulnerableTo(@NotNull DamageSource pSource) {
-        return this.isHiding() || super.isInvulnerableTo(pSource);
+    public boolean isInvulnerableTo(ServerLevel level, @NotNull DamageSource pSource) {
+        return this.isHiding() || super.isInvulnerableTo(level, pSource);
     }
 
     @Override
@@ -195,8 +199,8 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
     }
 
     @Override
-    public boolean canBeCollidedWith() {
-        return !this.isHiding() && super.canBeCollidedWith();
+    public boolean canBeCollidedWith(@Nullable Entity other) {
+        return !this.isHiding() && super.canBeCollidedWith(other);
     }
 
     @Override
@@ -225,7 +229,7 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
         if (!this.hungry) return;
 
         TargetingConditions conditions = TargetingConditions.forCombat().range(HUNGRY_RANGE)
-                .selector(entity -> {
+                .selector((entity, level) -> {
                     if (entity instanceof AbstractVillager) return true;
 
                     IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -239,7 +243,7 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
 
         AABB bounds = this.getBoundingBox().inflate(HUNGRY_RANGE, 4.0D, HUNGRY_RANGE);
 
-        LivingEntity target = this.level()
+        LivingEntity target = ((ServerLevel) this.level())
                 .getNearestEntity(
                         this.level().getEntitiesOfClass(LivingEntity.class, bounds),
                         conditions,
@@ -265,7 +269,7 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
             this.setOrderedToSit(target != null && !target.isRemoved() && !target.isDeadOrDying());
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.update();
         }
     }
@@ -291,7 +295,7 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
 
         if (!this.isCustom()) this.createGoals();
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.update();
         }
     }

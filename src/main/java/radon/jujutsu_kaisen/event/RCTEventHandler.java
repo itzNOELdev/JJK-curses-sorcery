@@ -48,7 +48,7 @@ public class RCTEventHandler {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability cap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -74,7 +74,7 @@ public class RCTEventHandler {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             if (victim.getHealth() - event.getAmount() > 0.0F) return;
 

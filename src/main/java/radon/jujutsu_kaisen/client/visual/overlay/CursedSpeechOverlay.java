@@ -1,13 +1,10 @@
 package radon.jujutsu_kaisen.client.visual.overlay;
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
@@ -15,7 +12,7 @@ import radon.jujutsu_kaisen.client.visual.base.IOverlay;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
 
 public class CursedSpeechOverlay implements IOverlay {
-    private static final RenderType CURSED_SPEECH = RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/overlay/cursed_speech.png"));
+    private static final RenderType CURSED_SPEECH = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/overlay/cursed_speech.png"));
 
     @Override
     public boolean isValid(LivingEntity entity, ClientVisualHandler.ClientData client) {
@@ -23,8 +20,8 @@ public class CursedSpeechOverlay implements IOverlay {
     }
 
     @Override
-    public <T extends LivingEntity> void render(T entity, ClientVisualHandler.ClientData client, ResourceLocation texture, EntityModel<T> model, PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
-        VertexConsumer consumer = buffer.getBuffer(CURSED_SPEECH);
-        model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+    public Submission extract(LivingEntity entity, ClientVisualHandler.ClientData client) {
+        return (state, texture, model, poses, collector, light) -> collector.submitModel(
+                model, state, poses, CURSED_SPEECH, light, OverlayTexture.NO_OVERLAY, 0);
     }
 }

@@ -78,7 +78,7 @@ public class BlackFlashHandler {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             if (event.getAmount() / victim.getMaxHealth() >= 0.5F) {
                 COMBOS.remove(victim.getUUID());

@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.JJKEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,10 +20,10 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
 import javax.annotation.Nullable;
 
-public class WoodSegmentEntity extends Entity {
+public class WoodSegmentEntity extends JJKEntity {
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(WoodSegmentEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_PARENT = SynchedEntityData.defineId(WoodSegmentEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Vector3f> DATA_OFFSET = SynchedEntityData.defineId(WoodSegmentEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<org.joml.Vector3fc> DATA_OFFSET = SynchedEntityData.defineId(WoodSegmentEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(WoodSegmentEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_PITCH = SynchedEntityData.defineId(WoodSegmentEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_INDEX = SynchedEntityData.defineId(WoodSegmentEntity.class, EntityDataSerializers.INT);
@@ -118,12 +121,12 @@ public class WoodSegmentEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        pCompound.putInt("time", this.getTime());
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        output.putInt("time", this.getTime());
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        this.setTime(pCompound.getInt("time"));
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        this.setTime(input.getIntOr("time", 0));
     }
 }

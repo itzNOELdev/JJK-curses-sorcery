@@ -1,8 +1,9 @@
 package radon.jujutsu_kaisen.client.gui.screen.widget;
 
 
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -34,23 +35,23 @@ public class PactListWidget extends JJKSelectionList<Pact, PactListWidget.Entry>
         }
 
         @Override
-        public void render(@NotNull GuiGraphics pGuiGraphics, int pIndex, int pTop, int pLeft, int pWidth, int pHeight, int pMouseX, int pMouseY, boolean pHovering, float pPartialTick) {
+        public void extractContent(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, boolean pHovering, float pPartialTick) {
             FormattedText formatted = this.pact.getName();
 
-            int delta = PactListWidget.this.minecraft.font.width(formatted) - pWidth;
+            int delta = PactListWidget.this.minecraft.font.width(formatted) - getWidth();
 
-            formatted = PactListWidget.this.minecraft.font.substrByWidth(formatted, pWidth);
+            formatted = PactListWidget.this.minecraft.font.substrByWidth(formatted, getWidth());
 
             if (delta > 0) {
                 String text = formatted.getString();
-                formatted = FormattedText.of(String.format("%s...", text.substring(0, text.length() - 3)));
+                formatted = FormattedText.of(String.format("%s...", text.substring(0, Math.max(0, text.length() - 3))));
             }
-            pGuiGraphics.drawString(PactListWidget.this.minecraft.font, Language.getInstance().getVisualOrder(FormattedText.composite(formatted)),
-                    pLeft + 3, pTop + 2, 0xFFFFFF, false);
+            pGuiGraphics.text(PactListWidget.this.minecraft.font, Language.getInstance().getVisualOrder(FormattedText.composite(formatted)),
+                    getX() + 3, getY() + 2, 0xFFFFFFFF, false);
         }
 
         @Override
-        public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             PactListWidget.this.callback.setSelected(this);
             PactListWidget.this.setSelected(this);
             return false;

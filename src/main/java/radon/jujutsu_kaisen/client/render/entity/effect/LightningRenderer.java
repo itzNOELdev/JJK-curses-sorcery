@@ -2,12 +2,12 @@ package radon.jujutsu_kaisen.client.render.entity.effect;
 
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +16,7 @@ import org.joml.Vector4f;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.entity.effect.LightningEntity;
 
-public class LightningRenderer extends EntityRenderer<LightningEntity> {
+public class LightningRenderer extends EntityRenderer<LightningEntity, LightningRenderer.State> {
     private final BoltRenderer renderer;
 
     public LightningRenderer(EntityRendererProvider.Context pContext) {
@@ -26,20 +26,19 @@ public class LightningRenderer extends EntityRenderer<LightningEntity> {
     }
 
     @Override
-    public void render(@NotNull LightningEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(LightningEntity pEntity, State state, float pPartialTick) {
+        super.extractRenderState(pEntity, state, pPartialTick);
         if (!(pEntity.getOwner() instanceof LivingEntity owner)) return;
 
         Vector3f color = ParticleColors.getCursedEnergyColor(owner);
 
-        pPoseStack.pushPose();
-        pPoseStack.translate(0.0F, pEntity.getBbHeight() / 2, 0.0F);
-
-        double collidePosX = pEntity.collidePosX;
-        double collidePosY = pEntity.collidePosY;
-        double collidePosZ = pEntity.collidePosZ;
-
         Vec3 start = new Vec3(pEntity.getX(), pEntity.getY(), pEntity.getZ());
-        Vec3 end = new Vec3(collidePosX, collidePosY, collidePosZ);
+        Vec3 end = new Vec3(pEntity.collidePosX, pEntity.collidePosY, pEntity.collidePosZ);
         BoltEffect.BoltRenderInfo info = new BoltEffect.BoltRenderInfo(1.0F, 0.1F, 0.1F, 0.1F,
                 new Vector4f(color.x, color.y, color.z, 0.8F), 1.4F);
         BoltEffect bolt = new BoltEffect(info, start, end, (int) (Math.sqrt(start.distanceTo(end))) * 10)
@@ -47,20 +46,28 @@ public class LightningRenderer extends EntityRenderer<LightningEntity> {
                 .lifespan(1)
                 .fade(BoltEffect.FadeFunction.NONE)
                 .spawn(BoltEffect.SpawnFunction.CONSECUTIVE);
-        this.renderer.update(null, bolt, pPartialTick);
-        pPoseStack.translate(-pEntity.getX(), -pEntity.getY(), -pEntity.getZ());
-        this.renderer.render(pPartialTick, pPoseStack, pBuffer);
+        this.renderer.update(pEntity.getId(), bolt, pPartialTick);
+        state.bolt = this.renderer.extract(pEntity.getId(), pPartialTick);
+        state.origin = pEntity.position().subtract(0.0, pEntity.getBbHeight() / 2.0, 0.0);
+    }
 
-        pPoseStack.popPose();
+    @Override
+    public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.bolt == null) return;
+
+        poses.pushPose();
+        poses.translate(-state.origin.x, -state.origin.y, -state.origin.z);
+        state.bolt.submit(poses, collector);
+        poses.popPose();
+    }
+
+    public static final class State extends EntityRenderState {
+        private BoltRenderer.Snapshot bolt;
+        private Vec3 origin;
     }
 
     @Override
     protected int getBlockLightLevel(@NotNull LightningEntity pEntity, @NotNull BlockPos pPos) {
         return 15;
-    }
-
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull LightningEntity pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
     }
 }

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_tides;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -26,7 +27,7 @@ public class EelGrapple extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         EelGrappleProjectile grapple = new EelGrappleProjectile(owner);
         owner.level().addFreshEntity(grapple);

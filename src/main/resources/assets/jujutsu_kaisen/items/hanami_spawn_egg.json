@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/hanami_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16645371
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 7931152
+      }
+    ]
+  }
+}

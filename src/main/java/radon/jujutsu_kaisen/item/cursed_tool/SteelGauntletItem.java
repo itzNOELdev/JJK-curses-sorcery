@@ -1,29 +1,31 @@
 package radon.jujutsu_kaisen.item.cursed_tool;
 
 
+import radon.jujutsu_kaisen.client.render.item.SteelGauntletRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import java.util.function.Consumer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.item.CursedToolItem;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 
 public class SteelGauntletItem extends CursedToolItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public SteelGauntletItem(Tier pTier, Properties pProperties) {
-        super(pTier, pProperties);
+    public SteelGauntletItem(Properties pProperties) {
+        super(pProperties);
     }
 
     @Override
@@ -32,8 +34,8 @@ public class SteelGauntletItem extends CursedToolItem implements GeoItem {
     }
 
     @Override
-    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack pStack) {
-        return UseAnim.BLOCK;
+    public @NotNull ItemUseAnimation getUseAnimation(@NotNull ItemStack pStack) {
+        return ItemUseAnimation.BLOCK;
     }
 
     @Override
@@ -42,15 +44,14 @@ public class SteelGauntletItem extends CursedToolItem implements GeoItem {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level pLevel, Player pPlayer, @NotNull InteractionHand pHand) {
-        ItemStack itemstack = pPlayer.getItemInHand(pHand);
+    public @NotNull InteractionResult use(@NotNull Level pLevel, Player pPlayer, @NotNull InteractionHand pHand) {
         pPlayer.startUsingItem(pHand);
-        return InteractionResultHolder.consume(itemstack);
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public boolean canPerformAction(@NotNull ItemStack stack, net.neoforged.neoforge.common.@NotNull ItemAbility ability) {
-        return ItemAbilities.DEFAULT_SHIELD_ACTIONS.contains(ability);
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.itemRenderer(SteelGauntletRenderer::new));
     }
 
     @Override

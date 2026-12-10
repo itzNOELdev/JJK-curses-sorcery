@@ -11,12 +11,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
+import radon.jujutsu_kaisen.network.codec.JJKByteBufCodecs;
 
 public record VaporParticleOptions(Vector3f color, float scalar, float opacity, boolean glow,
                       int lifetime) implements ParticleOptions {
     public static final MapCodec<VaporParticleOptions> CODEC = RecordCodecBuilder.mapCodec(
             builder -> builder.group(
-                            ExtraCodecs.VECTOR3F.fieldOf("color").forGetter(options -> options.color),
+                            ExtraCodecs.VECTOR3F.xmap(Vector3f::new, value -> value).fieldOf("color").forGetter(options -> options.color),
                             Codec.FLOAT.fieldOf("scalar").forGetter(options -> options.scalar),
                             Codec.FLOAT.fieldOf("opacity").forGetter(options -> options.opacity),
                             Codec.BOOL.fieldOf("glow").forGetter(options -> options.glow),
@@ -25,7 +26,7 @@ public record VaporParticleOptions(Vector3f color, float scalar, float opacity, 
                     .apply(builder, VaporParticleOptions::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, VaporParticleOptions> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VECTOR3F,
+            JJKByteBufCodecs.VECTOR3F,
             VaporParticleOptions::color,
             ByteBufCodecs.FLOAT,
             VaporParticleOptions::scalar,

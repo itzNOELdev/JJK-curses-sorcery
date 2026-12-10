@@ -1,6 +1,12 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
@@ -25,10 +31,12 @@ import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.projectile.JujutsuProjectile;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import radon.jujutsu_kaisen.util.EntityUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
@@ -86,29 +94,27 @@ public class ScissorEntity extends JujutsuProjectile implements GeoEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putDouble("start_x", this.start.x);
-        pCompound.putDouble("start_y", this.start.y);
-        pCompound.putDouble("start_z", this.start.z);
+        output.putDouble("start_x", this.start.x);
+        output.putDouble("start_y", this.start.y);
+        output.putDouble("start_z", this.start.z);
 
         if (this.victimUUID != null) {
-            pCompound.putUUID("victim", this.victimUUID);
+            output.store("victim", UUIDUtil.CODEC, this.victimUUID);
         }
-        pCompound.putInt("active", this.getActive());
+        output.putInt("active", this.getActive());
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.start = new Vec3(pCompound.getDouble("start_x"), pCompound.getDouble("start_y"), pCompound.getDouble("start_z"));
+        this.start = new Vec3(input.getDoubleOr("start_x", 0.0D), input.getDoubleOr("start_y", 0.0D), input.getDoubleOr("start_z", 0.0D));
 
-        if (pCompound.hasUUID("victim")) {
-            this.victimUUID = pCompound.getUUID("victim");
-        }
-        this.setActive(pCompound.getInt("active"));
+        input.read("victim", UUIDUtil.CODEC).ifPresent(id -> this.victimUUID = id);
+        this.setActive(input.getIntOr("active", 0));
     }
 
     @Nullable
@@ -130,7 +136,7 @@ public class ScissorEntity extends JujutsuProjectile implements GeoEntity {
         }
     }
 
-    private PlayState cutPredicate(AnimationState<ScissorEntity> animationState) {
+    private PlayState cutPredicate(AnimationTest<ScissorEntity> animationState) {
         if (this.getTime() - CUT_DURATION > 0) {
             return animationState.setAndContinue(CUT);
         }
@@ -139,14 +145,14 @@ public class ScissorEntity extends JujutsuProjectile implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Cut", this::cutPredicate));
+        controllerRegistrar.add(new AnimationController<>("Cut", this::cutPredicate));
     }
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
 
-        pResult.getEntity().hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.SCISSORS.get()),
+        EntityUtil.hurt(pResult.getEntity(), JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.SCISSORS.get()),
                 DAMAGE * this.getPower());
         this.discard();
     }
@@ -160,7 +166,7 @@ public class ScissorEntity extends JujutsuProjectile implements GeoEntity {
     public void tick() {
         super.tick();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
 
@@ -187,7 +193,7 @@ public class ScissorEntity extends JujutsuProjectile implements GeoEntity {
         }
 
         if (this.getTime() - this.getActive() == DELAY) {
-            owner.swing(InteractionHand.MAIN_HAND, true);
+            owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
             this.setDeltaMovement(victim.position().subtract(this.position()).normalize().scale(SPEED));
         }

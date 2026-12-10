@@ -1,7 +1,7 @@
 package radon.jujutsu_kaisen.ability.idle_transfiguration;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,11 +23,11 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 
 
 public class InstantSpiritBodyOfDistortedKilling extends Transformation {
-    private static final ResourceLocation ATTACK_DAMAGE_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/attack_damage");
-    private static final ResourceLocation MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/movement_speed");
-    private static final ResourceLocation STEP_HEIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/step_height");
-    private static final ResourceLocation ARMOR_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/armor");
-    private static final ResourceLocation ARMOR_TOUGHNESS_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/armor_toughness");
+    private static final Identifier ATTACK_DAMAGE_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/attack_damage");
+    private static final Identifier MOVEMENT_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/movement_speed");
+    private static final Identifier STEP_HEIGHT_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/step_height");
+    private static final Identifier ARMOR_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/armor");
+    private static final Identifier ARMOR_TOUGHNESS_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "instant_spirit_body/armor_toughness");
 
     @Override
     public boolean isScalable(LivingEntity owner) {

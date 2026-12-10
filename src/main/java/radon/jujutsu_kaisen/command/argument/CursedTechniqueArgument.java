@@ -9,25 +9,25 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
 
 import java.util.concurrent.CompletableFuture;
 
-public class CursedTechniqueArgument implements ArgumentType<ResourceLocation> {
+public class CursedTechniqueArgument implements ArgumentType<Identifier> {
     public static CursedTechniqueArgument cursedTechnique() {
         return new CursedTechniqueArgument();
     }
 
     public static CursedTechnique getTechnique(CommandContext<CommandSourceStack> pContext, String pArgument) throws CommandSyntaxException {
-        ResourceLocation key = pContext.getArgument(pArgument, ResourceLocation.class);
+        Identifier key = pContext.getArgument(pArgument, Identifier.class);
         return JJKCursedTechniques.getValue(key);
     }
 
     @Override
-    public ResourceLocation parse(StringReader pReader) throws CommandSyntaxException {
-        return ResourceLocation.read(pReader);
+    public Identifier parse(StringReader pReader) throws CommandSyntaxException {
+        return Identifier.read(pReader);
     }
 
     @Override

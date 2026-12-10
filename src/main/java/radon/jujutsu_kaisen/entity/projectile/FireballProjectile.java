@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,12 +26,12 @@ import radon.jujutsu_kaisen.sound.JJKSounds;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.ParticleUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 public class FireballProjectile extends JujutsuProjectile implements GeoEntity {
     public static final int DELAY = 20;
@@ -62,14 +63,14 @@ public class FireballProjectile extends JujutsuProjectile implements GeoEntity {
 
         if (entity == owner) return;
 
-        entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FIREBALL.get()), DAMAGE * this.getPower());
+        EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FIREBALL.get()), DAMAGE * this.getPower());
     }
 
     @Override
     protected void onHit(@NotNull HitResult result) {
         super.onHit(result);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         this.playSound(JJKSounds.FLAME_EXPLOSION.get(), 3.0F, 1.0F);
 
@@ -173,7 +174,7 @@ public class FireballProjectile extends JujutsuProjectile implements GeoEntity {
             }
             if (this.getTime() < DELAY) {
                 if (this.getTime() % 5 == 0) {
-                    owner.swing(InteractionHand.MAIN_HAND);
+                    owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 }
                 Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
                 EntityUtil.offset(this, look, new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2), owner.getZ())
@@ -187,7 +188,7 @@ public class FireballProjectile extends JujutsuProjectile implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Spin", animationState -> animationState.setAndContinue(SPIN)));
+        controllerRegistrar.add(new AnimationController<>("Spin", animationState -> animationState.setAndContinue(SPIN)));
     }
 
     @Override

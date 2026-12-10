@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,12 +14,12 @@ import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
-public class EelGrappleProjectile extends JujutsuProjectile implements GeoEntity {
+public class EelGrappleProjectile extends JujutsuProjectile implements GeoEntity, IUnculledEntity {
     public static final float SPEED = 2.0F;
     public static final double RANGE = 16.0D;
     private static final int DURATION = 5 * 20;
@@ -28,7 +29,6 @@ public class EelGrappleProjectile extends JujutsuProjectile implements GeoEntity
     public EelGrappleProjectile(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public EelGrappleProjectile(LivingEntity owner) {
@@ -52,7 +52,7 @@ public class EelGrappleProjectile extends JujutsuProjectile implements GeoEntity
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         if (!(pResult.getEntity() instanceof LivingEntity target)) return;
 
         this.pulled = target;
@@ -68,7 +68,7 @@ public class EelGrappleProjectile extends JujutsuProjectile implements GeoEntity
 
         this.setPos(this.pulled.getX(), this.pulled.getY() + (this.pulled.getBbHeight() / 2), this.pulled.getZ());
         this.pulled.setDeltaMovement(owner.position().subtract(this.pulled.position()).normalize());
-        this.pulled.hurtMarked = true;
+        this.pulled.syncVelocity = true;
 
         if (this.pulled.distanceTo(owner) <= 1.0D) {
             this.discard();

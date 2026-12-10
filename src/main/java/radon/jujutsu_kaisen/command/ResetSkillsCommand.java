@@ -17,11 +17,11 @@ import radon.jujutsu_kaisen.network.packet.s2c.SyncSkillDataSC2Packet;
 public class ResetSkillsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(Commands.literal("jjkresetskills")
-                .requires((player) -> player.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("entity", EntityArgument.entity()).executes((ctx) ->
                         resetSkills(EntityArgument.getEntity(ctx, "entity")))));
 
-        dispatcher.register(Commands.literal("jjkresetskills").requires((player) -> player.hasPermission(2)).redirect(node));
+        dispatcher.register(Commands.literal("jjkresetskills").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).redirect(node));
     }
 
     public static int resetSkills(Entity entity) {

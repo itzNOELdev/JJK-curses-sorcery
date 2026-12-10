@@ -4,12 +4,12 @@ package radon.jujutsu_kaisen.client.render.entity.effect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
+import net.minecraft.util.ARGB;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
@@ -20,8 +20,8 @@ import radon.jujutsu_kaisen.client.model.entity.effect.CursedEnergyBlastModel;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.entity.effect.CursedEnergyBlastEntity;
 
-public class CursedEnergyBlastRenderer extends EntityRenderer<CursedEnergyBlastEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/cursed_energy_blast.png");
+public class CursedEnergyBlastRenderer extends EffectRenderer<CursedEnergyBlastEntity> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/cursed_energy_blast.png");
 
     private final CursedEnergyBlastModel model;
 
@@ -32,26 +32,24 @@ public class CursedEnergyBlastRenderer extends EntityRenderer<CursedEnergyBlastE
     }
 
     @Override
-    public void render(CursedEnergyBlastEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        if (!(pEntity.getOwner() instanceof LivingEntity owner)) return;
+    protected Effect extractEffect(CursedEnergyBlastEntity entity, State state, float partialTick) {
+        if (!(entity.getOwner() instanceof LivingEntity owner)) return null;
 
         Vector3f color = ParticleColors.getCursedEnergyColor(owner);
-
-        float age = pEntity.getTime() + pPartialTick;
-        float fraction = age / (float) CursedEnergyBlastEntity.DURATION;
+        float age = entity.getTime() + partialTick;
+        float fraction = age / CursedEnergyBlastEntity.DURATION;
         float opacity = (float) Math.max((1.0F - Math.pow(fraction, 4.0F)) * 0.4F, 0.00001F);
+        float yaw = Mth.lerp(partialTick, entity.yRotO, entity.getYRot());
+        int tint = ARGB.colorFromFloat(opacity, color.x, color.y, color.z);
+        int light = state.lightCoords;
 
-        pPoseStack.pushPose();
-
-        float yaw = Mth.lerp(pPartialTick, pEntity.yRotO, pEntity.getYRot());
-
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-
-        VertexConsumer consumer = pBuffer.getBuffer(JJKRenderTypes.energy(this.getTextureLocation(pEntity)));
-        this.model.setupAnim(pEntity, 0.0F, 0.0F, age, 0.0F, 0.0F);
-        this.model.renderToBuffer(pPoseStack, consumer, pPackedLight, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(opacity, color.x, color.y, color.z));
-
-        pPoseStack.popPose();
+        return (poses, collector, camera) -> {
+            poses.pushPose();
+            poses.rotate(Axis.YP.rotationDegrees(yaw));
+            collector.submitModel(this.model, age, poses, JJKRenderTypes.energy(TEXTURE), light,
+                    OverlayTexture.NO_OVERLAY, tint, null, 0);
+            poses.popPose();
+        };
     }
 
     @Override
@@ -59,8 +57,4 @@ public class CursedEnergyBlastRenderer extends EntityRenderer<CursedEnergyBlastE
         return 15;
     }
 
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull CursedEnergyBlastEntity pEntity) {
-        return TEXTURE;
-    }
 }

@@ -31,7 +31,7 @@ public class Explode extends CursedSpeech {
     public void run(LivingEntity owner) {
         super.run(owner);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         CursedSpeechUtil.attack(owner, entity -> {
             ExplosionHandler.spawn(owner.level().dimension(), entity.position().add(0.0D, entity.getBbHeight() / 2, 0.0D), Math.min(MAX_EXPLOSIVE_POWER, EXPLOSIVE_POWER * this.getOutput(owner)),

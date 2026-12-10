@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/ko_guy_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 9340250
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 5850987
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.ten_shadows.ability;
 
 
+import radon.jujutsu_kaisen.util.EntityUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -83,10 +84,10 @@ public class NueLightning extends Ability implements IToggled, IAttack {
 
     @Override
     public boolean attack(DamageSource source, LivingEntity owner, LivingEntity target) {
-        if (owner.level().isClientSide) return false;
+        if (owner.level().isClientSide()) return false;
         if (!DamageUtil.isMelee(source)) return false;
 
-        if (target.hurt(JJKDamageSources.jujutsuAttack(owner, JJKAbilities.NUE_LIGHTNING.get()), DAMAGE * Ability.getOutput(JJKAbilities.NUE_LIGHTNING.get(), owner))) {
+        if (EntityUtil.hurt(target, JJKDamageSources.jujutsuAttack(owner, JJKAbilities.NUE_LIGHTNING.get()), DAMAGE * Ability.getOutput(JJKAbilities.NUE_LIGHTNING.get(), owner))) {
             target.addEffect(new MobEffectInstance(JJKEffects.STUN, STUN, 0, false, false, false));
 
             owner.level().playSound(null, target.getX(), target.getY(), target.getZ(),

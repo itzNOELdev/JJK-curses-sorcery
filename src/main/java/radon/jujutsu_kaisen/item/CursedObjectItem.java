@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.item;
 
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -37,8 +39,8 @@ public abstract class CursedObjectItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, List<Component> pTooltipComponents, @NotNull TooltipFlag pTooltipFlag) {
-        pTooltipComponents.add(Component.translatable(String.format("item.%s.grade", JujutsuKaisen.MOD_ID),
+    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, TooltipDisplay display, Consumer<Component> pTooltipComponents, @NotNull TooltipFlag pTooltipFlag) {
+        pTooltipComponents.accept(Component.translatable(String.format("item.%s.grade", JujutsuKaisen.MOD_ID),
                 this.getGrade().getName().copy().withStyle(ChatFormatting.DARK_RED)));
     }
 

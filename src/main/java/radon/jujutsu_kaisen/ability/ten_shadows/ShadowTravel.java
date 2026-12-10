@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.ability.ten_shadows;
 
 
+import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -48,7 +50,7 @@ public class ShadowTravel extends Ability {
         if (hit.getType() == HitResult.Type.BLOCK && ((BlockHitResult) hit).getDirection() == Direction.DOWN)
             return null;
 
-        long time = owner.level().getLevelData().getDayTime();
+        long time = owner.level().clockManager().getInstance(owner.level().registryAccess().getOrThrow(WorldClocks.OVERWORLD)).totalTicks();
         boolean night = time >= 13000 && time < 24000;
 
         if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof TenShadowsSummon ||
@@ -61,7 +63,7 @@ public class ShadowTravel extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         if (!(owner.level() instanceof ServerLevel level)) return;
 
@@ -106,7 +108,7 @@ public class ShadowTravel extends Ability {
 
     @Override
     public Status isTriggerable(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             HitResult target = this.getTarget(owner);
 
             if (target == null) {

@@ -1,27 +1,37 @@
 package radon.jujutsu_kaisen.client.render.entity.curse;
 
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.JujutsuKaisen;
-import radon.jujutsu_kaisen.client.model.DefaultedTurnHeadEntityGeoModel;
+import radon.jujutsu_kaisen.client.render.entity.HeadTrackingGeoEntityRenderer;
 import radon.jujutsu_kaisen.entity.curse.HanamiEntity;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.model.DefaultedEntityGeoModel;
 
-public class HanamiRenderer extends GeoEntityRenderer<HanamiEntity> {
+public class HanamiRenderer extends HeadTrackingGeoEntityRenderer<HanamiEntity> {
+    private static final DataTicket<Boolean> CAST = DataTicket.create("jujutsu_kaisen:hanami_cast", Boolean.class);
+
     public HanamiRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hanami")));
+        super(renderManager, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hanami")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, HanamiEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
+    public void addRenderData(HanamiEntity entity, Void related, EntityRenderState state, float partialTick) {
+        super.addRenderData(entity, related, state, partialTick);
+        state.addGeckolibData(CAST, entity.hasCast());
+    }
 
-        this.model.getBone("wrapping").orElseThrow().setHidden(!animatable.hasCast());
-        this.model.getBone("left_arm").orElseThrow().setHidden(animatable.hasCast());
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<EntityRenderState> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        boolean cast = pass.renderState().getOrDefaultGeckolibData(CAST, false);
+        bones.ifPresent("wrapping", bone -> bone.skipRender(!cast).skipChildrenRender(!cast));
+        bones.ifPresent("left_arm", bone -> bone.skipRender(cast).skipChildrenRender(cast));
     }
 }

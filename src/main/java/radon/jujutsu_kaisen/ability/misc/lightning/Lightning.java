@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.misc.lightning;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -39,7 +40,7 @@ public class Lightning extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         LightningEntity lightning = new LightningEntity(owner, this.getOutput(owner));
         owner.level().addFreshEntity(lightning);

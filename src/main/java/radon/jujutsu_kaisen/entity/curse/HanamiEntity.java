@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,7 +21,8 @@ import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.Set;
 
@@ -66,8 +70,8 @@ public class HanamiEntity extends DisasterCurse {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity target = this.getTarget();
 
@@ -87,24 +91,23 @@ public class HanamiEntity extends DisasterCurse {
     }
 
 
-    private PlayState walkRunPredicate(AnimationState<HanamiEntity> animationState) {
+    private PlayState walkRunPredicate(AnimationTest<HanamiEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<HanamiEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<HanamiEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run", this::walkRunPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run", this::walkRunPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 }

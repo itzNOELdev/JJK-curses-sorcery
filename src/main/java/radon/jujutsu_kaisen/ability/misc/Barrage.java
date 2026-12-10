@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.misc;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -9,7 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -58,13 +59,13 @@ public class Barrage extends Ability {
             boolean last = i == Barrage.DURATION - 1;
 
             data.delayTickEvent(() -> {
-                owner.swing(InteractionHand.MAIN_HAND, true);
+                owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
                 Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
 
                 for (int j = 0; j < 4; j++) {
                     Vec3 pos = owner.getEyePosition().add(look.scale(2.5D));
-                    level.sendParticles(owner.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof SwordItem ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD,
+                    level.sendParticles(owner.getItemInHand(InteractionHand.MAIN_HAND).is(ItemTags.SWORDS) ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD,
                             pos.x + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
                             pos.y + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
                             pos.z + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
@@ -90,11 +91,11 @@ public class Barrage extends Ability {
                     if (owner instanceof Player player) {
                         player.attack(entity);
                     } else {
-                        owner.doHurtTarget(entity);
+                        owner.doHurtTarget(level, entity);
                     }
 
                     if (!last) {
-                        entity.invulnerableTime = 0;
+                        entity.setInvulnerableTime(0);
                     }
                 }
             }, i * 2);

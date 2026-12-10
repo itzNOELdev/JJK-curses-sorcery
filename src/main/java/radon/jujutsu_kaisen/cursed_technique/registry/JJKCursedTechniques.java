@@ -3,7 +3,7 @@ package radon.jujutsu_kaisen.cursed_technique.registry;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegistryBuilder;
@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import javax.annotation.Nullable;
 
 public class JJKCursedTechniques {
-    public static ResourceKey<Registry<CursedTechnique>> CURSED_TECHNIQUE_KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_technique"));
+    public static ResourceKey<Registry<CursedTechnique>> CURSED_TECHNIQUE_KEY = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_technique"));
     public static Registry<CursedTechnique> CURSED_TECHNIQUE_REGISTRY = new RegistryBuilder<>(CURSED_TECHNIQUE_KEY).sync(true).create();
     public static DeferredRegister<CursedTechnique> CURSED_TECHNIQUES = DeferredRegister.create(CURSED_TECHNIQUE_REGISTRY, JujutsuKaisen.MOD_ID);
 
@@ -196,12 +196,12 @@ public class JJKCursedTechniques {
                     .domain(JJKAbilities.TIME_CELL_MOON_PALACE)
                     .build());
 
-    public static ResourceLocation getKey(CursedTechnique technique) {
+    public static Identifier getKey(CursedTechnique technique) {
         return CURSED_TECHNIQUE_REGISTRY.getKey(technique);
     }
 
-    public static CursedTechnique getValue(ResourceLocation key) {
-        return CURSED_TECHNIQUE_REGISTRY.get(key);
+    public static CursedTechnique getValue(Identifier key) {
+        return CURSED_TECHNIQUE_REGISTRY.getValue(key);
     }
 
     public static @Nullable CursedTechnique getTechnique(Ability ability) {

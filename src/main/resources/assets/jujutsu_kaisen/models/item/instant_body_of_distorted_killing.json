@@ -1,5 +1,4 @@
 {
-  "parent": "builtin/entity",
   "textures": {
     "particle": "jujutsu_kaisen:item/armor/instant_spirit_body_of_distorted_killing"
   },

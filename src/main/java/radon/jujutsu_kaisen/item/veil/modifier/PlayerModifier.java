@@ -18,7 +18,7 @@ public class PlayerModifier extends Modifier {
     public PlayerModifier(CompoundTag nbt) {
         super(nbt);
 
-        this.name = nbt.getString("name");
+        this.name = nbt.getStringOr("name", "");
     }
 
     public String getName() {

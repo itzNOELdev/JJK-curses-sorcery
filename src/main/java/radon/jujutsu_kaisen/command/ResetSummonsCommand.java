@@ -17,11 +17,11 @@ import radon.jujutsu_kaisen.network.packet.s2c.SyncTenShadowsDataS2CPacket;
 public class ResetSummonsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(Commands.literal("jjkresetsummons")
-                .requires((player) -> player.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("entity", EntityArgument.entity()).executes((ctx) ->
                         reset(EntityArgument.getEntity(ctx, "entity")))));
 
-        dispatcher.register(Commands.literal("jjkresetsummons").requires((player) -> player.hasPermission(2)).redirect(node));
+        dispatcher.register(Commands.literal("jjkresetsummons").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).redirect(node));
     }
 
     public static int reset(Entity entity) {

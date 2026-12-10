@@ -1,14 +1,15 @@
 package radon.jujutsu_kaisen.client.render.item.armor;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.item.armor.HorseLegsItem;
-import software.bernie.geckolib.model.DefaultedItemGeoModel;
-import software.bernie.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.model.DefaultedItemGeoModel;
+import com.geckolib.renderer.GeoArmorRenderer;
 
-public class HorseLegsRenderer extends GeoArmorRenderer<HorseLegsItem> {
+public class HorseLegsRenderer extends GeoArmorRenderer<HorseLegsItem, HumanoidRenderState> {
     public HorseLegsRenderer() {
-        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "armor/horse_legs")));
+        super(new DefaultedItemGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "armor/horse_legs")));
     }
 }

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/jogo_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 11842884
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 921104
+      }
+    ]
+  }
+}

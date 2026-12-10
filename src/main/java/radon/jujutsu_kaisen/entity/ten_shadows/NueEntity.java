@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -25,8 +26,9 @@ import radon.jujutsu_kaisen.entity.IControllableFlyingRide;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.List;
 
@@ -52,12 +54,12 @@ public class NueEntity extends TenShadowsSummon implements PlayerRideable, ICont
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
 
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl<>(this, 20, true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -112,26 +114,25 @@ public class NueEntity extends TenShadowsSummon implements PlayerRideable, ICont
         FlyingPathNavigation navigation = new FlyingPathNavigation(this, pLevel);
         navigation.setCanOpenDoors(false);
         navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
+        navigation.getNodeEvaluator().setCanPassDoors(true);
         return navigation;
     }
 
-    private PlayState flyIdlePredicate(AnimationState<NueEntity> animationState) {
+    private PlayState flyIdlePredicate(AnimationTest<NueEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(FLY);
         }
         return animationState.setAndContinue(IDLE);
     }
 
-    private PlayState swingPredicate(AnimationState<NueEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<NueEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState feetPredicate(AnimationState<NueEntity> animationState) {
+    private PlayState feetPredicate(AnimationTest<NueEntity> animationState) {
         if (this.isVehicle()) {
             return animationState.setAndContinue(GRAB_FEET);
         }
@@ -140,9 +141,9 @@ public class NueEntity extends TenShadowsSummon implements PlayerRideable, ICont
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Fly/Idle", 5, this::flyIdlePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Feet", this::feetPredicate));
+        controllerRegistrar.add(new AnimationController<>("Fly/Idle", 5, this::flyIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Feet", this::feetPredicate));
     }
 
     @Override
@@ -195,8 +196,8 @@ public class NueEntity extends TenShadowsSummon implements PlayerRideable, ICont
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
-        AABB bounds = super.makeBoundingBox();
+    protected @NotNull AABB makeBoundingBox(Vec3 position) {
+        AABB bounds = super.makeBoundingBox(position);
 
         LivingEntity passenger = this.getControllingPassenger();
 

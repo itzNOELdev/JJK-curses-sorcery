@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.data.mission.level;
 
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -89,7 +91,7 @@ public class MissionLevelData implements IMissionLevelData {
 
                 if (entity == null) continue;
 
-                entity.sendSystemMessage(Component.literal("Completed mission!"));
+                if (entity instanceof ServerPlayer recipient) recipient.sendSystemMessage(Component.literal("Completed mission!"));
 
                 IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -113,7 +115,7 @@ public class MissionLevelData implements IMissionLevelData {
     public void register(MissionType type, MissionGrade grade, BlockPos pos) {
         this.missions.add(new Mission(this.level.dimension(), type, grade, pos));
 
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             PacketDistributor.sendToAllPlayers(new SyncMissionLevelDataS2CPacket(this.level.dimension(),
                     this.serializeNBT(this.level.registryAccess())));
         }
@@ -167,7 +169,7 @@ public class MissionLevelData implements IMissionLevelData {
         for (Map.Entry<Mission, UUID> entry : this.taken.entrySet()) {
             CompoundTag data = new CompoundTag();
             data.put("mission", entry.getKey().serializeNBT());
-            data.putUUID("identifier", entry.getValue());
+            data.store("identifier", UUIDUtil.CODEC, entry.getValue());
             takenTag.add(data);
         }
         nbt.put("taken", takenTag);
@@ -179,13 +181,13 @@ public class MissionLevelData implements IMissionLevelData {
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, @NotNull CompoundTag nbt) {
         this.missions.clear();
 
-        for (Tag tag : nbt.getList("missions", Tag.TAG_COMPOUND)) {
+        for (Tag tag : nbt.getListOrEmpty("missions")) {
             this.missions.add(new Mission((CompoundTag) tag));
         }
 
-        for (Tag tag : nbt.getList("taken", Tag.TAG_COMPOUND)) {
+        for (Tag tag : nbt.getListOrEmpty("taken")) {
             CompoundTag data = (CompoundTag) tag;
-            this.taken.put(new Mission(data.getCompound("mission")), data.getUUID("identifier"));
+            this.taken.put(new Mission(data.getCompoundOrEmpty("mission")), data.read("identifier", UUIDUtil.CODEC).orElseThrow());
         }
     }
 }

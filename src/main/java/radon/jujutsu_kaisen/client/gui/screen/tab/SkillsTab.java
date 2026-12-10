@@ -1,9 +1,8 @@
 package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Items;
@@ -61,7 +60,7 @@ public class SkillsTab extends JJKTab {
     }
 
     @Override
-    public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void drawContents(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         super.drawContents(pGuiGraphics, pX, pY);
 
         if (this.minecraft.player == null) return;
@@ -78,29 +77,28 @@ public class SkillsTab extends JJKTab {
 
         ISorcererData data = cap.getSorcererData();
 
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.skills.max_level", JujutsuKaisen.MOD_ID),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.skills.max_level", JujutsuKaisen.MOD_ID),
                         SorcererUtil.getMaximumSkillLevel(data.getExperience())), xOffset, yOffset, 16766720, true);
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.skills.points", JujutsuKaisen.MOD_ID),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.skills.points", JujutsuKaisen.MOD_ID),
                         data.getSkillPoints()), xOffset, yOffset + this.minecraft.font.lineHeight + 2, 16777215, true);
     }
 
     @Override
-    protected void drawCustom(GuiGraphics graphics, int x, int y) {
+    protected void drawCustom(GuiGraphicsExtractor graphics, int x, int y) {
         for (SkillWidget skill : this.children.values()) {
             skill.draw(graphics, x, y);
         }
     }
 
     @Override
-    public void drawTooltips(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, int pOffsetX, int pOffsetY) {
+    public void drawTooltips(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, int pOffsetX, int pOffsetY) {
         super.drawTooltips(pGuiGraphics, pMouseX, pMouseY, pOffsetX, pOffsetY);
 
-        pGuiGraphics.pose().pushPose();
-        pGuiGraphics.pose().translate((float) (pOffsetX + 9), (float) (pOffsetY + 18), 400.0F);
-        RenderSystem.enableDepthTest();
+        pGuiGraphics.pose().pushMatrix();
+        pGuiGraphics.pose().translate((float) (pOffsetX + 9), (float) (pOffsetY + 18));
 
-        pGuiGraphics.pose().pushPose();
-        pGuiGraphics.pose().translate(0.0D, 0.0D, -200.0D);
+        pGuiGraphics.pose().pushMatrix();
+        pGuiGraphics.nextStratum();
         pGuiGraphics.fill(0, 0, JujutsuScreen.WINDOW_INSIDE_WIDTH, JujutsuScreen.WINDOW_INSIDE_HEIGHT, Mth.floor(this.fade * 255.0F) << 24);
         boolean hovered = false;
         int i = Mth.floor(this.scrollX);
@@ -115,15 +113,14 @@ public class SkillsTab extends JJKTab {
                 }
             }
         }
-        pGuiGraphics.pose().popPose();
+        pGuiGraphics.pose().popMatrix();
 
         if (hovered) {
             this.fade = Mth.clamp(this.fade + 0.02F, 0.0F, 0.3F);
         } else {
             this.fade = Mth.clamp(this.fade - 0.04F, 0.0F, 1.0F);
         }
-        RenderSystem.disableDepthTest();
-        pGuiGraphics.pose().popPose();
+        pGuiGraphics.pose().popMatrix();
     }
 
     public void addSkill(Skill skill, float x, float y) {

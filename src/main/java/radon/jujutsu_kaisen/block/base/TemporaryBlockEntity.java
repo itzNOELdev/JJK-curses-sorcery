@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.block.base;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -8,6 +10,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -58,7 +62,7 @@ public class TemporaryBlockEntity extends BlockEntity implements ITemporaryBlock
                     BlockEntity be = this.level.getBlockEntity(this.getBlockPos());
 
                     if (be != null) {
-                        be.loadWithComponents(this.saved, this.level.registryAccess());
+                        be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, this.level.registryAccess(), this.saved));
                         be.setChanged();
                     }
                 }
@@ -98,28 +102,26 @@ public class TemporaryBlockEntity extends BlockEntity implements ITemporaryBlock
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(pTag, pRegistries);
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
 
         if (this.original != null) {
-            pTag.put("original", NbtUtils.writeBlockState(this.original));
+            output.store("original", CompoundTag.CODEC, NbtUtils.writeBlockState(this.original));
         } else if (this.deferred != null) {
-            pTag.put("original", this.deferred);
-        } else if (this.deferred != null) {
-            pTag.put("original", this.deferred);
+            output.store("original", CompoundTag.CODEC, this.deferred);
         }
 
         if (this.saved != null) {
-            pTag.put("saved", this.saved);
+            output.store("saved", CompoundTag.CODEC, this.saved);
         }
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
 
         this.original = null;
-        this.deferred = pTag.contains("original") ? pTag.getCompound("original") : null;
-        this.saved = pTag.contains("saved") ? pTag.getCompound("saved") : null;
+        this.deferred = input.read("original", CompoundTag.CODEC).orElse(null);
+        this.saved = input.read("saved", CompoundTag.CODEC).orElse(null);
     }
 }

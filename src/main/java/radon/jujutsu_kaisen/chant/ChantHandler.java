@@ -33,7 +33,7 @@ public class ChantHandler {
     }
 
     public static float getChant(LivingEntity owner, Ability ability) {
-        List<String> messages = owner.level().isClientSide ? ClientChantHandler.getMessages() : ServerChantHandler.getMessages(owner);
+        List<String> messages = owner.level().isClientSide() ? ClientChantHandler.getMessages() : ServerChantHandler.getMessages(owner);
 
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -68,7 +68,7 @@ public class ChantHandler {
 
     @Nullable
     public static String next(LivingEntity owner) {
-        List<String> messages = owner.level().isClientSide ? ClientChantHandler.getMessages() : ServerChantHandler.getMessages(owner);
+        List<String> messages = owner.level().isClientSide() ? ClientChantHandler.getMessages() : ServerChantHandler.getMessages(owner);
 
         if (messages.isEmpty()) return null;
 

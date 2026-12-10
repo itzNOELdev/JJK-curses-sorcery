@@ -1,33 +1,32 @@
 package radon.jujutsu_kaisen.world.gen.feature;
 
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
-public class SpawnDagon extends Feature<NoneFeatureConfiguration> {
-    public SpawnDagon(Codec<NoneFeatureConfiguration> pCodec) {
-        super(pCodec);
+public class SpawnDagon implements Feature {
+    public static final MapCodec<SpawnDagon> CODEC = MapCodec.unit(SpawnDagon::new);
+
+    @Override
+    public MapCodec<SpawnDagon> codec() {
+        return CODEC;
     }
 
     @Override
-    public boolean place(@NotNull FeaturePlaceContext<NoneFeatureConfiguration> pContext) {
-        WorldGenLevel level = pContext.level();
-        RandomSource random = pContext.random();
-        BlockPos pos = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, pContext.origin());
+    public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        BlockPos pos = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, origin);
 
         if (JJKFeatures.isFarEnoughFromSpawn(level, pos)) {
             if (random.nextInt(ConfigHolder.SERVER.disasterCurseRarity.get() + 1) == 0) {
-                JJKEntities.DAGON.get().spawn(level.getLevel(), pos, MobSpawnType.SPAWNER);
+                JJKEntities.DAGON.get().spawn(level.getLevel(), pos, EntitySpawnReason.SPAWNER);
             }
         }
         return true;

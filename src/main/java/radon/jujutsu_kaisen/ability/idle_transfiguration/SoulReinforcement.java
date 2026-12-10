@@ -68,7 +68,7 @@ public class SoulReinforcement extends Ability implements IToggled {
         public static void onLivingDamage(JJKDamageEvent.BeforeHealth event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 

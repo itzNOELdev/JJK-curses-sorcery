@@ -16,7 +16,7 @@ import radon.jujutsu_kaisen.entity.projectile.JujutsuProjectile;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.sound.JJKSounds;
 
-public class HollowPurpleExplosion extends JujutsuProjectile {
+public class HollowPurpleExplosion extends JujutsuProjectile implements IUnculledEntity {
     public static final int DURATION = 3 * 20;
     private static final float EXPLOSIVE_POWER = 5.0F;
     private static final float MAX_EXPLOSION = 20.0F;
@@ -24,7 +24,6 @@ public class HollowPurpleExplosion extends JujutsuProjectile {
     public HollowPurpleExplosion(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public HollowPurpleExplosion(LivingEntity owner, float power, Vec3 pos) {
@@ -58,7 +57,7 @@ public class HollowPurpleExplosion extends JujutsuProjectile {
 
         this.refreshDimensions();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (this.getTime() >= DURATION) {
             this.discard();

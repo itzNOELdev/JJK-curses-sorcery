@@ -18,9 +18,9 @@ public class ShiningSeaOfFlowers extends DomainExpansion implements IClosedDomai
     public void onHitLiving(DomainExpansionEntity domain, LivingEntity owner, LivingEntity entity, boolean instant) {
         super.onHitLiving(domain, owner, entity, instant);
 
-        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Math.round(10 * 20 * (instant ? 0.5F : 1.0F)),
+        entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Math.round(10 * 20 * (instant ? 0.5F : 1.0F)),
                 4, false, false, false));
-        entity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, Math.round(10 * 20 * (instant ? 0.5F : 1.0F)),
+        entity.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, Math.round(10 * 20 * (instant ? 0.5F : 1.0F)),
                 4, false, false, false));
         entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.round(10 * 20 * (instant ? 0.5F : 1.0F)),
                 4, false, false, false));

@@ -1,9 +1,10 @@
 package radon.jujutsu_kaisen.data.curse_manipulation;
 
 
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
@@ -107,6 +108,11 @@ public class CurseManipulationData implements ICurseManipulationData {
     }
 
     @Override
+    public HolderLookup.Provider serializationRegistries() {
+        return this.owner.registryAccess();
+    }
+
+    @Override
     public CompoundTag serializeNBT(HolderLookup.@NotNull Provider provider) {
         CompoundTag nbt = new CompoundTag();
 
@@ -135,18 +141,18 @@ public class CurseManipulationData implements ICurseManipulationData {
     @Override
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
         if (nbt.contains("current_absorbed")) {
-            this.currentAbsorbed = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("current_absorbed")));
+            this.currentAbsorbed = JJKCursedTechniques.getValue(Identifier.parse(nbt.getStringOr("current_absorbed", "")));
         }
 
         this.absorbed.clear();
 
-        for (Tag tag : nbt.getList("absorbed", Tag.TAG_STRING)) {
-            this.absorbed.add(JJKCursedTechniques.getValue(ResourceLocation.parse(tag.getAsString())));
+        for (Tag tag : nbt.getListOrEmpty("absorbed")) {
+            this.absorbed.add(JJKCursedTechniques.getValue(Identifier.parse(tag.asString().orElseThrow())));
         }
 
         this.curses.clear();
 
-        for (Tag tag : nbt.getList("curses", Tag.TAG_COMPOUND)) {
+        for (Tag tag : nbt.getListOrEmpty("curses")) {
             this.curses.add(AbsorbedCurse.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag).getOrThrow());
         }
     }

@@ -47,12 +47,12 @@ public class CursedEnergyBlastEntity extends JujutsuProjectile {
             return;
         }
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
 
         for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, this.getBoundingBox())) {
-            if (!entity.hurt(JJKDamageSources.jujutsuAttack(owner, JJKAbilities.CURSED_ENERGY_BLAST.get()), DAMAGE * this.getPower()))
+            if (!EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, JJKAbilities.CURSED_ENERGY_BLAST.get()), DAMAGE * this.getPower()))
                 continue;
 
             entity.setRemainingFireTicks(5 * 20);

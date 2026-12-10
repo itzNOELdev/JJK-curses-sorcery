@@ -57,7 +57,7 @@ public class VeilActivate extends Ability {
 
             if (owner.level().getBlockEntity(pos) instanceof VeilRodBlockEntity be) {
                 if (be.getOwnerUUID() != null && be.getOwnerUUID().equals(owner.getUUID())) {
-                    VeilEntity veil = new VeilEntity(owner, pos.getCenter(), be.getRadius(), be.getModifiers(), pos);
+                    VeilEntity veil = new VeilEntity(owner, Vec3.atCenterOf(pos), be.getRadius(), be.getModifiers(), pos);
                     owner.level().addFreshEntity(veil);
                     return;
                 }

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.data.ten_shadows;
 
 
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -10,7 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -34,8 +35,8 @@ import radon.jujutsu_kaisen.entity.ten_shadows.WheelEntity;
 import java.util.*;
 
 public class TenShadowsData implements ITenShadowsData {
-    private final Set<ResourceLocation> tamed;
-    private final Set<ResourceLocation> dead;
+    private final Set<Identifier> tamed;
+    private final Set<Identifier> dead;
     private final List<ItemStack> shadowInventory;
     private final Map<Adaptation, Integer> adapted;
     private final Map<Adaptation, Integer> adapting;
@@ -106,12 +107,12 @@ public class TenShadowsData implements ITenShadowsData {
     }
 
     @Override
-    public Set<ResourceLocation> getTamed() {
+    public Set<Identifier> getTamed() {
         return this.tamed;
     }
 
     @Override
-    public void setTamed(Set<ResourceLocation> tamed) {
+    public void setTamed(Set<Identifier> tamed) {
         this.tamed.clear();
         this.tamed.addAll(tamed);
     }
@@ -122,12 +123,12 @@ public class TenShadowsData implements ITenShadowsData {
     }
 
     @Override
-    public Set<ResourceLocation> getDead() {
+    public Set<Identifier> getDead() {
         return this.dead;
     }
 
     @Override
-    public void setDead(Set<ResourceLocation> dead) {
+    public void setDead(Set<Identifier> dead) {
         this.dead.clear();
         this.dead.addAll(dead);
     }
@@ -188,7 +189,7 @@ public class TenShadowsData implements ITenShadowsData {
 
     private Adaptation getAdaptation(DamageSource source) {
         RegistryAccess registry = this.owner.registryAccess();
-        Registry<DamageType> types = registry.registryOrThrow(Registries.DAMAGE_TYPE);
+        Registry<DamageType> types = registry.lookupOrThrow(Registries.DAMAGE_TYPE);
         return new Adaptation(types.getKey(source.type()),
                 source instanceof JJKDamageSources.JujutsuDamageSource cap ? cap.getAbility() : null);
     }
@@ -212,11 +213,11 @@ public class TenShadowsData implements ITenShadowsData {
     @Override
     public Adaptation.Type getAdaptationType(Adaptation adaptation) {
         RegistryAccess registry = this.owner.registryAccess();
-        Registry<DamageType> types = registry.registryOrThrow(Registries.DAMAGE_TYPE);
+        Registry<DamageType> types = registry.lookupOrThrow(Registries.DAMAGE_TYPE);
 
-        DamageType type = types.get(adaptation.getKey());
+        DamageType type = types.getValue(adaptation.getKey());
 
-        if (type == types.get(DamageTypes.MOB_ATTACK) || type == types.get(DamageTypes.PLAYER_ATTACK)) {
+        if (type == types.getValue(DamageTypes.MOB_ATTACK) || type == types.getValue(DamageTypes.PLAYER_ATTACK)) {
             return Adaptation.Type.COUNTER;
         }
         return Adaptation.Type.DAMAGE;
@@ -295,7 +296,7 @@ public class TenShadowsData implements ITenShadowsData {
         if (this.isAdaptedTo(source)) return;
 
         RegistryAccess registry = this.owner.registryAccess();
-        Registry<DamageType> types = registry.registryOrThrow(Registries.DAMAGE_TYPE);
+        Registry<DamageType> types = registry.lookupOrThrow(Registries.DAMAGE_TYPE);
 
         Adaptation adaptation = new Adaptation(types.getKey(source.type()), null);
 
@@ -310,7 +311,7 @@ public class TenShadowsData implements ITenShadowsData {
 
     @Override
     public void tryAdapt(Ability ability) {
-        Adaptation adaptation = new Adaptation(JJKDamageSources.JUJUTSU.location(), ability);
+        Adaptation adaptation = new Adaptation(JJKDamageSources.JUJUTSU.identifier(), ability);
 
         if (this.isAdaptedTo(ability) && (!(ability instanceof IAdditionalAdaptation additional) || this.adapted.get(adaptation) >= additional.getAdditional() + 1))
             return;
@@ -325,19 +326,24 @@ public class TenShadowsData implements ITenShadowsData {
     }
 
     @Override
+    public HolderLookup.Provider serializationRegistries() {
+        return this.owner.registryAccess();
+    }
+
+    @Override
     public CompoundTag serializeNBT(HolderLookup.@NotNull Provider provider) {
         CompoundTag nbt = new CompoundTag();
 
         ListTag tamedTag = new ListTag();
 
-        for (ResourceLocation key : this.tamed) {
+        for (Identifier key : this.tamed) {
             tamedTag.add(StringTag.valueOf(key.toString()));
         }
         nbt.put("tamed", tamedTag);
 
         ListTag deadTag = new ListTag();
 
-        for (ResourceLocation key : this.dead) {
+        for (Identifier key : this.dead) {
             deadTag.add(StringTag.valueOf(key.toString()));
         }
         nbt.put("dead", deadTag);
@@ -355,7 +361,7 @@ public class TenShadowsData implements ITenShadowsData {
         ListTag shadowInventoryTag = new ListTag();
 
         for (ItemStack stack : this.shadowInventory) {
-            shadowInventoryTag.add(stack.save(provider, new CompoundTag()));
+            shadowInventoryTag.add(ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow());
         }
         nbt.put("shadow_inventory", shadowInventoryTag);
 
@@ -366,27 +372,27 @@ public class TenShadowsData implements ITenShadowsData {
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
         this.tamed.clear();
 
-        for (Tag tag : nbt.getList("tamed", Tag.TAG_STRING)) {
-            this.tamed.add(ResourceLocation.parse(tag.getAsString()));
+        for (Tag tag : nbt.getListOrEmpty("tamed")) {
+            this.tamed.add(Identifier.parse(tag.asString().orElseThrow()));
         }
 
         this.dead.clear();
 
-        for (Tag tag : nbt.getList("dead", Tag.TAG_STRING)) {
-            this.dead.add(ResourceLocation.parse(tag.getAsString()));
+        for (Tag tag : nbt.getListOrEmpty("dead")) {
+            this.dead.add(Identifier.parse(tag.asString().orElseThrow()));
         }
 
         this.adapted.clear();
 
-        for (Tag tag : nbt.getList("adapted", Tag.TAG_COMPOUND)) {
+        for (Tag tag : nbt.getListOrEmpty("adapted")) {
             CompoundTag DATA = (CompoundTag) tag;
-            this.adapted.put(new Adaptation(DATA.getCompound("adaptation")), DATA.getInt("stage"));
+            this.adapted.put(new Adaptation(DATA.getCompoundOrEmpty("adaptation")), DATA.getIntOr("stage", 0));
         }
 
         this.shadowInventory.clear();
 
-        for (Tag key : nbt.getList("shadow_inventory", Tag.TAG_COMPOUND)) {
-            this.shadowInventory.add(ItemStack.parse(provider, key).orElseThrow());
+        for (Tag key : nbt.getListOrEmpty("shadow_inventory")) {
+            this.shadowInventory.add(ItemStack.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), key).result().orElseThrow());
         }
     }
 }

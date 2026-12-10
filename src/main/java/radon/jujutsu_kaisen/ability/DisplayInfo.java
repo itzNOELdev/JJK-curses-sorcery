@@ -1,20 +1,20 @@
 package radon.jujutsu_kaisen.ability;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class DisplayInfo {
-    private final ResourceLocation icon;
+    private final Identifier icon;
     private final float x;
     private final float y;
 
-    public DisplayInfo(ResourceLocation icon, float x, float y) {
+    public DisplayInfo(Identifier icon, float x, float y) {
         this.icon = icon;
         this.x = x;
         this.y = y;
     }
 
-    public ResourceLocation getIcon() {
+    public Identifier getIcon() {
         return this.icon;
     }
 

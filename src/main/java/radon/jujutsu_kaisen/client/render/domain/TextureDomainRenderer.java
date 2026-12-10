@@ -1,24 +1,16 @@
 package radon.jujutsu_kaisen.client.render.domain;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
-import org.joml.Matrix4f;
-import radon.jujutsu_kaisen.client.util.RenderUtil;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import radon.jujutsu_kaisen.client.JJKShaders;
 
 public abstract class TextureDomainRenderer extends DomainRenderer {
     @Override
-    public final void render(Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
-        RenderSystem.setShaderTexture(0, this.getTexture());
-
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-
-        super.render(modelViewMatrix, projectionMatrix);
+    protected final java.util.function.Consumer<RenderPass> prepareBackground() {
+        var texture = Minecraft.getInstance().getTextureManager().getTexture(this.getTexture());
+        return pass -> draw(pass, JJKShaders.DOMAIN_TEXTURE, texture);
     }
 
-    protected abstract ResourceLocation getTexture();
+    protected abstract Identifier getTexture();
 }

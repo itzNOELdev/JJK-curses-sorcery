@@ -17,7 +17,7 @@ import radon.jujutsu_kaisen.network.codec.JJKByteBufCodecs;
 public record EmittingLightningParticleOptions(Vector3f color, Vec3 direction, float scalar, int lifetime) implements ParticleOptions {
     public static final MapCodec<EmittingLightningParticleOptions> CODEC = RecordCodecBuilder.mapCodec(
             builder -> builder.group(
-                            ExtraCodecs.VECTOR3F.fieldOf("color").forGetter(options -> options.color),
+                            ExtraCodecs.VECTOR3F.xmap(Vector3f::new, value -> value).fieldOf("color").forGetter(options -> options.color),
                             Vec3.CODEC.fieldOf("direction").forGetter(options -> options.direction),
                             Codec.FLOAT.fieldOf("scalar").forGetter(options -> options.scalar),
                             Codec.INT.fieldOf("lifetime").forGetter(options -> options.lifetime)
@@ -25,7 +25,7 @@ public record EmittingLightningParticleOptions(Vector3f color, Vec3 direction, f
                     .apply(builder, EmittingLightningParticleOptions::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, EmittingLightningParticleOptions> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VECTOR3F,
+            JJKByteBufCodecs.VECTOR3F,
             EmittingLightningParticleOptions::color,
             JJKByteBufCodecs.VEC3,
             EmittingLightningParticleOptions::direction,

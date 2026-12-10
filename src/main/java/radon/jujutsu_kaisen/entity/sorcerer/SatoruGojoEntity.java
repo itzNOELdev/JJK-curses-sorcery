@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.sorcerer;
 
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -66,8 +67,8 @@ public class SatoruGojoEntity extends SorcererEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity target = this.getTarget();
 

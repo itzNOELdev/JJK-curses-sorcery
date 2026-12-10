@@ -19,11 +19,11 @@ import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 public class AddAdditionalCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(Commands.literal("jjkaddadditional")
-                .requires((player) -> player.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("entity", EntityArgument.entity()).then(Commands.argument("technique", CursedTechniqueArgument.cursedTechnique())
                         .executes(ctx -> addAdditional(EntityArgument.getEntity(ctx, "entity"), CursedTechniqueArgument.getTechnique(ctx, "technique"))))));
 
-        dispatcher.register(Commands.literal("jjkaddadditional").requires((player) -> player.hasPermission(2)).redirect(node));
+        dispatcher.register(Commands.literal("jjkaddadditional").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).redirect(node));
     }
 
     public static int addAdditional(Entity entity, CursedTechnique technique) {

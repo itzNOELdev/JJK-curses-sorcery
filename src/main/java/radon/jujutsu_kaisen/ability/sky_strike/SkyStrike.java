@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.sky_strike;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,7 +46,7 @@ public class SkyStrike extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         HitResult hit = this.getTarget(owner);
 

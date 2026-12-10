@@ -1,15 +1,20 @@
 package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
+import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
 import java.util.ArrayList;
@@ -44,7 +49,7 @@ public abstract class RadialScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
 
     }
 
@@ -83,54 +88,58 @@ public abstract class RadialScreen extends Screen {
     }
 
     public List<? extends DisplayItem> getCurrent() {
-        return this.pages.get(page);
+        return this.pages.isEmpty() ? List.of() : this.pages.get(page);
     }
 
     protected abstract List<? extends DisplayItem> getItems();
 
-    private void drawSlot(PoseStack poseStack, BufferBuilder buffer, float centerX, float centerY, float start, float end, int color) {
-        float angle = end - start;
-        float precision = 2.5F / 360.0F;
-        int sections = Math.max(1, Mth.ceil(angle / precision));
+    private record Sector(Matrix3x2f pose, float centerX, float centerY, float start, float end, int color,
+                          @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds)
+            implements GuiElementRenderState {
+        @Override
+        public RenderPipeline pipeline() {
+            return RenderPipelines.GUI;
+        }
 
-        angle = end - start;
+        @Override
+        public TextureSetup textureSetup() {
+            return TextureSetup.noTexture();
+        }
 
-        int r = (color >> 16) & 0xFF;
-        int g = (color >> 8) & 0xFF;
-        int b = color & 0xFF;
-        int a = (color >> 24) & 0xFF;
+        @Override
+        public void buildVertices(VertexConsumer vertices) {
+            float angle = end - start;
+            int sections = Math.max(1, Mth.ceil(angle / (2.5F / 360.0F)));
+            float step = angle / sections;
 
-        float slice = angle / sections;
+            for (int i = 0; i < sections; i++) {
+                float first = start + i * step;
+                float second = start + (i + 1) * step;
+                appendVertex(vertices, first, RADIUS_OUT);
+                appendVertex(vertices, first, RADIUS_IN);
+                appendVertex(vertices, second, RADIUS_IN);
+                appendVertex(vertices, second, RADIUS_OUT);
+            }
+        }
 
-        for (int i = 0; i < sections; i++) {
-            float angle1 = start + i * slice;
-            float angle2 = start + (i + 1) * slice;
-
-            float x1 = centerX + RADIUS_IN * (float) Math.cos(angle1);
-            float y1 = centerY + RADIUS_IN * (float) Math.sin(angle1);
-            float x2 = centerX + RADIUS_OUT * (float) Math.cos(angle1);
-            float y2 = centerY + RADIUS_OUT * (float) Math.sin(angle1);
-            float x3 = centerX + RADIUS_OUT * (float) Math.cos(angle2);
-            float y3 = centerY + RADIUS_OUT * (float) Math.sin(angle2);
-            float x4 = centerX + RADIUS_IN * (float) Math.cos(angle2);
-            float y4 = centerY + RADIUS_IN * (float) Math.sin(angle2);
-
-            Matrix4f matrix4f = poseStack.last().pose();
-            buffer.addVertex(matrix4f, x2, y2, 0.0F).setColor(r, g, b, a);
-            buffer.addVertex(matrix4f, x1, y1, 0.0F).setColor(r, g, b, a);
-            buffer.addVertex(matrix4f, x4, y4, 0.0F).setColor(r, g, b, a);
-            buffer.addVertex(matrix4f, x3, y3, 0.0F).setColor(r, g, b, a);
+        private void appendVertex(VertexConsumer vertices, float angle, float radius) {
+            float x = centerX + radius * (float) Math.cos(angle);
+            float y = centerY + radius * (float) Math.sin(angle);
+            vertices.addVertexWith2DPose(pose, x, y).setColor(color);
         }
     }
 
     @Override
-    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double pMouseX = event.x();
+        double pMouseY = event.y();
+        int pButton = event.button();
         this.hovered = this.getHoveredSlot(pMouseX, pMouseY);
         if (this.hovered >= 0 && this.hovered < this.getCurrent().size()) {
             DisplayItem item = this.getCurrent().get(this.hovered);
             item.mouseClicked(pButton);
         }
-        return super.mouseClicked(pMouseX, pMouseY, pButton);
+        return super.mouseClicked(event, doubleClick);
     }
 
     protected boolean isActive(DisplayItem item) {
@@ -138,22 +147,20 @@ public abstract class RadialScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTicks);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
+        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTicks);
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
         this.hovered = this.getHoveredSlot(pMouseX, pMouseY);
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        pGuiGraphics.pose().pushPose();
-
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Matrix3x2f pose = new Matrix3x2f(pGuiGraphics.pose());
+        ScreenRectangle scissor = pGuiGraphics.peekScissorStack();
+        ScreenRectangle bounds = new ScreenRectangle(centerX - RADIUS_OUT, centerY - RADIUS_OUT,
+                2 * RADIUS_OUT, 2 * RADIUS_OUT).transformMaxBounds(pose);
+        if (scissor != null) {
+            bounds = bounds.intersection(scissor);
+        }
 
         for (int i = 0; i < this.getCurrent().size(); i++) {
             float start = this.getAngleFor(i - 0.5F);
@@ -170,15 +177,9 @@ public abstract class RadialScreen extends Screen {
             } else {
                 color = this.hovered == i ? white : black;
             }
-            this.drawSlot(pGuiGraphics.pose(), buffer, centerX, centerY, start, end, color);
+            pGuiGraphics.submitGuiElementRenderState(
+                    new Sector(pose, centerX, centerY, start, end, color, scissor, bounds));
         }
-
-        MeshData mesh = buffer.build();
-        if (mesh != null) {
-            BufferUploader.drawWithShader(mesh);
-        }
-        RenderSystem.disableBlend();
-        pGuiGraphics.pose().popPose();
 
         if (this.pages.size() > 1) {
             if (this.pages.size() - 1 > page) {
@@ -187,7 +188,7 @@ public abstract class RadialScreen extends Screen {
                 int x = centerX + RADIUS_OUT + 20;
                 int y = centerY - this.font.lineHeight;
 
-                pGuiGraphics.drawCenteredString(this.font, symbol, x, y, 0xFFFFFF);
+                pGuiGraphics.centeredText(this.font, symbol, x, y, 0xFFFFFFFF);
             }
             if (page > 0) {
                 String symbol = "<";
@@ -195,7 +196,7 @@ public abstract class RadialScreen extends Screen {
                 int x = centerX - RADIUS_OUT - 20;
                 int y = centerY - this.font.lineHeight;
 
-                pGuiGraphics.drawCenteredString(this.font, symbol, x, y, 0xFFFFFF);
+                pGuiGraphics.centeredText(this.font, symbol, x, y, 0xFFFFFFFF);
             }
         }
 

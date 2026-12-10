@@ -1,6 +1,5 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "builtin/entity",
   "texture_size": [
     32,
     32
@@ -47,5 +46,8 @@
         0.65
       ]
     }
+  },
+  "textures": {
+    "particle": "jujutsu_kaisen:item/red_handle_katana"
   }
 }

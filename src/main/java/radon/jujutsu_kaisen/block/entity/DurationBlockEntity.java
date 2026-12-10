@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.block.entity;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -39,16 +41,16 @@ public class DurationBlockEntity extends TemporaryBlockEntity {
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(pTag, pRegistries);
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
 
-        pTag.putInt("duration", this.duration);
+        output.putInt("duration", this.duration);
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
 
-        this.duration = pTag.getInt("duration");
+        this.duration = input.getIntOr("duration", 0);
     }
 }

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,7 +32,7 @@ public class ForestWaveEntity extends JujutsuProjectile {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return true;
     }
 
@@ -39,16 +40,16 @@ public class ForestWaveEntity extends JujutsuProjectile {
     public void onAddedToLevel() {
         super.onAddedToLevel();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
 
         for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, this.getBoundingBox().inflate(1.0D))) {
-            if (!entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FOREST_WAVE.get()), DAMAGE * this.getPower()))
+            if (!EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FOREST_WAVE.get()), DAMAGE * this.getPower()))
                 continue;
 
             entity.setDeltaMovement(this.position().subtract(entity.position()).normalize().reverse());
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
 

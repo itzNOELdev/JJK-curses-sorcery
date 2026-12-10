@@ -1,18 +1,23 @@
 package radon.jujutsu_kaisen.item.cursed_tool;
 
 
+import radon.jujutsu_kaisen.client.render.item.DragonBoneRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
@@ -28,10 +33,11 @@ import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.item.CursedToolItem;
 import radon.jujutsu_kaisen.item.registry.JJKDataComponentTypes;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import radon.jujutsu_kaisen.util.EntityUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
@@ -42,8 +48,8 @@ public class DragonBoneItem extends CursedToolItem implements GeoItem {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public DragonBoneItem(Tier pTier, Properties pProperties) {
-        super(pTier, pProperties);
+    public DragonBoneItem(Properties pProperties) {
+        super(pProperties);
     }
 
     @Override
@@ -72,7 +78,7 @@ public class DragonBoneItem extends CursedToolItem implements GeoItem {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level pLevel, @NotNull Player pPlayer, @NotNull InteractionHand pUsedHand) {
+    public @NotNull InteractionResult use(@NotNull Level pLevel, @NotNull Player pPlayer, @NotNull InteractionHand pUsedHand) {
         IJujutsuCapability cap = pPlayer.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
         if (cap == null) return super.use(pLevel, pPlayer, pUsedHand);
@@ -94,9 +100,9 @@ public class DragonBoneItem extends CursedToolItem implements GeoItem {
             }
             entity.level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.MASTER, 1.0F, 1.0F);
 
-            entity.hurt(JJKDamageSources.jujutsuAttack(pPlayer, null), this.getDamage(stack) * data.getAbilityOutput() * charge);
+            EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(pPlayer, null), this.getDamage(stack) * data.getAbilityOutput() * charge);
 
-            pPlayer.swing(InteractionHand.MAIN_HAND);
+            pPlayer.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
             stack.remove(JJKDataComponentTypes.CURSED_ENERGY);
         }
@@ -104,11 +110,16 @@ public class DragonBoneItem extends CursedToolItem implements GeoItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, @NotNull List<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
-        super.appendHoverText(pStack, pContext, pTooltipComponents, pIsAdvanced);
+    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, TooltipDisplay display, @NotNull Consumer<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
+        super.appendHoverText(pStack, pContext, display, pTooltipComponents, pIsAdvanced);
 
-        pTooltipComponents.add(Component.translatable(String.format("%s.energy", this.getDescriptionId()),
+        pTooltipComponents.accept(Component.translatable(String.format("%s.energy", this.getDescriptionId()),
                 (pStack.getOrDefault(JJKDataComponentTypes.CURSED_ENERGY, 0.0F) / MAX_ENERGY) * 100));
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.itemRenderer(DragonBoneRenderer::new));
     }
 
     @Override

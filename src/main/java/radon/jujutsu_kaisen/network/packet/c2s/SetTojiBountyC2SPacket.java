@@ -5,7 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.entity.sorcerer.TojiFushiguroEntity;
 import radon.jujutsu_kaisen.menu.BountyMenu;
 
 public record SetTojiBountyC2SPacket(String target) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SetTojiBountyC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "set_toji_bounty_serverbound"));
+    public static final CustomPacketPayload.Type<SetTojiBountyC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "set_toji_bounty_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SetTojiBountyC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             SetTojiBountyC2SPacket::target,
@@ -32,7 +32,7 @@ public record SetTojiBountyC2SPacket(String target) implements CustomPacketPaylo
 
                 if (menu.charge()) {
                     TojiFushiguroEntity entity = menu.getEntity();
-                    ServerPlayer target = sender.server.getPlayerList().getPlayerByName(String.valueOf(this.target));
+                    ServerPlayer target = sender.level().getServer().getPlayerList().getPlayerByName(String.valueOf(this.target));
 
                     if (target != null && entity != null) {
                         entity.setBounty(sender, target);

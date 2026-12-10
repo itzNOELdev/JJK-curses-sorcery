@@ -31,16 +31,16 @@ public class Die extends CursedSpeech {
     public void run(LivingEntity owner) {
         super.run(owner);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         CursedSpeechUtil.attack(owner, entity -> {
             if (!(entity instanceof LivingEntity living)) return;
 
             if (owner.getMaxHealth() / living.getMaxHealth() >= 4) {
                 DamageSource source = JJKDamageSources.jujutsuAttack(owner, this);
-                living.hurt(source, EntityUtil.calculateDamage(source, living));
+                EntityUtil.hurt(living, source, EntityUtil.calculateDamage(source, living));
             } else {
-                living.hurt(JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner));
+                EntityUtil.hurt(living, JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner));
             }
 
             if (living instanceof Player player) {

@@ -2,36 +2,36 @@ package radon.jujutsu_kaisen.data.ten_shadows;
 
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 
 public class Adaptation {
-    private final ResourceLocation key;
+    private final Identifier key;
 
     @Nullable
     private Ability ability;
 
-    public Adaptation(ResourceLocation key) {
+    public Adaptation(Identifier key) {
         this.key = key;
     }
 
-    public Adaptation(ResourceLocation key, @Nullable Ability ability) {
+    public Adaptation(Identifier key, @Nullable Ability ability) {
         this(key);
 
         this.ability = ability;
     }
 
     public Adaptation(CompoundTag nbt) {
-        this.key = ResourceLocation.parse(nbt.getString("name"));
+        this.key = Identifier.parse(nbt.getStringOr("name", ""));
 
         if (nbt.contains("technique")) {
-            this.ability = JJKAbilities.getValue(ResourceLocation.parse(nbt.getString("technique")));
+            this.ability = JJKAbilities.getValue(Identifier.parse(nbt.getStringOr("technique", "")));
         }
     }
 
-    public ResourceLocation getKey() {
+    public Identifier getKey() {
         return this.key;
     }
 

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen;
 
 
+import net.minecraft.world.level.gamerules.GameRules;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,7 @@ import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.network.packet.s2c.CameraShakeS2CPacket;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.ParticleUtil;
+import radon.jujutsu_kaisen.util.EntityUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,9 +78,9 @@ public class ExplosionHandler {
         List<ExplosionData> remove = new ArrayList<>();
 
         for (ExplosionData explosion : explosions) {
-            if (level.dimension() != explosion.dimension) return;
+            if (level.dimension() != explosion.dimension) continue;
 
-            Explosion current = new Explosion(level, explosion.instigator, explosion.position.x, explosion.position.y, explosion.position.z,
+            ServerExplosion current = new ServerExplosion(level, explosion.instigator, explosion.source, explosion.calculator, explosion.position,
                     explosion.radius, explosion.fire, Explosion.BlockInteraction.DESTROY);
 
             float diameter = explosion.radius * 2.0F;
@@ -103,7 +105,7 @@ public class ExplosionHandler {
                         Mth.floor(explosion.position.x + diameter + 1.0F),
                         Mth.floor(explosion.position.y + diameter + 1.0F),
                         Mth.floor(explosion.position.z + diameter + 1.0F)));
-                EventHooks.onExplosionDetonate(level, current, entities, diameter);
+                EventHooks.onExplosionDetonate(level, current, entities, new ArrayList<>());
 
                 for (Entity entity : entities) {
                     if (!(explosion.source instanceof JJKDamageSources.JujutsuDamageSource) && entity == explosion.instigator)
@@ -127,8 +129,8 @@ public class ExplosionHandler {
                     d9 /= d13;
 
                     if (explosion.calculator.shouldDamageEntity(current, entity)) {
-                        float amount = explosion.calculator.getEntityDamageAmount(current, entity);
-                        entity.hurt(explosion.source, amount * explosion.output);
+                        float amount = explosion.calculator.getEntityDamageAmount(current, entity, ServerExplosion.getSeenPercent(current.center(), entity));
+                        EntityUtil.hurt(entity, explosion.source, amount * explosion.output);
                     }
 
                     double d10;
@@ -147,7 +149,7 @@ public class ExplosionHandler {
                 }
             }
 
-            if (explosion.instigator instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (explosion.instigator instanceof Player || level.getGameRules().get(GameRules.MOB_GRIEFING)) {
                 ObjectArrayList<Pair<ItemStack, BlockPos>> drops = new ObjectArrayList<>();
 
                 float radius = Math.min(explosion.radius, explosion.radius * (0.5F + ((float) explosion.age / explosion.duration)));
@@ -168,7 +170,7 @@ public class ExplosionHandler {
 
                             if (distance <= radius * radius) {
                                 BlockPos pos = new BlockPos(x, y, z);
-                                Vec3 center = pos.getCenter();
+                                Vec3 center = Vec3.atCenterOf(pos);
 
                                 if (!VeilHandler.canDestroy(explosion.instigator, level, center.x, center.y, center.z)) {
                                     continue;
@@ -210,7 +212,7 @@ public class ExplosionHandler {
 
                                         if (explosion.fire) {
                                             if (HelperMethods.RANDOM.nextInt(3) == 0 && level.getBlockState(pos).isAir() &&
-                                                    level.getBlockState(pos.below()).isSolidRender(level, pos.below())) {
+                                                    level.getBlockState(pos.below()).isSolidRender()) {
                                                 level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
                                             }
                                         }

@@ -177,7 +177,7 @@ public class SorcererGoal extends Goal {
                 AbsorbedCurse absorbed = stack.get(JJKDataComponentTypes.ABSORBED_CURSE);
 
                 if (absorbed != null) {
-                    this.mob.playSound(this.mob.getEatingSound(stack), 1.0F, 1.0F + (HelperMethods.RANDOM.nextFloat() - HelperMethods.RANDOM.nextFloat()) * 0.4F);
+                    this.mob.playSound(stack.getOrDefault(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.DEFAULT_FOOD).sound().value(), 1.0F, 1.0F + (HelperMethods.RANDOM.nextFloat() - HelperMethods.RANDOM.nextFloat()) * 0.4F);
                     ownerCurseManipulationData.addCurse(absorbed);
                     this.mob.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 }

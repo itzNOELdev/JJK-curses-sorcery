@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.sound;
 
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -12,43 +12,43 @@ public class JJKSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, JujutsuKaisen.MOD_ID);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SLASH = SOUNDS.register("slash", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "slash")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "slash")));
     public static DeferredHolder<SoundEvent, SoundEvent> WHEEL = SOUNDS.register("wheel", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wheel")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wheel")));
     public static DeferredHolder<SoundEvent, SoundEvent> WOLF_HOWLING = SOUNDS.register("wolf_howling", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wolf_howling")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "wolf_howling")));
     public static DeferredHolder<SoundEvent, SoundEvent> CURSED_SPEECH = SOUNDS.register("cursed_speech", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_speech")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_speech")));
     public static DeferredHolder<SoundEvent, SoundEvent> CLAP = SOUNDS.register("clap", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "clap")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "clap")));
     public static DeferredHolder<SoundEvent, SoundEvent> FOREST_SPIKES = SOUNDS.register("forest_spikes", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "forest_spikes")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "forest_spikes")));
     public static DeferredHolder<SoundEvent, SoundEvent> MALEVOLENT_SHRINE = SOUNDS.register("malevolent_shrine", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "malevolent_shrine")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "malevolent_shrine")));
     public static DeferredHolder<SoundEvent, SoundEvent> ELECTRICITY = SOUNDS.register("electricity", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "electricity")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "electricity")));
     public static DeferredHolder<SoundEvent, SoundEvent> ELECTRIC_BLAST = SOUNDS.register("electric_blast", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "electric_blast")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "electric_blast")));
     public static DeferredHolder<SoundEvent, SoundEvent> CLEAVE = SOUNDS.register("cleave", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cleave")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cleave")));
     public static DeferredHolder<SoundEvent, SoundEvent> SWALLOW = SOUNDS.register("swallow", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "swallow")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "swallow")));
     public static DeferredHolder<SoundEvent, SoundEvent> DASH = SOUNDS.register("dash", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dash")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dash")));
     public static DeferredHolder<SoundEvent, SoundEvent> HOLLOW_PURPLE_EXPLOSION = SOUNDS.register("hollow_purple_explosion", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hollow_purple_explosion")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hollow_purple_explosion")));
     public static DeferredHolder<SoundEvent, SoundEvent> BLUE = SOUNDS.register("blue", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "blue")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "blue")));
     public static DeferredHolder<SoundEvent, SoundEvent> RED_EXPLOSION = SOUNDS.register("red_explosion", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "red_explosion")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "red_explosion")));
     public static DeferredHolder<SoundEvent, SoundEvent> SLAM = SOUNDS.register("slam", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "slam")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "slam")));
     public static DeferredHolder<SoundEvent, SoundEvent> PURE_LOVE = SOUNDS.register("pure_love", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "pure_love")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "pure_love")));
     public static DeferredHolder<SoundEvent, SoundEvent> FLAME_EXPLOSION = SOUNDS.register("flame_explosion", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "flame_explosion")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "flame_explosion")));
     public static DeferredHolder<SoundEvent, SoundEvent> SHOOT = SOUNDS.register("shoot", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "shoot")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "shoot")));
     public static DeferredHolder<SoundEvent, SoundEvent> SPARK = SOUNDS.register("spark", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "spark")));
+            SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "spark")));
 }

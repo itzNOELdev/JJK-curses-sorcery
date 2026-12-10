@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -56,9 +56,9 @@ public class CurseSpawnerBlock extends Block implements EntityBlock {
         List<EntityType<?>> bossesPool = new ArrayList<>();
 
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (!type.is(JJKEntityTypeTags.SPAWNABLE_CURSE)) continue;
+            if (!type.builtInRegistryHolder().is(JJKEntityTypeTags.SPAWNABLE_CURSE)) continue;
 
-            if (!((type.create(pLevel)) instanceof CursedSpirit curse)) continue;
+            if (!((type.create(pLevel, EntitySpawnReason.TRIGGERED)) instanceof CursedSpirit curse)) continue;
 
             int diff = curse.getGrade().ordinal() - mission.getGrade().toSorcererGrade().ordinal();
 
@@ -82,7 +82,7 @@ public class CurseSpawnerBlock extends Block implements EntityBlock {
                     continue;
                 }
 
-                Entity curse = type.spawn(pLevel, pPos, MobSpawnType.SPAWNER);
+                Entity curse = type.spawn(pLevel, pPos, EntitySpawnReason.SPAWNER);
 
                 if (curse == null) continue;
 

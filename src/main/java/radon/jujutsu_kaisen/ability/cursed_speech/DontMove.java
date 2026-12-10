@@ -31,7 +31,7 @@ public class DontMove extends CursedSpeech {
     public void run(LivingEntity owner) {
         super.run(owner);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         CursedSpeechUtil.attack(owner, entity -> {
             if (!(entity instanceof LivingEntity living)) return;

@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.idle_transfiguration.base;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +31,8 @@ import radon.jujutsu_kaisen.entity.ai.goal.BetterFollowOwnerGoal;
 import radon.jujutsu_kaisen.entity.ai.goal.SorcererGoal;
 import radon.jujutsu_kaisen.entity.ai.goal.WaterWalkingFloatGoal;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public abstract class TransfiguredSoulEntity extends SummonEntity implements ISorcerer, ICommandable {
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
@@ -47,32 +51,30 @@ public abstract class TransfiguredSoulEntity extends SummonEntity implements ISo
 
         Vec3 pos = owner.position()
                 .subtract(RotationUtil.getTargetAdjustedLookAngle(owner).multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
+        this.snapTo(pos.x, pos.y, pos.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource pSource, float pAmount) {
-        if (this.level().isClientSide) return super.hurt(pSource, pAmount);
-
+    public boolean hurtServer(ServerLevel level, @NotNull DamageSource pSource, float pAmount) {
         LivingEntity owner = this.getOwner();
 
-        if (owner == null) return super.hurt(pSource, pAmount);
+        if (owner == null) return super.hurtServer(level, pSource, pAmount);
 
-        if (pSource.getEntity() != owner) return super.hurt(pSource, pAmount);
+        if (pSource.getEntity() != owner) return super.hurtServer(level, pSource, pAmount);
 
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
-        if (cap == null) return super.hurt(pSource, pAmount);
+        if (cap == null) return super.hurtServer(level, pSource, pAmount);
 
         IAbilityData data = cap.getAbilityData();
 
         if (data.hasToggled(JJKAbilities.IDLE_TRANSFIGURATION.get())) {
             IdleTransfiguration.absorb(owner, this);
         }
-        return super.hurt(pSource, pAmount);
+        return super.hurtServer(level, pSource, pAmount);
     }
 
     @Override
@@ -90,25 +92,24 @@ public abstract class TransfiguredSoulEntity extends SummonEntity implements ISo
         this.targetSelector.addGoal(target, new OwnerHurtTargetGoal(this));
     }
 
-    private PlayState walkRunPredicate(AnimationState<TransfiguredSoulEntity> animationState) {
+    private PlayState walkRunPredicate(AnimationTest<TransfiguredSoulEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<TransfiguredSoulEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<TransfiguredSoulEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run", this::walkRunPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run", this::walkRunPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 
     @Override

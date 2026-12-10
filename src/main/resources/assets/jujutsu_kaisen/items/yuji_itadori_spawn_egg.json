@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/yuji_itadori_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 13999515
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 7357993
+      }
+    ]
+  }
+}

@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
@@ -120,7 +120,7 @@ public class ChantData implements IChantData {
         ListTag chantsTag = new ListTag();
 
         for (Map.Entry<Ability, LinkedHashSet<String>> entry : this.chants.entrySet()) {
-            ResourceLocation key = JJKAbilities.getKey(entry.getKey());
+            Identifier key = JJKAbilities.getKey(entry.getKey());
 
             if (key == null) continue;
 
@@ -145,15 +145,15 @@ public class ChantData implements IChantData {
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, @NotNull CompoundTag nbt) {
         this.chants.clear();
 
-        for (Tag key : nbt.getList("chants", Tag.TAG_COMPOUND)) {
+        for (Tag key : nbt.getListOrEmpty("chants")) {
             CompoundTag data = (CompoundTag) key;
 
             LinkedHashSet<String> chants = new LinkedHashSet<>();
 
-            for (Tag entry : data.getList("entries", Tag.TAG_STRING)) {
-                chants.add(entry.getAsString());
+            for (Tag entry : data.getListOrEmpty("entries")) {
+                chants.add(entry.asString().orElseThrow());
             }
-            this.chants.put(JJKAbilities.getValue(ResourceLocation.parse(data.getString("technique"))), chants);
+            this.chants.put(JJKAbilities.getValue(Identifier.parse(data.getStringOr("technique", ""))), chants);
         }
     }
 }

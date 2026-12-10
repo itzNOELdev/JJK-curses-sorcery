@@ -1,12 +1,15 @@
 package radon.jujutsu_kaisen.client.render.entity.projectile;
 
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,14 +18,18 @@ import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.projectile.EelGrappleProjectile;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
-public class EelGrappleRenderer extends GeoEntityRenderer<EelGrappleProjectile> {
+public class EelGrappleRenderer extends GeoEntityRenderer<EelGrappleProjectile, EntityRenderState> {
+
+    private static final DataTicket<AttachmentPose> ATTACHMENT = DataTicket.create("jujutsu_kaisen:eelgrapplerenderer_attachment", AttachmentPose.class);
+
+    private record AttachmentPose(float height, float length, float yaw, float pitch) {
+    }
     public EelGrappleRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "eel_grapple")));
+        super(renderManager, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "eel_grapple")));
     }
 
     private static Vec3 getEyePosition(Entity entity, double yOffset, float pPartialTick) {
@@ -34,10 +41,9 @@ public class EelGrappleRenderer extends GeoEntityRenderer<EelGrappleProjectile> 
     }
 
     @Override
-    public void preRender(PoseStack poseStack, EelGrappleProjectile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
+    public void addRenderData(EelGrappleProjectile animatable, Void related, EntityRenderState state, float partialTick) {
+        super.addRenderData(animatable, related, state, partialTick);
         if (!(animatable.getOwner() instanceof LivingEntity owner)) return;
-
-        poseStack.translate(0.0F, animatable.getBbHeight() / 2, 0.0F);
 
         Vec3 ownerPos = getEyePosition(owner, animatable.getBbHeight(), partialTick);
         Vec3 projectilePos = EntityUtil.getPosition(animatable, animatable.getBbHeight() / 2, partialTick);
@@ -46,13 +52,27 @@ public class EelGrappleRenderer extends GeoEntityRenderer<EelGrappleProjectile> 
         relative = relative.normalize();
         float f1 = (float) Math.acos(relative.y);
         float f2 = (float) Math.atan2(relative.z, relative.x);
-        poseStack.mulPose(Axis.YP.rotationDegrees((((Mth.PI / 2.0F) - f2) * (180.0F / Mth.PI)) - 180.0F));
-        poseStack.mulPose(Axis.XN.rotationDegrees((f1 * (180.0F / Mth.PI)) - 90.0F));
+        state.addGeckolibData(ATTACHMENT, new AttachmentPose(animatable.getBbHeight(), f0, (Mth.HALF_PI - f2) * Mth.RAD_TO_DEG - 180.0F,
+                f1 * Mth.RAD_TO_DEG - 90.0F));
+    }
 
-        GeoBone tail = this.model.getBone("tail").orElseThrow();
-        tail.setScaleZ(f0);
+    @Override
+    public void preRenderPass(RenderPassInfo<EntityRenderState> pass, SubmitNodeCollector collector) {
+        super.preRenderPass(pass, collector);
+        AttachmentPose attachment = pass.renderState().getGeckolibData(ATTACHMENT);
+        if (attachment == null) return;
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
+        PoseStack poses = pass.poseStack();
+        poses.translate(0.0F, attachment.height() / 2, 0.0F);
+        poses.rotate(Axis.YP.rotationDegrees(attachment.yaw()));
+        poses.rotate(Axis.XN.rotationDegrees(attachment.pitch()));
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<EntityRenderState> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        AttachmentPose attachment = pass.renderState().getGeckolibData(ATTACHMENT);
+        if (attachment != null) bones.ifPresent("tail", tail -> tail.setScaleZ(attachment.length()));
     }
 }
 

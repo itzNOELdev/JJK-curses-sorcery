@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,8 +28,9 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.IControllableFlyingRide;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class RainbowDragonEntity extends CursedSpirit implements PlayerRideable, IControllableFlyingRide {
     public static final int ARMS = 1;
@@ -42,14 +45,16 @@ public class RainbowDragonEntity extends CursedSpirit implements PlayerRideable,
     public RainbowDragonEntity(EntityType<? extends TamableAnimal> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl<>(this, 20, true);
 
         this.segments = new RainbowDragonSegmentEntity[MAX_SEGMENTS];
 
         for (int i = 0; i < this.segments.length; i++) {
             this.segments[i] = new RainbowDragonSegmentEntity(this, i);
         }
-        this.setId(ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        if (this.level() instanceof ServerLevel) {
+            this.setId(ServerLevel.ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -71,17 +76,16 @@ public class RainbowDragonEntity extends CursedSpirit implements PlayerRideable,
         }
     }
 
-    private PlayState bitePredicate(AnimationState<RainbowDragonEntity> animationState) {
-        if (this.swinging) {
+    private PlayState bitePredicate(AnimationTest<RainbowDragonEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(BITE);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Bite", this::bitePredicate));
+        controllerRegistrar.add(new AnimationController<>("Bite", this::bitePredicate));
     }
 
     @Override
@@ -89,7 +93,7 @@ public class RainbowDragonEntity extends CursedSpirit implements PlayerRideable,
         FlyingPathNavigation navigation = new FlyingPathNavigation(this, pLevel);
         navigation.setCanOpenDoors(false);
         navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
+        navigation.getNodeEvaluator().setCanPassDoors(true);
         return navigation;
     }
 
@@ -132,9 +136,9 @@ public class RainbowDragonEntity extends CursedSpirit implements PlayerRideable,
     public void remove(@NotNull RemovalReason reason) {
         super.remove(reason);
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (RainbowDragonSegmentEntity seg : this.segments) {
-                seg.kill();
+                seg.discard();
             }
         }
     }

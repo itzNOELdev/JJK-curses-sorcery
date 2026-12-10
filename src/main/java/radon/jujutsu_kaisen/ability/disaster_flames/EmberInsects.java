@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_flames;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -35,7 +36,7 @@ public class EmberInsects extends Ability {
             int delay = i * 2;
 
             data.delayTickEvent(() -> {
-                owner.swing(InteractionHand.MAIN_HAND);
+                owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
                 EmberInsectProjectile insect = new EmberInsectProjectile(owner, this.getOutput(owner),
                         HelperMethods.RANDOM.nextFloat() * (HelperMethods.RANDOM.nextBoolean() ? 1 : -1),

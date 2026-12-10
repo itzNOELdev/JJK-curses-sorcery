@@ -41,10 +41,10 @@ public class ForestSpikeEntity extends JujutsuProjectile {
         } else if (this.getTime() - 1 == 0) {
             if (!(this.getOwner() instanceof LivingEntity owner)) return;
 
-            if (this.level().isClientSide) return;
+            if (this.level().isClientSide()) return;
 
             for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, this.getBoundingBox().expandTowards(RotationUtil.getTargetAdjustedLookAngle(this).scale(3.0D)))) {
-                entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FOREST_SPIKES.get()), DAMAGE * this.getPower());
+                EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FOREST_SPIKES.get()), DAMAGE * this.getPower());
             }
         }
     }

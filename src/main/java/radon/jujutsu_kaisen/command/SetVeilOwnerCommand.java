@@ -14,12 +14,12 @@ import radon.jujutsu_kaisen.block.entity.VeilRodBlockEntity;
 public class SetVeilOwnerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(Commands.literal("jjksetveilowner")
-                .requires((player) -> player.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(Commands.argument("owner", EntityArgument.entity())
                                 .executes((ctx) -> setVeilOwner(BlockPosArgument.getBlockPos(ctx, "pos"), EntityArgument.getEntity(ctx, "owner"))))));
 
-        dispatcher.register(Commands.literal("jjksetveilowner").requires((player) -> player.hasPermission(2)).redirect(node));
+        dispatcher.register(Commands.literal("jjksetveilowner").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).redirect(node));
     }
 
     public static int setVeilOwner(BlockPos pos, Entity entity) {

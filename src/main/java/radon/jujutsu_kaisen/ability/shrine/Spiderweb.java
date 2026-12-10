@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.ability.shrine;
 
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -11,7 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
@@ -36,7 +38,7 @@ public class Spiderweb extends Ability implements ICharged {
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
         if (target == null || target.isDeadOrDying()) return false;
 
-        if (owner.level().getGameRules().getRule(GameRules.RULE_MOBGRIEFING).get()) {
+        if (owner.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
             return owner.getNavigation().isStuck();
         }
         return false;
@@ -67,7 +69,7 @@ public class Spiderweb extends Ability implements ICharged {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         owner.addEffect(new MobEffectInstance(JJKEffects.STUN, 2, 1, false, false, false));
 

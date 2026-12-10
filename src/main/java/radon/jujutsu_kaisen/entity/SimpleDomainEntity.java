@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -34,7 +37,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-public class SimpleDomainEntity extends Entity implements IBarrier {
+public class SimpleDomainEntity extends JJKEntity implements IBarrier {
     public static final float RADIUS = 2.0F;
     public static final float MAX_RADIUS = 4.0F;
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(SimpleDomainEntity.class, EntityDataSerializers.FLOAT);
@@ -83,7 +86,7 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
     public void onAddedToLevel() {
         super.onAddedToLevel();
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             VeilHandler.barrier(this.level().dimension(), this.getUUID());
         }
     }
@@ -147,7 +150,7 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
 
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && owner != null) {
+        if (!this.level().isClientSide() && owner != null) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;
@@ -160,7 +163,7 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
             }
         }
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -201,7 +204,7 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
                 double x = this.getX() + radius * Math.cos(phi);
                 double y = this.getY();
                 double z = this.getZ() + radius * Math.sin(phi);
-                this.level().addParticle(particle, true, x, y, z, 0.0D, HelperMethods.RANDOM.nextDouble(), 0.0D);
+                this.level().addParticle(particle, true, false, x, y, z, 0.0D, HelperMethods.RANDOM.nextDouble(), 0.0D);
             }
         }
     }
@@ -258,23 +261,21 @@ public class SimpleDomainEntity extends Entity implements IBarrier {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putFloat("radius", this.getRadius());
-        pCompound.putFloat("max_health", this.getMaxHealth());
-        pCompound.putFloat("health", this.getHealth());
+        output.putFloat("radius", this.getRadius());
+        output.putFloat("max_health", this.getMaxHealth());
+        output.putFloat("health", this.getHealth());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.setRadius(pCompound.getFloat("radius"));
-        this.setMaxHealth(pCompound.getFloat("max_health"));
-        this.setHealth(pCompound.getFloat("health"));
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.setRadius(input.getFloatOr("radius", 0.0F));
+        this.setMaxHealth(input.getFloatOr("max_health", 0.0F));
+        this.setHealth(input.getFloatOr("health", 0.0F));
     }
 
     @Override

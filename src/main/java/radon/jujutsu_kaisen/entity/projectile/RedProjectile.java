@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -54,24 +57,24 @@ public class RedProjectile extends JujutsuProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putBoolean("chanted", this.chanted);
+        output.putBoolean("chanted", this.chanted);
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.chanted = pCompound.getBoolean("chanted");
+        this.chanted = input.getBooleanOr("chanted", false);
     }
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
         super.onHitEntity(pResult);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         Entity entity = pResult.getEntity();
 
@@ -81,9 +84,9 @@ public class RedProjectile extends JujutsuProjectile {
 
         float factor = 1.0F - (((float) this.getTime() - DELAY) / DURATION);
 
-        if (entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.RED.get()), DAMAGE * factor * this.getPower())) {
+        if (EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.RED.get()), DAMAGE * factor * this.getPower())) {
             entity.setDeltaMovement(RotationUtil.getTargetAdjustedLookAngle(this).multiply(1.0D, 0.25D, 1.0D).scale(LAUNCH_POWER));
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
 
@@ -91,7 +94,7 @@ public class RedProjectile extends JujutsuProjectile {
     protected void onHit(@NotNull HitResult pResult) {
         super.onHit(pResult);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         this.playSound(JJKSounds.RED_EXPLOSION.get(), 3.0F, 1.0F);
 
@@ -111,14 +114,14 @@ public class RedProjectile extends JujutsuProjectile {
 
         if (this.getTime() < DELAY) {
             if (this.getTime() % 5 == 0) {
-                owner.swing(InteractionHand.MAIN_HAND);
+                owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             }
             Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
             EntityUtil.offset(this, look, new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2), owner.getZ()).add(look));
         } else if (this.getTime() >= DURATION) {
             this.discard();
         } else if (this.getTime() >= DELAY) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 if (this.chanted) {
                     IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

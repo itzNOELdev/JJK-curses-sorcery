@@ -1,6 +1,5 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "builtin/entity",
   "texture_size": [
     32,
     32
@@ -44,5 +43,8 @@
         0.75
       ]
     }
+  },
+  "textures": {
+    "particle": "jujutsu_kaisen:item/playful_cloud"
   }
 }

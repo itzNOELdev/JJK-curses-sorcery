@@ -168,7 +168,7 @@ public abstract class Summon<T extends Entity> extends Ability implements IToggl
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         if (this.getActivationType(owner) == ActivationType.INSTANT) {
             this.spawn(owner, false);
@@ -191,7 +191,7 @@ public abstract class Summon<T extends Entity> extends Ability implements IToggl
 
     @Override
     public Status isStillUsable(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) {
@@ -235,7 +235,7 @@ public abstract class Summon<T extends Entity> extends Ability implements IToggl
 
     @Override
     public void onEnabled(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         this.spawn(owner, false);
     }

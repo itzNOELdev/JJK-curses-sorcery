@@ -1,18 +1,19 @@
 package radon.jujutsu_kaisen.client.render.entity.curse;
 
 
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.layer.RikaOpenLayer;
-import radon.jujutsu_kaisen.client.model.DefaultedTurnHeadEntityGeoModel;
+import radon.jujutsu_kaisen.client.render.entity.HeadTrackingGeoEntityRenderer;
 import radon.jujutsu_kaisen.entity.curse.RikaEntity;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.model.DefaultedEntityGeoModel;
 
-public class RikaRenderer extends GeoEntityRenderer<RikaEntity> {
+public class RikaRenderer extends HeadTrackingGeoEntityRenderer<RikaEntity> {
     public RikaRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedTurnHeadEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rika")));
+        super(renderManager, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rika")));
 
-        this.addRenderLayer(new RikaOpenLayer(this));
+        this.withRenderLayer(new RikaOpenLayer(this));
     }
 }

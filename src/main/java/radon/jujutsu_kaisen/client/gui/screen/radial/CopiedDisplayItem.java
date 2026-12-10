@@ -3,7 +3,7 @@ package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -28,7 +28,7 @@ public class CopiedDisplayItem extends CursedTechniqueDisplayItem {
         if (button != InputConstants.MOUSE_BUTTON_RIGHT) return;
 
         CursedTechnique copied = this.getTechnique();
-        PacketDistributor.sendToServer(new UncopyC2SPacket(copied));
+        ClientPacketDistributor.sendToServer(new UncopyC2SPacket(copied));
         data.uncopy(copied);
         this.screen.init();
     }

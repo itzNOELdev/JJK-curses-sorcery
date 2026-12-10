@@ -1,7 +1,9 @@
 package radon.jujutsu_kaisen.network;
 
 
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -17,34 +19,34 @@ public class PacketHandler {
                 .versioned("1.2.3");
 
         // Clientbound packets
-        registrar.playToClient(SyncSorcererDataS2CPacket.TYPE, SyncSorcererDataS2CPacket.STREAM_CODEC, SyncSorcererDataS2CPacket::handle);
-        registrar.playToClient(SyncAbilityDataS2CPacket.TYPE, SyncAbilityDataS2CPacket.STREAM_CODEC, SyncAbilityDataS2CPacket::handle);
-        registrar.playToClient(SyncChantDataS2CPacket.TYPE, SyncChantDataS2CPacket.STREAM_CODEC, SyncChantDataS2CPacket::handle);
-        registrar.playToClient(SyncContractDataS2CPacket.TYPE, SyncContractDataS2CPacket.STREAM_CODEC, SyncContractDataS2CPacket::handle);
-        registrar.playToClient(SyncTenShadowsDataS2CPacket.TYPE, SyncTenShadowsDataS2CPacket.STREAM_CODEC, SyncTenShadowsDataS2CPacket::handle);
-        registrar.playToClient(SyncCurseManipulationDataS2CPacket.TYPE, SyncCurseManipulationDataS2CPacket.STREAM_CODEC, SyncCurseManipulationDataS2CPacket::handle);
-        registrar.playToClient(SyncProjectionSorceryDataS2CPacket.TYPE, SyncProjectionSorceryDataS2CPacket.STREAM_CODEC, SyncProjectionSorceryDataS2CPacket::handle);
-        registrar.playToClient(SyncIdleTransfigurationDataS2CPacket.TYPE, SyncIdleTransfigurationDataS2CPacket.STREAM_CODEC, SyncIdleTransfigurationDataS2CPacket::handle);
-        registrar.playToClient(SyncMimicryDataS2CPacket.TYPE, SyncMimicryDataS2CPacket.STREAM_CODEC, SyncMimicryDataS2CPacket::handle);
-        registrar.playToClient(SyncCursedSpeechDataS2CPacket.TYPE, SyncCursedSpeechDataS2CPacket.STREAM_CODEC, SyncCursedSpeechDataS2CPacket::handle);
-        registrar.playToClient(SyncSkillDataSC2Packet.TYPE, SyncSkillDataSC2Packet.STREAM_CODEC, SyncSkillDataSC2Packet::handle);
-        registrar.playToClient(SyncMissionEntityDataS2CPacket.TYPE, SyncMissionEntityDataS2CPacket.STREAM_CODEC, SyncMissionEntityDataS2CPacket::handle);
-        registrar.playToClient(CameraShakeS2CPacket.TYPE, CameraShakeS2CPacket.STREAM_CODEC, CameraShakeS2CPacket::handle);
-        registrar.playToClient(SetOverlayMessageS2CPacket.TYPE, SetOverlayMessageS2CPacket.STREAM_CODEC, SetOverlayMessageS2CPacket::handle);
-        registrar.playToClient(SyncVisualDataS2CPacket.TYPE, SyncVisualDataS2CPacket.STREAM_CODEC, SyncVisualDataS2CPacket::handle);
-        registrar.playToClient(ReceiveVisualDataS2CPacket.TYPE, ReceiveVisualDataS2CPacket.STREAM_CODEC, ReceiveVisualDataS2CPacket::handle);
-        registrar.playToClient(ScreenFlashS2CPacket.TYPE, ScreenFlashS2CPacket.STREAM_CODEC, ScreenFlashS2CPacket::handle);
-        registrar.playToClient(SyncMouthS2CPacket.TYPE, SyncMouthS2CPacket.STREAM_CODEC, SyncMouthS2CPacket::handle);
-        registrar.playToClient(AddChantS2CPacket.TYPE, AddChantS2CPacket.STREAM_CODEC, AddChantS2CPacket::handle);
-        registrar.playToClient(RemoveChantS2CPacket.TYPE, RemoveChantS2CPacket.STREAM_CODEC, RemoveChantS2CPacket::handle);
-        registrar.playToClient(TriggerAbilityS2CPacket.TYPE, TriggerAbilityS2CPacket.STREAM_CODEC, TriggerAbilityS2CPacket::handle);
-        registrar.playToClient(OpenMissionScreenS2CPacket.TYPE, OpenMissionScreenS2CPacket.STREAM_CODEC, OpenMissionScreenS2CPacket::handle);
-        registrar.playToClient(SyncMissionLevelDataS2CPacket.TYPE, SyncMissionLevelDataS2CPacket.STREAM_CODEC, SyncMissionLevelDataS2CPacket::handle);
-        registrar.playToClient(AddMissionCurseS2CPacket.TYPE, AddMissionCurseS2CPacket.STREAM_CODEC, AddMissionCurseS2CPacket::handle);
-        registrar.playToClient(RemoveMissionCurseS2CPacket.TYPE, RemoveMissionCurseS2CPacket.STREAM_CODEC, RemoveMissionCurseS2CPacket::handle);
-        registrar.playToClient(AddDimensionS2CPacket.TYPE, AddDimensionS2CPacket.STREAM_CODEC, AddDimensionS2CPacket::handle);
-        registrar.playToClient(RemoveDimensionS2CPacket.TYPE, RemoveDimensionS2CPacket.STREAM_CODEC, RemoveDimensionS2CPacket::handle);
-        registrar.playToClient(ClearChantsS2CPacket.TYPE, ClearChantsS2CPacket.STREAM_CODEC, ClearChantsS2CPacket::handle);
+        registrar.playToClient(SyncSorcererDataS2CPacket.TYPE, SyncSorcererDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncAbilityDataS2CPacket.TYPE, SyncAbilityDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncChantDataS2CPacket.TYPE, SyncChantDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncContractDataS2CPacket.TYPE, SyncContractDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncTenShadowsDataS2CPacket.TYPE, SyncTenShadowsDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncCurseManipulationDataS2CPacket.TYPE, SyncCurseManipulationDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncProjectionSorceryDataS2CPacket.TYPE, SyncProjectionSorceryDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncIdleTransfigurationDataS2CPacket.TYPE, SyncIdleTransfigurationDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncMimicryDataS2CPacket.TYPE, SyncMimicryDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncCursedSpeechDataS2CPacket.TYPE, SyncCursedSpeechDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncSkillDataSC2Packet.TYPE, SyncSkillDataSC2Packet.STREAM_CODEC);
+        registrar.playToClient(SyncMissionEntityDataS2CPacket.TYPE, SyncMissionEntityDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(CameraShakeS2CPacket.TYPE, CameraShakeS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SetOverlayMessageS2CPacket.TYPE, SetOverlayMessageS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncVisualDataS2CPacket.TYPE, SyncVisualDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(ReceiveVisualDataS2CPacket.TYPE, ReceiveVisualDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(ScreenFlashS2CPacket.TYPE, ScreenFlashS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncMouthS2CPacket.TYPE, SyncMouthS2CPacket.STREAM_CODEC);
+        registrar.playToClient(AddChantS2CPacket.TYPE, AddChantS2CPacket.STREAM_CODEC);
+        registrar.playToClient(RemoveChantS2CPacket.TYPE, RemoveChantS2CPacket.STREAM_CODEC);
+        registrar.playToClient(TriggerAbilityS2CPacket.TYPE, TriggerAbilityS2CPacket.STREAM_CODEC);
+        registrar.playToClient(OpenMissionScreenS2CPacket.TYPE, OpenMissionScreenS2CPacket.STREAM_CODEC);
+        registrar.playToClient(SyncMissionLevelDataS2CPacket.TYPE, SyncMissionLevelDataS2CPacket.STREAM_CODEC);
+        registrar.playToClient(AddMissionCurseS2CPacket.TYPE, AddMissionCurseS2CPacket.STREAM_CODEC);
+        registrar.playToClient(RemoveMissionCurseS2CPacket.TYPE, RemoveMissionCurseS2CPacket.STREAM_CODEC);
+        registrar.playToClient(AddDimensionS2CPacket.TYPE, AddDimensionS2CPacket.STREAM_CODEC);
+        registrar.playToClient(RemoveDimensionS2CPacket.TYPE, RemoveDimensionS2CPacket.STREAM_CODEC);
+        registrar.playToClient(ClearChantsS2CPacket.TYPE, ClearChantsS2CPacket.STREAM_CODEC);
 
         // Serverbound packets
         registrar.playToServer(TriggerAbilityC2SPacket.TYPE, TriggerAbilityC2SPacket.STREAM_CODEC, TriggerAbilityC2SPacket::handle);
@@ -79,5 +81,40 @@ public class PacketHandler {
         registrar.playToServer(IncreaseSkillC2SPacket.TYPE, IncreaseSkillC2SPacket.STREAM_CODEC, IncreaseSkillC2SPacket::handle);
         registrar.playToServer(SearchForMissionsC2SPacket.TYPE, SearchForMissionsC2SPacket.STREAM_CODEC, SearchForMissionsC2SPacket::handle);
         registrar.playToServer(AcceptMissionC2SPacket.TYPE, AcceptMissionC2SPacket.STREAM_CODEC, AcceptMissionC2SPacket::handle);
+    }
+
+    @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
+    public static class ClientHandlers {
+        @SubscribeEvent
+        public static void onRegisterClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+            event.register(SyncSorcererDataS2CPacket.TYPE, SyncSorcererDataS2CPacket::handle);
+            event.register(SyncAbilityDataS2CPacket.TYPE, SyncAbilityDataS2CPacket::handle);
+            event.register(SyncChantDataS2CPacket.TYPE, SyncChantDataS2CPacket::handle);
+            event.register(SyncContractDataS2CPacket.TYPE, SyncContractDataS2CPacket::handle);
+            event.register(SyncTenShadowsDataS2CPacket.TYPE, SyncTenShadowsDataS2CPacket::handle);
+            event.register(SyncCurseManipulationDataS2CPacket.TYPE, SyncCurseManipulationDataS2CPacket::handle);
+            event.register(SyncProjectionSorceryDataS2CPacket.TYPE, SyncProjectionSorceryDataS2CPacket::handle);
+            event.register(SyncIdleTransfigurationDataS2CPacket.TYPE, SyncIdleTransfigurationDataS2CPacket::handle);
+            event.register(SyncMimicryDataS2CPacket.TYPE, SyncMimicryDataS2CPacket::handle);
+            event.register(SyncCursedSpeechDataS2CPacket.TYPE, SyncCursedSpeechDataS2CPacket::handle);
+            event.register(SyncSkillDataSC2Packet.TYPE, SyncSkillDataSC2Packet::handle);
+            event.register(SyncMissionEntityDataS2CPacket.TYPE, SyncMissionEntityDataS2CPacket::handle);
+            event.register(CameraShakeS2CPacket.TYPE, CameraShakeS2CPacket::handle);
+            event.register(SetOverlayMessageS2CPacket.TYPE, SetOverlayMessageS2CPacket::handle);
+            event.register(SyncVisualDataS2CPacket.TYPE, SyncVisualDataS2CPacket::handle);
+            event.register(ReceiveVisualDataS2CPacket.TYPE, ReceiveVisualDataS2CPacket::handle);
+            event.register(ScreenFlashS2CPacket.TYPE, ScreenFlashS2CPacket::handle);
+            event.register(SyncMouthS2CPacket.TYPE, SyncMouthS2CPacket::handle);
+            event.register(AddChantS2CPacket.TYPE, AddChantS2CPacket::handle);
+            event.register(RemoveChantS2CPacket.TYPE, RemoveChantS2CPacket::handle);
+            event.register(TriggerAbilityS2CPacket.TYPE, TriggerAbilityS2CPacket::handle);
+            event.register(OpenMissionScreenS2CPacket.TYPE, OpenMissionScreenS2CPacket::handle);
+            event.register(SyncMissionLevelDataS2CPacket.TYPE, SyncMissionLevelDataS2CPacket::handle);
+            event.register(AddMissionCurseS2CPacket.TYPE, AddMissionCurseS2CPacket::handle);
+            event.register(RemoveMissionCurseS2CPacket.TYPE, RemoveMissionCurseS2CPacket::handle);
+            event.register(AddDimensionS2CPacket.TYPE, AddDimensionS2CPacket::handle);
+            event.register(RemoveDimensionS2CPacket.TYPE, RemoveDimensionS2CPacket::handle);
+            event.register(ClearChantsS2CPacket.TYPE, ClearChantsS2CPacket::handle);
+        }
     }
 }

@@ -33,6 +33,6 @@ public class UnlimitedVoidHandler {
 
         if (!mc.player.hasEffect(JJKEffects.UNLIMITED_VOID)) return;
 
-        mc.gui.setOverlayMessage(Component.literal(generateRandomSGAText(HelperMethods.RANDOM.nextInt(20, 100))), false);
+        mc.gui.hud.setOverlayMessage(Component.literal(generateRandomSGAText(HelperMethods.RANDOM.nextInt(20, 100))), false);
     }
 }

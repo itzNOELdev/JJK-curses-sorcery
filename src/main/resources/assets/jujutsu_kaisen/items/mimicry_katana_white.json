@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "jujutsu_kaisen:item/mimicry_katana_white",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

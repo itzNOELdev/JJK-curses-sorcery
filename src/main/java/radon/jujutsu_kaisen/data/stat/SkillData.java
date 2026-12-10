@@ -58,10 +58,10 @@ public class SkillData implements ISkillData {
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, @NotNull CompoundTag nbt) {
         this.skills.clear();
 
-        for (Tag tag : nbt.getList("skills", Tag.TAG_COMPOUND)) {
+        for (Tag tag : nbt.getListOrEmpty("skills")) {
             CompoundTag data = (CompoundTag) tag;
-            this.skills.put(Skill.values()[data.getInt("skill")],
-                    data.getInt("level"));
+            this.skills.put(Skill.values()[data.getIntOr("skill", 0)],
+                    data.getIntOr("level", 0));
         }
     }
 }

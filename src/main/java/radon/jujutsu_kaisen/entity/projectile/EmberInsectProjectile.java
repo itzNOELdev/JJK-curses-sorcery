@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,12 +26,12 @@ import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 public class EmberInsectProjectile extends JujutsuProjectile implements GeoEntity {
     private static final EntityDataAccessor<Float> DATA_OFFSET_X = SynchedEntityData.defineId(EmberInsectProjectile.class, EntityDataSerializers.FLOAT);
@@ -64,19 +67,19 @@ public class EmberInsectProjectile extends JujutsuProjectile implements GeoEntit
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putFloat("x_offset", this.entityData.get(DATA_OFFSET_X));
-        pCompound.putFloat("y_offset", this.entityData.get(DATA_OFFSET_Y));
+        output.putFloat("x_offset", this.entityData.get(DATA_OFFSET_X));
+        output.putFloat("y_offset", this.entityData.get(DATA_OFFSET_Y));
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATA_OFFSET_X, pCompound.getFloat("x_offset"));
-        this.entityData.set(DATA_OFFSET_Y, pCompound.getFloat("y_offset"));
+        this.entityData.set(DATA_OFFSET_X, input.getFloatOr("x_offset", 0.0F));
+        this.entityData.set(DATA_OFFSET_Y, input.getFloatOr("y_offset", 0.0F));
     }
 
     @Override
@@ -89,14 +92,14 @@ public class EmberInsectProjectile extends JujutsuProjectile implements GeoEntit
 
         if (entity == owner) return;
 
-        entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.EMBER_INSECTS.get()), DAMAGE * this.getPower());
+        EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.EMBER_INSECTS.get()), DAMAGE * this.getPower());
     }
 
     @Override
     protected void onHit(@NotNull HitResult result) {
         super.onHit(result);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         Vec3 dir = this.getDeltaMovement().normalize();
 
@@ -143,7 +146,7 @@ public class EmberInsectProjectile extends JujutsuProjectile implements GeoEntit
                 this.discard();
             } else {
                 if (this.getTime() % 5 == 0) {
-                    owner.swing(InteractionHand.MAIN_HAND);
+                    owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 }
                 this.applyOffset();
             }
@@ -156,7 +159,7 @@ public class EmberInsectProjectile extends JujutsuProjectile implements GeoEntit
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Idle", animationState -> animationState.setAndContinue(IDLE)));
+        controllerRegistrar.add(new AnimationController<>("Idle", animationState -> animationState.setAndContinue(IDLE)));
     }
 
     @Override

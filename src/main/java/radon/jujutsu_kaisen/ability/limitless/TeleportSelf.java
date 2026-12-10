@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.limitless;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -57,7 +58,7 @@ public class TeleportSelf extends Ability {
         HitResult target = getTarget(owner);
 
         if (target != null) {
-            owner.swing(InteractionHand.MAIN_HAND);
+            owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
             teleport(owner, target.getLocation());
         }

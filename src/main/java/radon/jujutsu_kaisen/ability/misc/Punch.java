@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.misc;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -10,9 +11,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,13 +44,13 @@ public class Punch extends Ability {
 
     @Override
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
-        if (owner.level().getGameRules().getRule(GameRules.RULE_MOBGRIEFING).get()) {
+        if (owner.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
             if (owner.isInWall()) return true;
         }
 
         if (target == null || target.isDeadOrDying()) return false;
 
-        if (owner.level().getGameRules().getRule(GameRules.RULE_MOBGRIEFING).get()) {
+        if (owner.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
             if (owner.getNavigation().isStuck() && !owner.isInFluidType()) return true;
 
             HitResult hit = RotationUtil.getLookAtHit(owner, 1.0D);
@@ -83,7 +84,7 @@ public class Punch extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         if (!(owner.level() instanceof ServerLevel level)) return;
 
@@ -97,7 +98,7 @@ public class Punch extends Ability {
 
         for (int i = 0; i < 8; i++) {
             Vec3 pos = owner.getEyePosition().add(look.scale(2.5D));
-            level.sendParticles(owner.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof SwordItem ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD,
+            level.sendParticles(owner.getItemInHand(InteractionHand.MAIN_HAND).is(ItemTags.SWORDS) ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD,
                     pos.x + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
                     pos.y + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
                     pos.z + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
@@ -133,17 +134,17 @@ public class Punch extends Ability {
             if (owner instanceof Player player) {
                 player.attack(entity);
             } else {
-                owner.doHurtTarget(entity);
+                owner.doHurtTarget(level, entity);
             }
-            entity.invulnerableTime = 0;
+            entity.setInvulnerableTime(0);
 
             if (data.hasTrait(Trait.HEAVENLY_RESTRICTION_BODY)) {
-                if (entity.hurt(owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner), DAMAGE * this.getOutput(owner))) {
+                if (EntityUtil.hurt(entity, owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner), DAMAGE * this.getOutput(owner))) {
                     entity.setDeltaMovement(look.scale(LAUNCH_POWER * (1.0F + this.getOutput(owner) * 0.1F) * 2.0F)
                             .multiply(1.0D, 0.25D, 1.0D));
                 }
             } else {
-                if (entity.hurt(JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) {
+                if (EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) {
                     entity.setDeltaMovement(look.scale(LAUNCH_POWER * (1.0F + this.getOutput(owner) * 0.1F))
                             .multiply(1.0D, 0.25D, 1.0D));
                 }
@@ -152,9 +153,9 @@ public class Punch extends Ability {
 
         if (!hit) {
             BlockPos.betweenClosedStream(bounds).forEach(pos -> {
-                if (pos.getCenter().distanceTo(bounds.getCenter()) > RANGE) return;
+                if (Vec3.atCenterOf(pos).distanceTo(bounds.getCenter()) > RANGE) return;
 
-                BlockHitResult blockHit = owner.level().clip(new ClipContext(owner.getEyePosition(), pos.getCenter(),
+                BlockHitResult blockHit = owner.level().clip(new ClipContext(owner.getEyePosition(), Vec3.atCenterOf(pos),
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
 
                 if (blockHit.getType() == HitResult.Type.BLOCK && !blockHit.getBlockPos().equals(pos)) return;

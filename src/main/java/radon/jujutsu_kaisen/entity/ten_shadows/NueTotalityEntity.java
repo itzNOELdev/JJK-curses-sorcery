@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -26,8 +29,9 @@ import radon.jujutsu_kaisen.entity.IControllableFlyingRide;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.List;
 
@@ -53,12 +57,12 @@ public class NueTotalityEntity extends TenShadowsSummon implements PlayerRideabl
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
 
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl<>(this, 20, true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -98,8 +102,8 @@ public class NueTotalityEntity extends TenShadowsSummon implements PlayerRideabl
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity target = this.getTarget();
 
@@ -108,7 +112,7 @@ public class NueTotalityEntity extends TenShadowsSummon implements PlayerRideabl
                 if (this.random.nextInt(5) != 0) return;
 
                 if (AbilityHandler.trigger(this, JJKAbilities.NUE_TOTALITY_LIGHTNING.get()) == Ability.Status.SUCCESS) {
-                    this.swing(InteractionHand.MAIN_HAND);
+                    this.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 }
             } else if (!this.isVehicle()) {
                 this.moveControl.setWantedPosition(target.getX(), target.getY() + (this.getBbHeight() * 3.0F), target.getZ(), this.getFlyingSpeed());
@@ -117,8 +121,8 @@ public class NueTotalityEntity extends TenShadowsSummon implements PlayerRideabl
     }
 
     @Override
-    public boolean doHurtTarget(@NotNull Entity pEntity) {
-        if (super.doHurtTarget(pEntity)) {
+    public boolean doHurtTarget(ServerLevel level, @NotNull Entity pEntity) {
+        if (super.doHurtTarget(level, pEntity)) {
             if (pEntity instanceof LivingEntity living) {
                 Ability lightning = JJKAbilities.NUE_LIGHTNING.get();
                 ((ITenShadowsAttack) lightning).perform(this, living);
@@ -138,26 +142,25 @@ public class NueTotalityEntity extends TenShadowsSummon implements PlayerRideabl
         FlyingPathNavigation navigation = new FlyingPathNavigation(this, pLevel);
         navigation.setCanOpenDoors(false);
         navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
+        navigation.getNodeEvaluator().setCanPassDoors(true);
         return navigation;
     }
 
-    private PlayState feetPredicate(AnimationState<NueTotalityEntity> animationState) {
+    private PlayState feetPredicate(AnimationTest<NueTotalityEntity> animationState) {
         if (this.isVehicle()) {
             return animationState.setAndContinue(GRAB_FEET);
         }
         return animationState.setAndContinue(FLIGHT_FEET);
     }
 
-    private PlayState swingPredicate(AnimationState<NueTotalityEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<NueTotalityEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState flyIdlePredicate(AnimationState<NueTotalityEntity> animationState) {
+    private PlayState flyIdlePredicate(AnimationTest<NueTotalityEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(FLY);
         }
@@ -166,9 +169,9 @@ public class NueTotalityEntity extends TenShadowsSummon implements PlayerRideabl
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Fly/Idle", this::flyIdlePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Feet", this::feetPredicate));
+        controllerRegistrar.add(new AnimationController<>("Fly/Idle", this::flyIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Feet", this::feetPredicate));
     }
 
     @Override
@@ -222,8 +225,8 @@ public class NueTotalityEntity extends TenShadowsSummon implements PlayerRideabl
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
-        AABB bounds = super.makeBoundingBox();
+    protected @NotNull AABB makeBoundingBox(Vec3 position) {
+        AABB bounds = super.makeBoundingBox(position);
 
         LivingEntity passenger = this.getControllingPassenger();
 

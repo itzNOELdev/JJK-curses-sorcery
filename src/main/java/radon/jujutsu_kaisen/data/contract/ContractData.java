@@ -1,12 +1,13 @@
 package radon.jujutsu_kaisen.data.contract;
 
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.binding_vow.BindingVow;
 import radon.jujutsu_kaisen.binding_vow.JJKBindingVows;
@@ -171,7 +172,7 @@ public class ContractData implements IContractData {
 
         for (Map.Entry<UUID, Set<Pact>> entry : this.acceptedPacts.entrySet()) {
             CompoundTag data = new CompoundTag();
-            data.putUUID("recipient", entry.getKey());
+            data.store("recipient", UUIDUtil.CODEC, entry.getKey());
 
             ListTag pacts = new ListTag();
 
@@ -207,28 +208,28 @@ public class ContractData implements IContractData {
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
         this.acceptedPacts.clear();
 
-        for (Tag key : nbt.getList("accepted_pacts", Tag.TAG_COMPOUND)) {
+        for (Tag key : nbt.getListOrEmpty("accepted_pacts")) {
             CompoundTag data = (CompoundTag) key;
 
             Set<Pact> pacts = new HashSet<>();
 
-            for (Tag entry : data.getList("entries", Tag.TAG_STRING)) {
-                pacts.add(JJKPacts.getValue(ResourceLocation.parse(entry.getAsString())));
+            for (Tag entry : data.getListOrEmpty("entries")) {
+                pacts.add(JJKPacts.getValue(Identifier.parse(entry.asString().orElseThrow())));
             }
-            this.acceptedPacts.put(data.getUUID("recipient"), pacts);
+            this.acceptedPacts.put(data.read("recipient", UUIDUtil.CODEC).orElseThrow(), pacts);
         }
 
         this.bindingVows.clear();
 
-        for (Tag key : nbt.getList("binding_vows", Tag.TAG_STRING)) {
-            this.bindingVows.add(JJKBindingVows.getValue(ResourceLocation.parse(key.getAsString())));
+        for (Tag key : nbt.getListOrEmpty("binding_vows")) {
+            this.bindingVows.add(JJKBindingVows.getValue(Identifier.parse(key.asString().orElseThrow())));
         }
 
         this.bindingVowCooldowns.clear();
 
-        for (Tag entry : nbt.getList("binding_vow_cooldowns", Tag.TAG_COMPOUND)) {
+        for (Tag entry : nbt.getListOrEmpty("binding_vow_cooldowns")) {
             CompoundTag data = (CompoundTag) entry;
-            this.bindingVowCooldowns.put(JJKBindingVows.getValue(ResourceLocation.parse(data.getString("vow"))), data.getInt("cooldown"));
+            this.bindingVowCooldowns.put(JJKBindingVows.getValue(Identifier.parse(data.getStringOr("vow", ""))), data.getIntOr("cooldown", 0));
         }
     }
 }

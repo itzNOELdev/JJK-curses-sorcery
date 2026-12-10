@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemStackDisplayItem extends DisplayItem {
@@ -19,17 +19,17 @@ public class ItemStackDisplayItem extends DisplayItem {
     }
 
     @Override
-    public void drawHover(GuiGraphics graphics, int x, int y) {
-        graphics.drawCenteredString(this.minecraft.font, this.stack.getHoverName(), x, y, 0xFFFFFF);
+    public void drawHover(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.centeredText(this.minecraft.font, this.stack.getHoverName(), x, y, 0xFFFFFFFF);
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int x, int y) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(-8.0F, -8.0F, 0.0F);
-        graphics.renderFakeItem(this.stack, x, y);
-        graphics.renderItemDecorations(this.minecraft.font, this.stack, x, y);
-        graphics.pose().popPose();
+    public void draw(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(-8.0F, -8.0F);
+        graphics.fakeItem(this.stack, x, y);
+        graphics.itemDecorations(this.minecraft.font, this.stack, x, y);
+        graphics.pose().popMatrix();
     }
 
     @Override

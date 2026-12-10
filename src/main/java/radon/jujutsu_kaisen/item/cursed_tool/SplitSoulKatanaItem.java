@@ -1,11 +1,15 @@
 package radon.jujutsu_kaisen.item.cursed_tool;
 
 
+import radon.jujutsu_kaisen.client.render.item.SplitSoulKatanaRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import java.util.function.Consumer;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import radon.jujutsu_kaisen.util.EntityUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -17,17 +21,17 @@ import radon.jujutsu_kaisen.data.stat.ISkillData;
 import radon.jujutsu_kaisen.data.stat.Skill;
 import radon.jujutsu_kaisen.item.CursedToolItem;
 import radon.jujutsu_kaisen.item.registry.JJKItems;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 
 public class SplitSoulKatanaItem extends CursedToolItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public SplitSoulKatanaItem(Tier pTier, Properties pProperties) {
-        super(pTier, pProperties);
+    public SplitSoulKatanaItem(Properties pProperties) {
+        super(pProperties);
     }
 
     @Override
@@ -59,12 +63,17 @@ public class SplitSoulKatanaItem extends CursedToolItem implements GeoItem {
         float f1 = Mth.clamp(armor - soul / f, armor * 0.2F, 23.75F);
         soul *= 1.0F - f1 / 25.0F;
 
-        return victim.hurt(JJKDamageSources.splitSoulKatanaAttack(attacker), soul) ? 0.0F : amount;
+        return EntityUtil.hurt(victim, JJKDamageSources.splitSoulKatanaAttack(attacker), soul) ? 0.0F : amount;
     }
 
     @Override
     public SorcererGrade getGrade() {
         return SorcererGrade.SPECIAL_GRADE;
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.itemRenderer(SplitSoulKatanaRenderer::new));
     }
 
     @Override

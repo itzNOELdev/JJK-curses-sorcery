@@ -1,20 +1,20 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.JJKPartEntity;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
 public class BodyRepelSegmentEntity extends JJKPartEntity<BodyRepelEntity> implements GeoEntity {
-    public static final ResourceLocation RENDERER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "body_repel_segment");
+    public static final Identifier RENDERER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "body_repel_segment");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 

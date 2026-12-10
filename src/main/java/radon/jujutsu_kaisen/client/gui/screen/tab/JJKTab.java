@@ -1,13 +1,15 @@
 package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -18,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class JJKTab {
-    private static final ResourceLocation BACKGROUND = ResourceLocation.parse("textures/gui/advancements/backgrounds/stone.png");
+    private static final Identifier BACKGROUND = Identifier.parse("textures/gui/advancements/backgrounds/stone.png");
 
     protected final Minecraft minecraft;
     protected final JujutsuScreen screen;
@@ -98,11 +100,11 @@ public abstract class JJKTab {
         return this.title;
     }
 
-    public void drawTab(GuiGraphics pGuiGraphics, int pOffsetX, int pOffsetY, boolean pIsSelected) {
+    public void drawTab(GuiGraphicsExtractor pGuiGraphics, int pOffsetX, int pOffsetY, boolean pIsSelected) {
         this.type.draw(pGuiGraphics, pOffsetX, pOffsetY, pIsSelected, this.index);
     }
 
-    public void drawIcon(GuiGraphics pGuiGraphics, int pOffsetX, int pOffsetY) {
+    public void drawIcon(GuiGraphicsExtractor pGuiGraphics, int pOffsetX, int pOffsetY) {
         this.type.drawIcon(pGuiGraphics, pOffsetX, pOffsetY, this.index, this.icon);
     }
 
@@ -112,15 +114,15 @@ public abstract class JJKTab {
     public void mouseReleased(double pMouseX, double pMouseY, int pButton) {
     }
 
-    public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void drawContents(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         if (!this.centered) {
             this.scrollX = 117 - (double) (this.maxX + this.minX) / 2;
             this.scrollY = 56 - (double) (this.maxY + this.minY) / 2;
             this.centered = true;
         }
         pGuiGraphics.enableScissor(pX, pY, pX + JujutsuScreen.WINDOW_INSIDE_WIDTH, pY + JujutsuScreen.WINDOW_INSIDE_HEIGHT);
-        pGuiGraphics.pose().pushPose();
-        pGuiGraphics.pose().translate((float) pX, (float) pY, 0.0F);
+        pGuiGraphics.pose().pushMatrix();
+        pGuiGraphics.pose().translate((float) pX, (float) pY);
 
         int i = Mth.floor(this.scrollX);
         int j = Mth.floor(this.scrollY);
@@ -129,28 +131,28 @@ public abstract class JJKTab {
 
         for (int i1 = -1; i1 <= 15; ++i1) {
             for (int j1 = -1; j1 <= 8; ++j1) {
-                pGuiGraphics.blit(BACKGROUND, k + JujutsuScreen.BACKGROUND_TILE_WIDTH * i1, l + JujutsuScreen.BACKGROUND_TILE_HEIGHT * j1, 0.0F, 0.0F,
+                pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, k + JujutsuScreen.BACKGROUND_TILE_WIDTH * i1, l + JujutsuScreen.BACKGROUND_TILE_HEIGHT * j1, 0.0F, 0.0F,
                         JujutsuScreen.BACKGROUND_TILE_WIDTH, JujutsuScreen.BACKGROUND_TILE_HEIGHT, JujutsuScreen.BACKGROUND_TILE_WIDTH, JujutsuScreen.BACKGROUND_TILE_HEIGHT);
             }
         }
 
         this.drawCustom(pGuiGraphics, i, j);
 
-        pGuiGraphics.pose().popPose();
+        pGuiGraphics.pose().popMatrix();
         pGuiGraphics.disableScissor();
     }
 
-    protected void drawCustom(GuiGraphics graphics, int x, int y) {
+    protected void drawCustom(GuiGraphicsExtractor graphics, int x, int y) {
     }
 
-    public void drawTooltips(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, int pWidth, int pHeight) {
+    public void drawTooltips(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, int pWidth, int pHeight) {
         for (GuiEventListener widget : this.widgets) {
             if (!(widget instanceof JJKSelectionList<?, ?> list) || !list.isMouseOver(pMouseX, pMouseY)) continue;
 
             var entry = list.getMouseOver(pMouseX, pMouseY);
 
             if (entry != null) {
-                pGuiGraphics.renderTooltip(this.minecraft.font, entry.getNarration(), pMouseX, pMouseY);
+                pGuiGraphics.setTooltipForNextFrame(this.minecraft.font, entry.getNarration(), pMouseX, pMouseY);
                 break;
             }
         }
@@ -160,7 +162,7 @@ public abstract class JJKTab {
         return this.type.isMouseOver(pOffsetX, pOffsetY, this.index, pMouseX, pMouseY);
     }
 
-    public void keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+    public void keyPressed(KeyEvent event) {
 
     }
 }

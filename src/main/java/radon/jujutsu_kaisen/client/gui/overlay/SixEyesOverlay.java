@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.gui.overlay;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
@@ -19,10 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SixEyesOverlay {
-    public static LayeredDraw.Layer OVERLAY = (pGuiGraphics, pPartialTick) -> {
+    public static GuiLayer OVERLAY = (pGuiGraphics, pPartialTick) -> {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return;
 
         if (mc.level == null || mc.player == null) return;
 
@@ -74,7 +74,7 @@ public class SixEyesOverlay {
         int y = (height - ((lines.size() - 1) * mc.font.lineHeight + 8)) / 2;
 
         for (Component line : lines) {
-            pGuiGraphics.drawString(mc.font, line, x, y, 53503);
+            pGuiGraphics.text(mc.font, line, x, y, 53503);
             y += mc.font.lineHeight;
         }
     };

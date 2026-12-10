@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -19,7 +23,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -33,8 +37,9 @@ import radon.jujutsu_kaisen.entity.ai.goal.SorcererGoal;
 import radon.jujutsu_kaisen.entity.projectile.ToadTongueProjectile;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.UUID;
 
@@ -72,7 +77,7 @@ public class ToadEntity extends TenShadowsSummon {
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = ritual ? owner.position() : owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
@@ -98,7 +103,7 @@ public class ToadEntity extends TenShadowsSummon {
     }
 
     @Override
-    protected void customServerAiStep() {
+    protected void customServerAiStep(ServerLevel level) {
         if (!this.canShoot()) {
             this.moveControl.setWantedPosition(this.getX(), this.getY(), this.getZ(), this.getSpeed());
         }
@@ -197,8 +202,8 @@ public class ToadEntity extends TenShadowsSummon {
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource pSource, float pAmount) {
-        return this.getRitual() == 0 && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel level, @NotNull DamageSource pSource, float pAmount) {
+        return this.getRitual() == 0 && super.hurtServer(level, pSource, pAmount);
     }
 
     @Override
@@ -249,7 +254,7 @@ public class ToadEntity extends TenShadowsSummon {
             this.targetSelector.addGoal(target, new OwnerHurtTargetGoal(this));
         } else {
             this.targetSelector.addGoal(target, new NearestAttackableTargetGoal<>(this, LivingEntity.class, false,
-                    entity -> this.participants.contains(entity.getUUID())));
+                    (entity, level) -> this.participants.contains(entity.getUUID())));
         }
         this.goalSelector.addGoal(goal, new RandomLookAroundGoal(this));
     }
@@ -275,65 +280,61 @@ public class ToadEntity extends TenShadowsSummon {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.leaderUUID != null) {
-            pCompound.putUUID("leader", this.leaderUUID);
+            output.store("leader", UUIDUtil.CODEC, this.leaderUUID);
         }
-        pCompound.putBoolean("original", this.original);
+        output.putBoolean("original", this.original);
 
-        pCompound.putInt("ritual", this.getRitual());
+        output.putInt("ritual", this.getRitual());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.hasUUID("leader")) {
-            this.leaderUUID = pCompound.getUUID("leader");
-        }
-        this.original = pCompound.getBoolean("original");
+        input.read("leader", UUIDUtil.CODEC).ifPresent(id -> this.leaderUUID = id);
+        this.original = input.getBooleanOr("original", false);
 
-        this.setRitual(pCompound.getInt("ritual"));
+        this.setRitual(input.getIntOr("ritual", 0));
     }
 
-    private PlayState walkPredicate(AnimationState<ToadEntity> animationState) {
+    private PlayState walkPredicate(AnimationTest<ToadEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(WALK);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<ToadEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<ToadEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState tonguePredicate(AnimationState<ToadEntity> animationState) {
+    private PlayState tonguePredicate(AnimationTest<ToadEntity> animationState) {
         if (!this.canShoot()) {
             return animationState.setAndContinue(TONGUE);
         }
         return PlayState.STOP;
     }
 
-    private PlayState howlPredicate(AnimationState<ToadEntity> animationState) {
+    private PlayState howlPredicate(AnimationTest<ToadEntity> animationState) {
         if (this.getRitual() > 0) {
             return animationState.setAndContinue(HOWL);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk", this::walkPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Tongue", this::tonguePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Howl", this::howlPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk", this::walkPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Tongue", this::tonguePredicate));
+        controllerRegistrar.add(new AnimationController<>("Howl", this::howlPredicate));
     }
 
     @Override

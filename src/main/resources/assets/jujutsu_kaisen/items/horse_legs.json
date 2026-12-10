@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "jujutsu_kaisen:item/horse_legs",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -179,7 +179,7 @@ public class Dash extends Ability {
 
             owner.setDeltaMovement(motionX, motionY, motionZ);
         }
-        owner.hurtMarked = true;
+        owner.syncVelocity = true;
 
         Vec3 pos = owner.position();
 

@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "minecraft:paper"
-    },
-    "X": {
-      "item": "minecraft:lightning_rod"
-    }
+    "#": "minecraft:paper",
+    "X": "minecraft:lightning_rod"
   },
   "pattern": [
     "###",

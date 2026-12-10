@@ -43,7 +43,7 @@ public class MissionEntityData implements IMissionEntityData {
         CompoundTag nbt = new CompoundTag();
 
         if (this.pos != null) {
-            nbt.put("pos", NbtUtils.writeBlockPos(this.pos));
+            nbt.store("pos", BlockPos.CODEC, this.pos);
         }
         return nbt;
     }
@@ -51,7 +51,7 @@ public class MissionEntityData implements IMissionEntityData {
     @Override
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
         if (nbt.contains("pos")) {
-            this.pos = NbtUtils.readBlockPos(nbt, "pos").orElseThrow();
+            this.pos = nbt.read("pos", BlockPos.CODEC).orElseThrow();
         }
     }
 }

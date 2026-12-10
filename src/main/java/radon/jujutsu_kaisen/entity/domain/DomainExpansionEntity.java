@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.domain;
 
 
+import radon.jujutsu_kaisen.entity.JJKEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -9,7 +13,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -36,7 +40,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-public abstract class DomainExpansionEntity extends Entity implements IDomain {
+public abstract class DomainExpansionEntity extends JJKEntity implements IDomain {
     public static final int OFFSET = 12;
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(DomainExpansionEntity.class, EntityDataSerializers.INT);
     protected DomainExpansion ability;
@@ -78,7 +82,7 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
     public void onAddedToLevel() {
         super.onAddedToLevel();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         VeilHandler.barrier(this.level().dimension(), this.getUUID());
 
@@ -105,25 +109,23 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putString("ability", JJKAbilities.getKey(this.ability).toString());
-        pCompound.putBoolean("first", this.first);
-        pCompound.putInt("time", this.getTime());
-        pCompound.putBoolean("instant", this.instant);
+        output.putString("ability", JJKAbilities.getKey(this.ability).toString());
+        output.putBoolean("first", this.first);
+        output.putInt("time", this.getTime());
+        output.putBoolean("instant", this.instant);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.ability = (DomainExpansion) JJKAbilities.getValue(ResourceLocation.parse(pCompound.getString("ability")));
-        this.first = pCompound.getBoolean("first");
-        this.setTime(pCompound.getInt("time"));
-        this.instant = pCompound.getBoolean("instant");
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.ability = (DomainExpansion) JJKAbilities.getValue(Identifier.parse(input.getStringOr("ability", "")));
+        this.first = input.getBooleanOr("first", false);
+        this.setTime(input.getIntOr("time", 0));
+        this.instant = input.getBooleanOr("instant", false);
     }
 
     @Override
@@ -146,7 +148,7 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
     }
 
     @Override
-    protected boolean updateInWaterStateAndDoFluidPushing() {
+    protected boolean updateFluidInteraction() {
         return false;
     }
 
@@ -181,7 +183,7 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
 
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && owner != null) {
+        if (!this.level().isClientSide() && owner != null) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;
@@ -194,7 +196,7 @@ public abstract class DomainExpansionEntity extends Entity implements IDomain {
             }
         }
 
-        if (!this.level().isClientSide && (owner == null || owner.isDeadOrDying())) {
+        if (!this.level().isClientSide() && (owner == null || owner.isDeadOrDying())) {
             this.discard();
             return;
         }

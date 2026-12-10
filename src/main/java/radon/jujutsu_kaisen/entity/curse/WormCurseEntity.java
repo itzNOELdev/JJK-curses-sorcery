@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,7 +20,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class WormCurseEntity extends CursedSpirit {
     private static final EntityDataAccessor<Boolean> DATA_GRABBING = SynchedEntityData.defineId(WormCurseEntity.class, EntityDataSerializers.BOOLEAN);
@@ -40,7 +44,9 @@ public class WormCurseEntity extends CursedSpirit {
         for (int i = 0; i < this.segments.length; i++) {
             this.segments[i] = new WormCurseSegmentEntity(this);
         }
-        this.setId(ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        if (this.level() instanceof ServerLevel) {
+            this.setId(ServerLevel.ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        }
     }
 
     @Override
@@ -97,15 +103,14 @@ public class WormCurseEntity extends CursedSpirit {
         return false;
     }
 
-    private PlayState bitePredicate(AnimationState<WormCurseEntity> animationState) {
-        if (this.swinging) {
+    private PlayState bitePredicate(AnimationTest<WormCurseEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(BITE);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState grabPredicate(AnimationState<WormCurseEntity> animationState) {
+    private PlayState grabPredicate(AnimationTest<WormCurseEntity> animationState) {
         if (this.isGrabbing()) {
             return animationState.setAndContinue(GRAB);
         }
@@ -114,8 +119,8 @@ public class WormCurseEntity extends CursedSpirit {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Bite", this::bitePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Grab", this::grabPredicate));
+        controllerRegistrar.add(new AnimationController<>("Bite", this::bitePredicate));
+        controllerRegistrar.add(new AnimationController<>("Grab", this::grabPredicate));
     }
 
     @Override
@@ -127,9 +132,9 @@ public class WormCurseEntity extends CursedSpirit {
     public void remove(@NotNull RemovalReason reason) {
         super.remove(reason);
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (WormCurseSegmentEntity seg : this.segments) {
-                seg.kill();
+                seg.discard();
             }
         }
     }
@@ -179,7 +184,7 @@ public class WormCurseEntity extends CursedSpirit {
         this.yHeadRot = this.getYRot();
         this.moveSegments();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         LivingEntity owner = this.getOwner();
 

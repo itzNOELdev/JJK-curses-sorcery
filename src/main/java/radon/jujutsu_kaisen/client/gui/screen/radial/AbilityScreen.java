@@ -1,9 +1,10 @@
 package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
@@ -50,9 +51,9 @@ public class AbilityScreen extends RadialScreen {
             items.add(new AbilityDisplayItem(this.minecraft, this, () -> {
                 if (abilityData.hasToggled(ability) || abilityData.isChanneling(ability)) {
                     AbilityHandler.untrigger(this.minecraft.player, ability);
-                    PacketDistributor.sendToServer(new UntriggerAbilityC2SPacket(ability));
+                    ClientPacketDistributor.sendToServer(new UntriggerAbilityC2SPacket(ability));
                 } else {
-                    PacketDistributor.sendToServer(new TriggerAbilityC2SPacket(ability));
+                    ClientPacketDistributor.sendToServer(new TriggerAbilityC2SPacket(ability));
                 }
             }, ability));
         }
@@ -62,7 +63,7 @@ public class AbilityScreen extends RadialScreen {
                 List<AbsorbedCurse> curses = curseManipulationData.getCurses();
                 for (AbsorbedCurse curse : curses) {
                     items.add(new CurseDisplayItem(this.minecraft, this, () ->
-                            PacketDistributor.sendToServer(new CurseSummonC2SPacket(curses.indexOf(curse))), curse));
+                            ClientPacketDistributor.sendToServer(new CurseSummonC2SPacket(curses.indexOf(curse))), curse));
                 }
             }
 
@@ -72,7 +73,7 @@ public class AbilityScreen extends RadialScreen {
                 for (CursedTechnique technique : copied) {
                     items.add(new CopiedDisplayItem(this.minecraft, this, () -> {
                         mimicryData.setCurrentCopied(technique);
-                        PacketDistributor.sendToServer(new SetCopiedC2SPacket(technique));
+                        ClientPacketDistributor.sendToServer(new SetCopiedC2SPacket(technique));
                     }, technique));
                 }
             }
@@ -83,7 +84,7 @@ public class AbilityScreen extends RadialScreen {
                 for (CursedTechnique technique : absorbed) {
                     items.add(new AbsorbedDisplayItem(this.minecraft, this, () -> {
                         curseManipulationData.setCurrentAbsorbed(technique);
-                        PacketDistributor.sendToServer(new SetAbsorbedC2SPacket(technique));
+                        ClientPacketDistributor.sendToServer(new SetAbsorbedC2SPacket(technique));
                     }, technique));
                 }
             }
@@ -93,7 +94,7 @@ public class AbilityScreen extends RadialScreen {
             for (CursedTechnique technique : additional) {
                 items.add(new AdditionalDisplayItem(this.minecraft, this, () -> {
                     sorcererData.setCurrentAdditional(technique);
-                    PacketDistributor.sendToServer(new SetAdditionalC2SPacket(technique));
+                    ClientPacketDistributor.sendToServer(new SetAdditionalC2SPacket(technique));
                 }, technique));
             }
 
@@ -102,8 +103,8 @@ public class AbilityScreen extends RadialScreen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTicks);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
+        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTicks);
 
         if (this.minecraft == null || this.minecraft.player == null) return;
 
@@ -121,14 +122,14 @@ public class AbilityScreen extends RadialScreen {
         int x = centerX;
         int y = centerY - RADIUS_OUT - this.font.lineHeight * 2;
 
-        pGuiGraphics.drawCenteredString(this.font, Component.translatable(String.format("gui.%s.ability.right_click", JujutsuKaisen.MOD_ID)), x, y, 0xFFFFFF);
+        pGuiGraphics.centeredText(this.font, Component.translatable(String.format("gui.%s.ability.right_click", JujutsuKaisen.MOD_ID)), x, y, 0xFFFFFFFF);
     }
 
     @Override
-    public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == JJKKeys.SHOW_ABILITY_MENU.getKey().getValue()) {
+    public boolean keyReleased(KeyEvent event) {
+        if (JJKKeys.SHOW_ABILITY_MENU.matches(event)) {
             this.onClose();
         }
-        return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+        return super.keyReleased(event);
     }
 }

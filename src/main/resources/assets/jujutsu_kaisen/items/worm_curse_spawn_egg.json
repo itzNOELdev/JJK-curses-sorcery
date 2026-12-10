@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/worm_curse_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 13289407
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 4948821
+      }
+    ]
+  }
+}

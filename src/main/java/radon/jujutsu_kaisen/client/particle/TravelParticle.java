@@ -2,17 +2,17 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import radon.jujutsu_kaisen.particle.TravelParticleOptions;
 
 
-public class TravelParticle extends TextureSheetParticle {
+public class TravelParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
     private final Vec3 target;
     private final boolean glow;
@@ -20,7 +20,7 @@ public class TravelParticle extends TextureSheetParticle {
     private final float opacity;
 
     protected TravelParticle(ClientLevel pLevel, double pX, double pY, double pZ, TravelParticleOptions options, SpriteSet pSprites) {
-        super(pLevel, pX, pY, pZ);
+        super(pLevel, pX, pY, pZ, pSprites.first());
 
         this.quadSize = Math.max(options.scalar(), (this.random.nextFloat() - 0.5F) * options.scalar());
         this.setSize(this.quadSize, this.quadSize);
@@ -44,14 +44,14 @@ public class TravelParticle extends TextureSheetParticle {
 
         this.sprites = pSprites;
 
-        this.setSprite(this.sprites.get(this.level.random));
+        this.setSprite(this.sprites.get(this.level.getRandom()));
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        this.setSprite(this.sprites.get(this.level.random));
+        this.setSprite(this.sprites.get(this.level.getRandom()));
 
         if (this.fade) this.alpha = this.opacity * (1.0F - ((float) this.age / this.lifetime));
 
@@ -65,7 +65,7 @@ public class TravelParticle extends TextureSheetParticle {
     }
 
     @Override
-    public @NotNull ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return this.glow ? JJKParticleRenderTypes.GLOW : JJKParticleRenderTypes.TRANSLUCENT;
     }
 
@@ -79,7 +79,7 @@ public class TravelParticle extends TextureSheetParticle {
 
         @Override
         public TravelParticle createParticle(@NotNull TravelParticleOptions options, @NotNull ClientLevel level, double x, double y, double z,
-                                             double xSpeed, double ySpeed, double zSpeed) {
+                                             double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new TravelParticle(level, x, y, z, options, this.sprites);
         }
     }

@@ -1,10 +1,12 @@
 package radon.jujutsu_kaisen.block.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -16,7 +18,7 @@ import radon.jujutsu_kaisen.entity.domain.DomainExpansionEntity;
 
 public class DomainSkyBlockEntity extends DomainBlockEntity {
     @Nullable
-    private ResourceLocation domain;
+    private Identifier domain;
 
     public DomainSkyBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(JJKBlockEntities.DOMAIN_SKY.get(), pPos, pBlockState);
@@ -33,12 +35,12 @@ public class DomainSkyBlockEntity extends DomainBlockEntity {
         }
     }
 
-    public void setDomain(@Nullable ResourceLocation domain) {
+    public void setDomain(@Nullable Identifier domain) {
         this.domain = domain;
         this.setChanged();
     }
 
-    public @Nullable ResourceLocation getDomain() {
+    public @Nullable Identifier getDomain() {
         return this.domain;
     }
 
@@ -61,21 +63,19 @@ public class DomainSkyBlockEntity extends DomainBlockEntity {
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(pTag, pRegistries);
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
 
         if (this.domain != null) {
-            pTag.putString("domain", this.domain.toString());
+            output.putString("domain", this.domain.toString());
         }
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
 
-        if (pTag.contains("domain")) {
-            this.domain = ResourceLocation.parse(pTag.getString("domain"));
-        }
+        input.read("domain", Identifier.CODEC).ifPresent(id -> this.domain = id);
 
         if (this.level != null) {
             this.markUpdated();

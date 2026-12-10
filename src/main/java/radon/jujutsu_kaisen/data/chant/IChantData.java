@@ -1,15 +1,14 @@
 package radon.jujutsu_kaisen.data.chant;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public interface IChantData extends INBTSerializable<CompoundTag> {
+public interface IChantData extends AttachmentData {
     void tick();
 
     void addChant(Ability ability, String chant);

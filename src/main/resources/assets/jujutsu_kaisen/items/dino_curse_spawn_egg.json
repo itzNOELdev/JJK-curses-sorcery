@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/dino_curse_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2965596
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 12056318
+      }
+    ]
+  }
+}

@@ -21,7 +21,6 @@ import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 import radon.jujutsu_kaisen.effect.registry.JJKEffects;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.registry.JJKEntityDataSerializers;
-import radon.jujutsu_kaisen.item.armor.registry.JJKArmorMaterials;
 import radon.jujutsu_kaisen.item.registry.JJKDataComponentTypes;
 import radon.jujutsu_kaisen.item.registry.JJKItems;
 import radon.jujutsu_kaisen.menu.JJKMenus;
@@ -38,7 +37,7 @@ public class JujutsuKaisen {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public JujutsuKaisen(IEventBus bus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.SERVER, ConfigHolder.SERVER_SPEC);
+        container.registerConfig(ModConfig.Type.SYNCED, ConfigHolder.SERVER_SPEC, ConfigHolder.SERVER_FILE_NAME);
         container.registerConfig(ModConfig.Type.CLIENT, ConfigHolder.CLIENT_SPEC);
 
         JJKAbilities.ABILITIES.register(bus);
@@ -63,7 +62,6 @@ public class JujutsuKaisen {
         JJKEffects.EFFECTS.register(bus);
 
         JJKItems.ITEMS.register(bus);
-        JJKArmorMaterials.ARMOR_MATERIALS.register(bus);
         JJKDataComponentTypes.DATA_COMPONENT_TYPES.register(bus);
 
         JJKSounds.SOUNDS.register(bus);

@@ -44,7 +44,7 @@ public class ChimeraShadowGardenBlock extends LiquidBlock implements EntityBlock
             if (entity instanceof TamableAnimal tamable && tamable.isTame() && tamable.getOwner() == domain.getOwner())
                 return Shapes.block();
             if (domain.getOwner() == entity) return super.getCollisionShape(pState, pLevel, pPos, pContext);
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 0, false, false, false));
+            entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2, 0, false, false, false));
         }
         return super.getCollisionShape(pState, pLevel, pPos, pContext);
     }
@@ -58,6 +58,6 @@ public class ChimeraShadowGardenBlock extends LiquidBlock implements EntityBlock
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level pLevel, @NotNull BlockState pState, @NotNull BlockEntityType<T> pBlockEntityType) {
-        return pLevel.isClientSide ? null : JJKBlocks.createTickerHelper(pBlockEntityType, JJKBlockEntities.DOMAIN.get(), DomainBlockEntity::tick);
+        return pLevel.isClientSide() ? null : JJKBlocks.createTickerHelper(pBlockEntityType, JJKBlockEntities.DOMAIN.get(), DomainBlockEntity::tick);
     }
 }

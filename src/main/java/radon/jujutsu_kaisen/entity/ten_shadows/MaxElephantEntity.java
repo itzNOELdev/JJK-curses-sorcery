@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,8 +31,9 @@ import radon.jujutsu_kaisen.entity.IRightClickInputListener;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.List;
 
@@ -60,7 +63,7 @@ public class MaxElephantEntity extends TenShadowsSummon implements PlayerRideabl
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
@@ -112,11 +115,11 @@ public class MaxElephantEntity extends TenShadowsSummon implements PlayerRideabl
     }
 
     @Override
-    public boolean causeFallDamage(float pFallDistance, float pMultiplier, @NotNull DamageSource pSource) {
+    public boolean causeFallDamage(double pFallDistance, float pMultiplier, @NotNull DamageSource pSource) {
         boolean result = super.causeFallDamage(pFallDistance, pMultiplier, pSource);
 
         if (result && pFallDistance >= EXPLOSION_FALL_DISTANCE) {
-            float radius = Math.min(EXPLOSION_FALL_DISTANCE * 10, pFallDistance) * 0.25F;
+            float radius = (float) Math.min(EXPLOSION_FALL_DISTANCE * 10, pFallDistance) * 0.25F;
             int duration = (int) (radius / 5.0F * 20);
 
             ExplosionHandler.spawn(this.level().dimension(), this.position(), radius, duration, radius * 0.1F, this,
@@ -175,7 +178,7 @@ public class MaxElephantEntity extends TenShadowsSummon implements PlayerRideabl
         return new Vec3(f, 0.0D, f1);
     }
 
-    private PlayState walkRunIdlePredicate(AnimationState<MaxElephantEntity> animationState) {
+    private PlayState walkRunIdlePredicate(AnimationTest<MaxElephantEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         } else {
@@ -183,15 +186,14 @@ public class MaxElephantEntity extends TenShadowsSummon implements PlayerRideabl
         }
     }
 
-    private PlayState swingPredicate(AnimationState<MaxElephantEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<MaxElephantEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState shootPredicate(AnimationState<MaxElephantEntity> animationState) {
+    private PlayState shootPredicate(AnimationTest<MaxElephantEntity> animationState) {
         if (this.entityData.get(DATA_SHOOTING)) {
             return animationState.setAndContinue(SHOOT);
         }
@@ -200,14 +202,14 @@ public class MaxElephantEntity extends TenShadowsSummon implements PlayerRideabl
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run/Idle", this::walkRunIdlePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Shoot", this::shootPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run/Idle", this::walkRunIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Shoot", this::shootPredicate));
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         IJujutsuCapability cap = this.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -235,7 +237,7 @@ public class MaxElephantEntity extends TenShadowsSummon implements PlayerRideabl
 
     @Override
     public void setDown(boolean down) {
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         if (this.tickCount - this.riding < 20) return;
 
         IJujutsuCapability cap = this.getCapability(JujutsuCapabilityHandler.INSTANCE);

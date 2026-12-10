@@ -12,7 +12,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.SyncVisualDataS2CPacket;
 
 public class ServerVisualHandler {
     public static void sync(LivingEntity entity) {
-        if (entity.level().isClientSide) return;
+        if (entity.level().isClientSide()) return;
 
         IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

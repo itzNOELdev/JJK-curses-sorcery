@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -28,7 +31,7 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
 import java.util.UUID;
 
-public class NyoiStaffEntity extends Entity {
+public class NyoiStaffEntity extends JJKEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM_STACK = SynchedEntityData.defineId(NyoiStaffEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> DATA_CHARGED = SynchedEntityData.defineId(NyoiStaffEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -72,16 +75,16 @@ public class NyoiStaffEntity extends Entity {
     }
 
     @Override
-    public @NotNull InteractionResult interact(@NotNull Player pPlayer, @NotNull InteractionHand pHand) {
+    public @NotNull InteractionResult interact(@NotNull Player pPlayer, @NotNull InteractionHand pHand, Vec3 location) {
         if (pPlayer == this.getOwner()) {
             if (pPlayer.getItemInHand(pHand).isEmpty()) {
                 pPlayer.setItemInHand(pHand, this.getItem());
                 this.discard();
 
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
-        return super.interact(pPlayer, pHand);
+        return super.interact(pPlayer, pHand, location);
     }
 
     @Override
@@ -138,21 +141,19 @@ public class NyoiStaffEntity extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.put("item", this.getItem().save(this.registryAccess()));
-        pCompound.putBoolean("charged", this.isCharged());
+        output.store("item", ItemStack.CODEC, this.getItem());
+        output.putBoolean("charged", this.isCharged());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.setItem(ItemStack.parse(this.registryAccess(), pCompound.getCompound("item")).orElseThrow());
-        this.setCharged(pCompound.getBoolean("charged"));
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.setItem(input.read("item", ItemStack.CODEC).orElseThrow());
+        this.setCharged(input.getBooleanOr("charged", false));
     }
 
     @Override

@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.ability;
 
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -138,8 +138,8 @@ public abstract class Ability {
         return parent != null && !parent.isUnlocked(owner);
     }
 
-    public ResourceLocation getIcon(LivingEntity owner) {
-        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/ability/%s.png", JJKAbilities.getKey(this).getPath()));
+    public Identifier getIcon(LivingEntity owner) {
+        return Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/ability/%s.png", JJKAbilities.getKey(this).getPath()));
     }
 
     @Nullable
@@ -328,7 +328,7 @@ public abstract class Ability {
     }
 
     public Component getName() {
-        ResourceLocation key = JJKAbilities.getKey(this);
+        Identifier key = JJKAbilities.getKey(this);
         return Component.translatable(String.format("ability.%s.%s", key.getNamespace(), key.getPath()));
     }
 
@@ -339,7 +339,7 @@ public abstract class Ability {
     }
 
     public Component getEnableMessage() {
-        ResourceLocation key = JJKAbilities.getKey(this);
+        Identifier key = JJKAbilities.getKey(this);
 
         if (key == null) return Component.empty();
 
@@ -347,7 +347,7 @@ public abstract class Ability {
     }
 
     public Component getDisableMessage() {
-        ResourceLocation key = JJKAbilities.getKey(this);
+        Identifier key = JJKAbilities.getKey(this);
 
         if (key == null) return Component.empty();
 

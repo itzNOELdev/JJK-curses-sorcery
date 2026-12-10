@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -24,10 +26,10 @@ import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class FerociousBodyRepelEntity extends Projectile implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(FerociousBodyRepelEntity.class, EntityDataSerializers.INT);
@@ -83,21 +85,21 @@ public class FerociousBodyRepelEntity extends Projectile implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("time", this.getTime());
-        pCompound.putInt("variant", this.getVariant());
-        pCompound.putInt("souls", this.souls);
+        output.putInt("time", this.getTime());
+        output.putInt("variant", this.getVariant());
+        output.putInt("souls", this.souls);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setTime(pCompound.getInt("time"));
-        this.setVariant(pCompound.getInt("variant"));
-        this.souls = pCompound.getInt("souls");
+        this.setTime(input.getIntOr("time", 0));
+        this.setVariant(input.getIntOr("variant", 0));
+        this.souls = input.getIntOr("souls", 0);
     }
 
     @Override
@@ -106,7 +108,7 @@ public class FerociousBodyRepelEntity extends Projectile implements GeoEntity {
 
         Entity owner = this.getOwner();
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -122,7 +124,7 @@ public class FerociousBodyRepelEntity extends Projectile implements GeoEntity {
                 this.onHit(hit);
             }
 
-            this.checkInsideBlocks();
+            this.applyEffectsFromBlocks(this.position(), this.position());
 
             Vec3 movement = this.getDeltaMovement();
             double d0 = this.getX() + movement.x;
@@ -168,7 +170,7 @@ public class FerociousBodyRepelEntity extends Projectile implements GeoEntity {
 
         if (entity == owner) return;
 
-        entity.hurt(this.damageSources().thrown(this, owner), DAMAGE * this.souls);
+        EntityUtil.hurt(entity, this.damageSources().thrown(this, owner), DAMAGE * this.souls);
     }
 
     @Override
@@ -189,7 +191,7 @@ public class FerociousBodyRepelEntity extends Projectile implements GeoEntity {
     public void recreateFromPacket(@NotNull ClientboundAddEntityPacket pPacket) {
         super.recreateFromPacket(pPacket);
 
-        this.moveTo(pPacket.getX(), pPacket.getY(), pPacket.getZ(), pPacket.getYRot(), pPacket.getXRot());
-        this.setDeltaMovement(pPacket.getXa(), pPacket.getYa(), pPacket.getZa());
+        this.snapTo(pPacket.getX(), pPacket.getY(), pPacket.getZ(), pPacket.getYRot(), pPacket.getXRot());
+        this.setDeltaMovement(pPacket.getMovement());
     }
 }

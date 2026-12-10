@@ -2,16 +2,17 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.*;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import radon.jujutsu_kaisen.particle.CursedEnergyParticleOptions;
 
-public class CursedEnergyParticle extends TextureSheetParticle {
+public class CursedEnergyParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     protected CursedEnergyParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, CursedEnergyParticleOptions options, SpriteSet pSprites) {
-        super(pLevel, pX, pY, pZ);
+        super(pLevel, pX, pY, pZ, pSprites.first());
 
         this.xd = pXSpeed;
         this.yd = pYSpeed;
@@ -43,7 +44,7 @@ public class CursedEnergyParticle extends TextureSheetParticle {
     }
 
     @Override
-    public @NotNull ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return JJKParticleRenderTypes.GLOW;
     }
 
@@ -55,7 +56,7 @@ public class CursedEnergyParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(@NotNull CursedEnergyParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
-                                       double pXSpeed, double pYSpeed, double pZSpeed) {
+                                       double pXSpeed, double pYSpeed, double pZSpeed, RandomSource random) {
             return new CursedEnergyParticle(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, pType, this.sprites);
         }
     }

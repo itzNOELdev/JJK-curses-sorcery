@@ -5,7 +5,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -22,7 +22,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.ReceiveVisualDataS2CPacket;
 import java.util.UUID;
 
 public record RequestVisualDataC2SPacket(UUID src) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<RequestVisualDataC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "request_visual_data_serverbound"));
+    public static final CustomPacketPayload.Type<RequestVisualDataC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "request_visual_data_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RequestVisualDataC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             RequestVisualDataC2SPacket::src,
@@ -33,7 +33,7 @@ public record RequestVisualDataC2SPacket(UUID src) implements CustomPacketPayloa
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sender)) return;
 
-            if (!(sender.serverLevel().getEntity(this.src) instanceof LivingEntity target)) return;
+            if (!(sender.level().getEntity(this.src) instanceof LivingEntity target)) return;
 
             IJujutsuCapability cap = target.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

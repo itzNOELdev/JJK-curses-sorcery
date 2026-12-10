@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.data.capability;
 
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +15,7 @@ import radon.jujutsu_kaisen.entity.ISorcerer;
 
 @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class JujutsuCapabilityHandler {
-    public static final EntityCapability<IJujutsuCapability, Void> INSTANCE = EntityCapability.create(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jujutsu_entity")
+    public static final EntityCapability<IJujutsuCapability, Void> INSTANCE = EntityCapability.create(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "jujutsu_entity")
             , IJujutsuCapability.class, void.class);
 
     @SubscribeEvent

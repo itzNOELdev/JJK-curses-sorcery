@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -22,10 +25,10 @@ import radon.jujutsu_kaisen.entity.effect.DisasterPlantEntity;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class CursedBudProjectile extends JujutsuProjectile implements GeoEntity {
     public static final int DELAY = 20;
@@ -61,7 +64,7 @@ public class CursedBudProjectile extends JujutsuProjectile implements GeoEntity 
         if (this.getOwner() instanceof LivingEntity owner) {
             if (victim == owner) return;
 
-            if (victim.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.CURSED_BUD.get()), DAMAGE * this.getPower())) {
+            if (EntityUtil.hurt(victim, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.CURSED_BUD.get()), DAMAGE * this.getPower())) {
                 IJujutsuCapability cap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
                 if (cap == null) return;
@@ -87,7 +90,7 @@ public class CursedBudProjectile extends JujutsuProjectile implements GeoEntity 
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
         super.onHitEntity(pResult);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (!(pResult.getEntity() instanceof LivingEntity living)) return;
 
@@ -99,7 +102,7 @@ public class CursedBudProjectile extends JujutsuProjectile implements GeoEntity 
         super.tick();
 
         if (this.getOwner() instanceof LivingEntity owner) {
-            if (this.level().isClientSide) return;
+            if (this.level().isClientSide()) return;
 
             if (!this.plant) {
                 if (this.getTime() < DELAY) {
@@ -107,7 +110,7 @@ public class CursedBudProjectile extends JujutsuProjectile implements GeoEntity 
                         this.discard();
                     } else {
                         if (this.getTime() % 5 == 0) {
-                            owner.swing(InteractionHand.MAIN_HAND);
+                            owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                         }
                         Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
                         EntityUtil.offset(this, look, new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2), owner.getZ()).add(look));
@@ -120,17 +123,17 @@ public class CursedBudProjectile extends JujutsuProjectile implements GeoEntity 
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putBoolean("plant", this.plant);
+        output.putBoolean("plant", this.plant);
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.plant = pCompound.getBoolean("plant");
+        this.plant = input.getBooleanOr("plant", false);
     }
 
     @Override

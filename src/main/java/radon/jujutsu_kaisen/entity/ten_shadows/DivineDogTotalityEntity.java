@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -13,7 +15,8 @@ import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class DivineDogTotalityEntity extends TenShadowsSummon {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
@@ -34,7 +37,7 @@ public class DivineDogTotalityEntity extends TenShadowsSummon {
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
@@ -76,7 +79,7 @@ public class DivineDogTotalityEntity extends TenShadowsSummon {
         return true;
     }
 
-    private PlayState walkRunIdlePredicate(AnimationState<DivineDogTotalityEntity> animationState) {
+    private PlayState walkRunIdlePredicate(AnimationTest<DivineDogTotalityEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         } else {
@@ -84,18 +87,17 @@ public class DivineDogTotalityEntity extends TenShadowsSummon {
         }
     }
 
-    private PlayState swingPredicate(AnimationState<DivineDogTotalityEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<DivineDogTotalityEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run/Idle", this::walkRunIdlePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run/Idle", this::walkRunIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 
     @Override

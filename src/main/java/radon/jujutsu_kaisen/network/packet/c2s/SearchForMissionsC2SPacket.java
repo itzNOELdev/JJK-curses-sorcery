@@ -12,7 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -45,7 +45,7 @@ import java.util.*;
 
 public class SearchForMissionsC2SPacket implements CustomPacketPayload {
     public static final SearchForMissionsC2SPacket INSTANCE = new SearchForMissionsC2SPacket();
-    public static final CustomPacketPayload.Type<SearchForMissionsC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "search_for_missions_serverbound"));
+    public static final CustomPacketPayload.Type<SearchForMissionsC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "search_for_missions_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SearchForMissionsC2SPacket> STREAM_CODEC = StreamCodec.unit(
             INSTANCE
     );
@@ -70,17 +70,17 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
 
             IMissionLevelData data = sender.level().getData(JJKAttachmentTypes.MISSION_LEVEL);
 
-            HolderSet.Named<Structure> holders = sender.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(JJKStructureTags.IS_MISSION).orElseThrow();
+            HolderSet.Named<Structure> holders = sender.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(JJKStructureTags.IS_MISSION).orElseThrow();
 
             Map<StructurePlacement, Set<Holder<Structure>>> placements = new Object2ObjectArrayMap<>();
 
             for (Holder<Structure> holder : holders) {
-                for (StructurePlacement placement : sender.serverLevel().getChunkSource().getGeneratorState().getPlacementsForStructure(holder)) {
+                for (StructurePlacement placement : sender.level().getChunkSource().getGeneratorState().getPlacementsForStructure(holder)) {
                     placements.computeIfAbsent(placement, ignored -> new ObjectArraySet<>()).add(holder);
                 }
             }
 
-            ChunkGenerator generator = sender.serverLevel().getChunkSource().getGenerator();
+            ChunkGenerator generator = sender.level().getChunkSource().getGenerator();
 
             Map<BlockPos, Holder<Structure>> structures = new HashMap<>();
 
@@ -91,7 +91,7 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
 
                 if (placement instanceof ConcentricRingsStructurePlacement concentric) {
                     Pair<BlockPos, Holder<Structure>> pair = generator.getNearestGeneratedStructure(
-                            entry.getValue(), sender.serverLevel(), sender.serverLevel().structureManager(),
+                            entry.getValue(), sender.level(), sender.level().structureManager(),
                             sender.blockPosition(), true, concentric
                     );
 
@@ -114,12 +114,12 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
                 for (Map.Entry<StructurePlacement, Set<Holder<Structure>>> entry : randoms) {
                     RandomSpreadStructurePlacement random = (RandomSpreadStructurePlacement) entry.getKey();
                     Pair<BlockPos, Holder<Structure>> pair = ChunkGenerator.getNearestGeneratedStructure(
-                            entry.getValue(), sender.serverLevel(), sender.serverLevel().structureManager(),
+                            entry.getValue(), sender.level(), sender.level().structureManager(),
                             i,
                             j,
                             k,
                             true,
-                            sender.serverLevel().getChunkSource().getGeneratorState().getLevelSeed(),
+                            sender.level().getChunkSource().getGeneratorState().getLevelSeed(),
                             random
                     );
 
@@ -138,9 +138,9 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
 
                 if (data.isRegistered(pos)) continue;
 
-                SectionPos section = SectionPos.of(new ChunkPos(pos), sender.level().getMinSection());
-                StructureStart start = sender.serverLevel().structureManager().getStartForStructure(
-                        section, entry.getValue().value(), sender.level().getChunk(section.x(), section.z(), ChunkStatus.STRUCTURE_STARTS)
+                SectionPos section = SectionPos.of(ChunkPos.containing(pos), sender.level().getMinSectionY());
+                StructureStart start = sender.level().structureManager().getStartForStructure(
+                        entry.getValue().value(), sender.level().getChunk(section.x(), section.z(), ChunkStatus.STRUCTURE_STARTS)
                 );
 
                 if (start == null) continue;

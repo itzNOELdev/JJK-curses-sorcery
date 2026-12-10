@@ -1,19 +1,19 @@
 package radon.jujutsu_kaisen.client.gui.screen.widget;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidgetType;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.DisplayInfo;
 import radon.jujutsu_kaisen.client.gui.screen.tab.SkillsTab;
@@ -29,7 +29,7 @@ import radon.jujutsu_kaisen.util.SorcererUtil;
 import java.util.List;
 
 public class SkillWidget {
-    private static final ResourceLocation TITLE_BOX_SPRITE = ResourceLocation.parse("advancements/title_box");
+    private static final Identifier TITLE_BOX_SPRITE = Identifier.parse("advancements/title_box");
     private static final int[] TEST_SPLIT_OFFSETS = new int[]{0, 10, -10, 25, -25};
 
     private final SkillsTab tab;
@@ -106,12 +106,11 @@ public class SkillWidget {
         return result;
     }
 
-    public void draw(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void draw(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         AdvancementWidgetType type = AdvancementWidgetType.UNOBTAINED;
-        pGuiGraphics.blitSprite(type.frameSprite(AdvancementType.CHALLENGE), pX + this.x + 3, pY + this.y, 26, 26);
+        pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, type.frameSprite(AdvancementType.CHALLENGE), pX + this.x + 3, pY + this.y, 26, 26);
 
-        pGuiGraphics.blit(this.display.getIcon(), pX + this.x + 8, pY + this.y + 5, 0, 0, 16, 16, 16, 16);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.display.getIcon(), pX + this.x + 8, pY + this.y + 5, 0, 0, 16, 16, 16, 16);
     }
 
     public int getWidth() {
@@ -141,7 +140,7 @@ public class SkillWidget {
 
         this.minecraft.player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0F, 1.0F);
 
-        PacketDistributor.sendToServer(new IncreaseSkillC2SPacket(this.skill, real));
+        ClientPacketDistributor.sendToServer(new IncreaseSkillC2SPacket(this.skill, real));
 
         if (!this.minecraft.player.getAbilities().instabuild) {
             sorcererData.useSkillPoints(real);
@@ -151,14 +150,13 @@ public class SkillWidget {
         this.update();
     }
 
-    public void drawHover(GuiGraphics pGuiGraphics, int pX, int pY, float pFade, int pWidth, int pHeight) {
+    public void drawHover(GuiGraphicsExtractor pGuiGraphics, int pX, int pY, float pFade, int pWidth, int pHeight) {
         boolean xOverflow = pWidth + pX + this.x + this.width + 26 >= this.tab.getScreen().width;
         boolean yOverflow = 113 - pY - this.y - 26 <= 6 + this.description.size() * 9;
         int i = this.width / 2;
         AdvancementWidgetType type = AdvancementWidgetType.UNOBTAINED;
 
         int j = this.width - i;
-        RenderSystem.enableBlend();
         int k = pY + this.y;
         int l;
 
@@ -172,34 +170,33 @@ public class SkillWidget {
 
         if (!this.description.isEmpty()) {
             if (yOverflow) {
-                pGuiGraphics.blitSprite(TITLE_BOX_SPRITE, l, k + 26 - i1, this.width, i1);
+                pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, l, k + 26 - i1, this.width, i1);
             } else {
-                pGuiGraphics.blitSprite(TITLE_BOX_SPRITE, l, k, this.width, i1);
+                pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, l, k, this.width, i1);
             }
         }
 
-        pGuiGraphics.blitSprite(type.boxSprite(), 200, 26, 0, 0, l, k, i, 26);
-        pGuiGraphics.blitSprite(type.boxSprite(), 200, 26, 200 - j, 0, l + i, k, j, 26);
-        pGuiGraphics.blitSprite(type.frameSprite(AdvancementType.CHALLENGE), pX + this.x + 3, pY + this.y, 26, 26);
+        pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, type.boxSprite(), 200, 26, 0, 0, l, k, i, 26);
+        pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, type.boxSprite(), 200, 26, 200 - j, 0, l + i, k, j, 26);
+        pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, type.frameSprite(AdvancementType.CHALLENGE), pX + this.x + 3, pY + this.y, 26, 26);
 
         if (xOverflow) {
-            pGuiGraphics.drawString(this.minecraft.font, this.title, l + 5, pY + this.y + 9, -1);
+            pGuiGraphics.text(this.minecraft.font, this.title, l + 5, pY + this.y + 9, -1);
         } else {
-            pGuiGraphics.drawString(this.minecraft.font, this.title, pX + this.x + 32, pY + this.y + 9, -1);
+            pGuiGraphics.text(this.minecraft.font, this.title, pX + this.x + 32, pY + this.y + 9, -1);
         }
 
         if (yOverflow) {
             for (int j1 = 0; j1 < this.description.size(); ++j1) {
-                pGuiGraphics.drawString(this.minecraft.font, this.description.get(j1), l + 5, k + 26 - i1 + 7 + j1 * 9, -5592406, false);
+                pGuiGraphics.text(this.minecraft.font, this.description.get(j1), l + 5, k + 26 - i1 + 7 + j1 * 9, -5592406, false);
             }
         } else {
             for (int k1 = 0; k1 < this.description.size(); ++k1) {
-                pGuiGraphics.drawString(this.minecraft.font, this.description.get(k1), l + 5, pY + this.y + 9 + 17 + k1 * 9, -5592406, false);
+                pGuiGraphics.text(this.minecraft.font, this.description.get(k1), l + 5, pY + this.y + 9 + 17 + k1 * 9, -5592406, false);
             }
         }
 
-        pGuiGraphics.blit(this.display.getIcon(), pX + this.x + 8, pY + this.y + 5, 0, 0, 16, 16, 16, 16);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.display.getIcon(), pX + this.x + 8, pY + this.y + 5, 0, 0, 16, 16, 16, 16);
     }
 
     public boolean isMouseOver(int pX, int pY, int pMouseX, int pMouseY) {

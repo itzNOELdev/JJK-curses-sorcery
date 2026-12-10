@@ -9,9 +9,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -27,12 +27,12 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 import java.util.List;
 import java.util.Set;
 
-public class MissionProcessor extends StructureProcessor {
+public class MissionProcessor implements StructureProcessor {
     public static final MapCodec<MissionProcessor> CODEC = MapCodec.unit(MissionProcessor::new);
 
     @Override
-    protected @NotNull StructureProcessorType<?> getType() {
-        return JJKProcessors.MISSION_PROCESSOR.get();
+    public MapCodec<MissionProcessor> codec() {
+        return CODEC;
     }
 
     @Nullable
@@ -52,11 +52,11 @@ public class MissionProcessor extends StructureProcessor {
 
             mission.addSpawn(pRelativeBlockInfo.pos());
 
-            CompoundTag nbt = pRelativeBlockInfo.nbt() == null ? new CompoundTag() : pRelativeBlockInfo.nbt();
-            nbt.put("pos", NbtUtils.writeBlockPos(pPos));
-            pRelativeBlockInfo.state().setValue(CurseSpawnerBlock.IS_BOSS, pRelativeBlockInfo.state().is(JJKBlocks.CURSE_BOSS_SPAWNER));
+            CompoundTag nbt = pRelativeBlockInfo.nbt() == null ? new CompoundTag() : pRelativeBlockInfo.nbt().copy();
+            nbt.store("pos", BlockPos.CODEC, pPos);
+            BlockState spawner = pRelativeBlockInfo.state().setValue(CurseSpawnerBlock.IS_BOSS, pRelativeBlockInfo.state().is(JJKBlocks.CURSE_BOSS_SPAWNER));
 
-            return new StructureTemplate.StructureBlockInfo(pRelativeBlockInfo.pos(), pRelativeBlockInfo.state(), nbt);
+            return new StructureTemplate.StructureBlockInfo(pRelativeBlockInfo.pos(), spawner, nbt);
         }
         return pRelativeBlockInfo;
     }

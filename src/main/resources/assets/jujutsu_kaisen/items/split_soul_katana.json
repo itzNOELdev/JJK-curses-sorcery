@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "jujutsu_kaisen:item/split_soul_katana",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

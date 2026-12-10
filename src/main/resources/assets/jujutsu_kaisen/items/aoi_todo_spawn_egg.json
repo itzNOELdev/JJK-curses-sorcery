@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/aoi_todo_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 14786662
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 9203264
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@ package radon.jujutsu_kaisen.ability;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -122,7 +122,7 @@ public abstract class DomainExpansion extends Ability implements IToggled {
 
     @Override
     public Status isStillUsable(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return Status.FAILURE;
@@ -141,7 +141,7 @@ public abstract class DomainExpansion extends Ability implements IToggled {
 
     @Override
     public void onEnabled(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -156,7 +156,7 @@ public abstract class DomainExpansion extends Ability implements IToggled {
 
     @Override
     public void onDisabled(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -220,8 +220,8 @@ public abstract class DomainExpansion extends Ability implements IToggled {
     }
 
     @Override
-    public ResourceLocation getIcon(LivingEntity owner) {
-        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/ability/domain_expansion.png");
+    public Identifier getIcon(LivingEntity owner) {
+        return Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/ability/domain_expansion.png");
     }
 
     @Nullable

@@ -2,6 +2,8 @@ package radon.jujutsu_kaisen.menu;
 
 
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Inventory;
@@ -9,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +27,7 @@ public class AltarMenu extends ItemCombinerMenu {
     private static final List<Integer> BLACKLIST = List.of(2, 5, 7, 8);
 
     public AltarMenu(int pContainerId, Inventory pPlayerInventory, ContainerLevelAccess pAccess) {
-        super(JJKMenus.ALTAR.get(), pContainerId, pPlayerInventory, pAccess);
+        super(JJKMenus.ALTAR.get(), pContainerId, pPlayerInventory, pAccess, createInputSlotDefinitions());
     }
 
     public AltarMenu(int pContainerId, Inventory pPlayerInventory) {
@@ -34,10 +35,11 @@ public class AltarMenu extends ItemCombinerMenu {
     }
 
     private static Modifier getModifier(ItemStack stack, Modifier.Action action) {
+        DyeColor color = stack.get(DataComponents.DYE);
         if (stack.is(Items.NAME_TAG)) {
             return new PlayerModifier(stack.getHoverName().getString(), action);
-        } else if (stack.getItem() instanceof DyeItem dye) {
-            return new ColorModifier(dye.getDyeColor(), action);
+        } else if (color != null) {
+            return new ColorModifier(color, action);
         } else if (stack.is(Items.GLASS)) {
             return new TransparentModifier(action);
         } else if (stack.is(JJKItemTags.CURSED_OBJECT)) {
@@ -52,8 +54,7 @@ public class AltarMenu extends ItemCombinerMenu {
         throw new NotImplementedException();
     }
 
-    @Override
-    protected @NotNull ItemCombinerMenuSlotDefinition createInputSlotDefinitions() {
+    private static ItemCombinerMenuSlotDefinition createInputSlotDefinitions() {
         return ItemCombinerMenuSlotDefinition.create()
                 .withSlot(0, 29, 17, stack -> stack.is(JJKItemTags.ALTAR))
                 .withSlot(1, 47, 17, stack -> stack.is(JJKItemTags.ALTAR))
@@ -115,10 +116,8 @@ public class AltarMenu extends ItemCombinerMenu {
                 }
             }
 
-            if (success) {
-                this.resultSlots.setItem(0, copy);
-                this.broadcastChanges();
-            }
+            this.resultSlots.setItem(0, success ? copy : ItemStack.EMPTY);
+            this.broadcastChanges();
         }
     }
 }

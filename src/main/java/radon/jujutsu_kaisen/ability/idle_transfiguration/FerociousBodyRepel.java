@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.idle_transfiguration;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,7 +59,7 @@ public class FerociousBodyRepel extends Ability implements ICharged {
 
     @Override
     public void run(LivingEntity owner) {
-        if (!(owner instanceof Player) || !owner.level().isClientSide) return;
+        if (!(owner instanceof Player) || !owner.level().isClientSide()) return;
 
         ClientWrapper.setOverlayMessage(Component.translatable(String.format("chat.%s.souls", JujutsuKaisen.MOD_ID),
                 this.getSoulCost(owner)), false);
@@ -79,7 +80,7 @@ public class FerociousBodyRepel extends Ability implements ICharged {
 
     @Override
     public boolean onRelease(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         int souls = this.getSoulCost(owner);
 

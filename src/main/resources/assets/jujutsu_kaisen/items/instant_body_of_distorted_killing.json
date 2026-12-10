@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "jujutsu_kaisen:item/instant_body_of_distorted_killing",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

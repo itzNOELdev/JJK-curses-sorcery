@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.limitless;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -50,7 +51,7 @@ public class TeleportOthers extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         if (!(owner.level() instanceof ServerLevel level)) return;
 
@@ -82,7 +83,7 @@ public class TeleportOthers extends Ability {
 
     @Override
     public Status isTriggerable(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             if (hasTarget(owner)) {
                 if (TeleportSelf.getTarget(owner) == null) return Status.FAILURE;
             } else {

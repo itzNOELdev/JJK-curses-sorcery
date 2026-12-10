@@ -1,7 +1,8 @@
 package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.client.input.KeyEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.AbilityHandler;
 import radon.jujutsu_kaisen.ability.MenuType;
@@ -33,18 +34,18 @@ public class DomainScreen extends RadialScreen {
 
             if (data.hasToggled(ability) || data.isChanneling(ability)) {
                 AbilityHandler.untrigger(this.minecraft.player, ability);
-                PacketDistributor.sendToServer(new UntriggerAbilityC2SPacket(ability));
+                ClientPacketDistributor.sendToServer(new UntriggerAbilityC2SPacket(ability));
             } else {
-                PacketDistributor.sendToServer(new TriggerAbilityC2SPacket(ability));
+                ClientPacketDistributor.sendToServer(new TriggerAbilityC2SPacket(ability));
             }
         }, ability)).toList());
     }
 
     @Override
-    public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == JJKKeys.SHOW_DOMAIN_MENU.getKey().getValue()) {
+    public boolean keyReleased(KeyEvent event) {
+        if (JJKKeys.SHOW_DOMAIN_MENU.matches(event)) {
             this.onClose();
         }
-        return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+        return super.keyReleased(event);
     }
 }

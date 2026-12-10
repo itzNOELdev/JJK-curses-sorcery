@@ -1,5 +1,7 @@
 package radon.jujutsu_kaisen.ability.curse_manipulation;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -52,7 +54,7 @@ public class CurseAbsorption extends Ability implements IToggled {
     }
 
     private static void check(LivingEntity victim, DamageSource source) {
-        if (victim.level().isClientSide) return;
+        if (victim.level().isClientSide()) return;
 
         if (!DamageUtil.isMelee(source)) return;
 
@@ -74,7 +76,7 @@ public class CurseAbsorption extends Ability implements IToggled {
 
         ISorcererData victimData = victimCap.getSorcererData();
 
-        attacker.swing(InteractionHand.MAIN_HAND, true);
+        attacker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
         ItemStack stack = new ItemStack(JJKItems.CURSED_SPIRIT_ORB.get());
 
@@ -96,7 +98,9 @@ public class CurseAbsorption extends Ability implements IToggled {
         if (!(victim instanceof Player)) {
             victim.discard();
         } else {
-            victim.kill();
+            if (victim.level() instanceof ServerLevel serverLevel) {
+                victim.kill(serverLevel);
+            }
         }
     }
 

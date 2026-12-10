@@ -1,13 +1,14 @@
 package radon.jujutsu_kaisen.client.gui.overlay;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.ARGB;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -31,11 +32,11 @@ import java.util.List;
 
 public class CursedEnergyOverlay {
     private static final float SCALE = 0.6F;
-    public static ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/overlay/energy_bar.png");
-    public static LayeredDraw.Layer OVERLAY = (pGuiGraphics, pPartialTick) -> {
+    public static Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/overlay/energy_bar.png");
+    public static GuiLayer OVERLAY = (pGuiGraphics, pPartialTick) -> {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return;
 
         if (mc.player == null) return;
 
@@ -47,8 +48,8 @@ public class CursedEnergyOverlay {
         IAbilityData abilityData = cap.getAbilityData();
         IIdleTransfigurationData idleTransfigurationData = cap.getIdleTransfigurationData();
 
-        pGuiGraphics.pose().pushPose();
-        pGuiGraphics.pose().scale(SCALE, SCALE, SCALE);
+        pGuiGraphics.pose().pushMatrix();
+        pGuiGraphics.pose().scale(SCALE, SCALE);
 
         List<Component> above = new ArrayList<>();
 
@@ -69,35 +70,27 @@ public class CursedEnergyOverlay {
         int aboveY = 26;
 
         for (Component line : above) {
-            pGuiGraphics.drawString(mc.font, line, Math.round(20 * (1.0F / SCALE)), Math.round(aboveY * (1.0F / SCALE)), 16777215);
+            pGuiGraphics.text(mc.font, line, Math.round(20 * (1.0F / SCALE)), Math.round(aboveY * (1.0F / SCALE)), 0xFFFFFFFF);
             aboveY += mc.font.lineHeight - 1;
         }
-        pGuiGraphics.pose().popPose();
+        pGuiGraphics.pose().popMatrix();
 
         if (sorcererData.getEnergy() > 0.0F) {
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            Vector3f color = sorcererData.isInZone() ? ParticleColors.BLACK_FLASH : Vec3.fromRGB24(sorcererData.getCursedEnergyColor()).toVector3f();
-            RenderSystem.setShaderColor(color.x, color.y, color.z, 1.0F);
+            Vector3f color = sorcererData.isInZone() ? ParticleColors.BLACK_FLASH : ARGB.vector3fFromRGB24(sorcererData.getCursedEnergyColor());
+            int tint = ARGB.colorFromVector3f(color);
 
-            pGuiGraphics.blit(TEXTURE, 20, aboveY, 0, 0, 93, 10, 93, 18);
+            pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 20, aboveY, 0, 0, 93, 10, 93, 18, tint);
 
             float energyWidth = (sorcererData.getEnergy() / sorcererData.getMaxEnergy()) * 93.0F;
-            pGuiGraphics.blit(TEXTURE, 20, aboveY + 1, 0, 10, (int) energyWidth, 8, 93, 18);
-
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 20, aboveY + 1, 0, 10, (int) energyWidth, 8, 93, 18, tint);
         }
 
-        pGuiGraphics.pose().pushPose();
-        pGuiGraphics.pose().scale(SCALE, SCALE, SCALE);
+        pGuiGraphics.pose().pushMatrix();
+        pGuiGraphics.pose().scale(SCALE, SCALE);
 
         if (sorcererData.getEnergy() > 0.0F) {
-            pGuiGraphics.drawString(mc.font, String.format("%.1f / %.1f", sorcererData.getEnergy(), sorcererData.getMaxEnergy()),
-                    Math.round(23 * (1.0F / SCALE)), Math.round((aboveY + 3.0F) * (1.0F / SCALE)), 16777215);
+            pGuiGraphics.text(mc.font, String.format("%.1f / %.1f", sorcererData.getEnergy(), sorcererData.getMaxEnergy()),
+                    Math.round(23 * (1.0F / SCALE)), Math.round((aboveY + 3.0F) * (1.0F / SCALE)), 0xFFFFFFFF);
             aboveY += 4;
         }
 
@@ -150,10 +143,10 @@ public class CursedEnergyOverlay {
         int belowY = aboveY + mc.font.lineHeight;
 
         for (Component line : below) {
-            pGuiGraphics.drawString(mc.font, line, Math.round(20 * (1.0F / SCALE)), Math.round(belowY * (1.0F / SCALE)), 16777215);
+            pGuiGraphics.text(mc.font, line, Math.round(20 * (1.0F / SCALE)), Math.round(belowY * (1.0F / SCALE)), 0xFFFFFFFF);
             belowY += mc.font.lineHeight;
         }
 
-        pGuiGraphics.pose().popPose();
+        pGuiGraphics.pose().popMatrix();
     };
 }

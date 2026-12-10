@@ -54,7 +54,7 @@ public class CurseManipulationEventHandler {
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
 
-        if (victim.level().isClientSide) return;
+        if (victim.level().isClientSide()) return;
 
         IJujutsuCapability cap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

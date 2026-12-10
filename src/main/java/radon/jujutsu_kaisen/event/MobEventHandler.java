@@ -47,7 +47,7 @@ public class MobEventHandler {
         @SubscribeEvent
         public static void onMobSpawnPositionCheck(MobSpawnEvent.PositionCheck event) {
             if (!(event.getLevel() instanceof ServerLevel level)) return;
-            if (event.getSpawnType() == MobSpawnType.SPAWN_EGG) return;
+            if (event.getSpawnType() == EntitySpawnReason.SPAWN_ITEM_USE) return;
 
             Mob mob = event.getEntity();
 
@@ -60,7 +60,7 @@ public class MobEventHandler {
         public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             if (!(victim instanceof ISorcerer)) return;
 
@@ -87,7 +87,7 @@ public class MobEventHandler {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 

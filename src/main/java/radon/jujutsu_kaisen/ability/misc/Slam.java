@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.ability.misc;
 
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -8,7 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -42,13 +44,13 @@ public class Slam extends Ability implements ICharged {
     public static Map<UUID, Float> TARGETS = new HashMap<>();
 
     public static void onHitGround(LivingEntity owner, float distance) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         float radius = Math.min(MAX_EXPLOSION, distance * TARGETS.get(owner.getUUID()));
 
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             ExplosionHandler.spawn(owner.level().dimension(), owner.position(), radius, 5, Ability.getOutput(JJKAbilities.SLAM.get(), owner) * 0.25F,
                     owner, owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner), false);
         }
@@ -61,7 +63,7 @@ public class Slam extends Ability implements ICharged {
     public boolean shouldTrigger(PathfinderMob owner, @Nullable LivingEntity target) {
         if (target == null || target.isDeadOrDying()) return false;
 
-        if (owner.level().getGameRules().getRule(GameRules.RULE_MOBGRIEFING).get()) {
+        if (owner.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
             BlockPos above = BlockPos.containing(owner.position()
                     .add(0.0D, owner.getBbHeight(), 0.0D)
                     .add(0.0D, 0.5D, 0.0D));
@@ -92,7 +94,7 @@ public class Slam extends Ability implements ICharged {
 
     @Override
     public void run(LivingEntity owner) {
-        if (!(owner instanceof Player) || !owner.level().isClientSide) return;
+        if (!(owner instanceof Player) || !owner.level().isClientSide()) return;
 
         ClientWrapper.setOverlayMessage(Component.translatable(String.format("chat.%s.charge", JujutsuKaisen.MOD_ID),
                 Math.round(((float) Math.min(20, this.getCharge(owner)) / 20) * 100)), false);
@@ -159,12 +161,12 @@ public class Slam extends Ability implements ICharged {
 
         if (!owner.onGround()) return false;
 
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         Vec3 direction = new Vec3(0.0D, LAUNCH_POWER, 0.0D);
         owner.setDeltaMovement(owner.getDeltaMovement().add(direction));
 
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             TARGETS.put(owner.getUUID(), ((float) Math.min(MAX_CHARGE, charge) / MAX_CHARGE));
         }
 

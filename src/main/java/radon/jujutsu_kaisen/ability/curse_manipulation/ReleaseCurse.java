@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.curse_manipulation;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,12 +66,12 @@ public class ReleaseCurse extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         if (!(this.getTarget(owner) instanceof CursedSpirit curse) || !curse.isTame() || curse.getOwner() != owner)
             return;
 
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         IJujutsuCapability ownerCap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -100,7 +101,7 @@ public class ReleaseCurse extends Ability {
             PacketDistributor.sendToPlayer(player, new SyncCurseManipulationDataS2CPacket(ownerCurseManipulationData.serializeNBT(player.registryAccess())));
         }
 
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             makePoofParticles(curse);
         }
         curse.discard();

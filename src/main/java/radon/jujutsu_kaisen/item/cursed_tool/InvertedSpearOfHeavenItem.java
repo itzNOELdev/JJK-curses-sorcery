@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
 import net.neoforged.neoforge.network.PacketDistributor;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.Summon;
@@ -17,8 +16,8 @@ import radon.jujutsu_kaisen.item.CursedToolItem;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncAbilityDataS2CPacket;
 
 public class InvertedSpearOfHeavenItem extends CursedToolItem {
-    public InvertedSpearOfHeavenItem(Tier pTier, Properties pProperties) {
-        super(pTier, pProperties);
+    public InvertedSpearOfHeavenItem(Properties pProperties) {
+        super(pProperties);
     }
 
     @Override

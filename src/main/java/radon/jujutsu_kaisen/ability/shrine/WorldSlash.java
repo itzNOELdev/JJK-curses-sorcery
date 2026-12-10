@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.shrine;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -94,9 +95,9 @@ public class WorldSlash extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         WorldSlashProjectile slash = new WorldSlashProjectile(owner, this.getOutput(owner), (owner.isShiftKeyDown() ? 90.0F : 0.0F) + (HelperMethods.RANDOM.nextFloat() - 0.5F) * 60.0F);
         slash.setDeltaMovement(RotationUtil.getTargetAdjustedLookAngle(owner).scale(SPEED));

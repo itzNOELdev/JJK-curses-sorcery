@@ -24,7 +24,7 @@ public class VeilRodMenu extends AbstractContainerMenu {
         this.addDataSlot(this.size);
 
         this.access.evaluate((level, pos) -> {
-            if (level.isClientSide) return null;
+            if (level.isClientSide()) return null;
 
             if (level.getBlockEntity(pos) instanceof VeilRodBlockEntity be) {
                 return be.getRadius();

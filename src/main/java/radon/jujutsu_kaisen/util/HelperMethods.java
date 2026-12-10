@@ -3,13 +3,14 @@ package radon.jujutsu_kaisen.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -30,16 +31,16 @@ public class HelperMethods {
     public static final RandomSource RANDOM = RandomSource.createThreadSafe();
 
     public static int getRGB24(Vector3f rgb) {
-        return FastColor.ARGB32.color(255, Math.round(rgb.x * 255.0F), Math.round(rgb.y * 255.0F), Math.round(rgb.z * 255.0F));
+        return ARGB.color(255, Math.round(rgb.x * 255.0F), Math.round(rgb.y * 255.0F), Math.round(rgb.z * 255.0F));
     }
 
     public static boolean isDestroyable(ServerLevel level, Entity direct, @Nullable LivingEntity source, BlockPos pos) {
         if (!ConfigHolder.SERVER.destruction.get()) return false;
 
-        if (source != null && !(source instanceof Player) && !source.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
+        if (source != null && !(source instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING))
             return false;
 
-        Vec3 center = pos.getCenter();
+        Vec3 center = Vec3.atCenterOf(pos);
 
         if (!VeilHandler.canDestroy(source, level, center.x, center.y, center.z)) return false;
 
@@ -54,8 +55,8 @@ public class HelperMethods {
             } else {
                 float power = jujutsu.getPower() * 20.0F;
 
-                float resistance = state.getExplosionResistance(level, pos, new Explosion(level, source == null ? direct : source,
-                        center.x, center.y, center.z, power, false, Explosion.BlockInteraction.DESTROY));
+                float resistance = state.getExplosionResistance(level, pos, new ServerExplosion(level, source == null ? direct : source,
+                        null, null, center, power, false, Explosion.BlockInteraction.DESTROY));
 
                 if (resistance > power) return false;
             }

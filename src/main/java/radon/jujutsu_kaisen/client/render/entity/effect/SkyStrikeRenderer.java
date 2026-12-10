@@ -4,20 +4,19 @@ package radon.jujutsu_kaisen.client.render.entity.effect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.effect.SkyStrikeEntity;
 
-public class SkyStrikeRenderer extends EntityRenderer<SkyStrikeEntity> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/sky_strike.png");
+public class SkyStrikeRenderer extends EffectRenderer<SkyStrikeEntity> {
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/sky_strike.png");
 
     private static final float TEXTURE_WIDTH = 208.0F;
     private static final float TEXTURE_HEIGHT = 32.0F;
@@ -50,41 +49,30 @@ public class SkyStrikeRenderer extends EntityRenderer<SkyStrikeEntity> {
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull SkyStrikeEntity pEntity) {
-        return TEXTURE;
-    }
-
-    @Override
-    public void render(SkyStrikeEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
+    protected Effect extractEffect(SkyStrikeEntity pEntity, State state, float pPartialTick) {
         float maxY = (float) (MAX_HEIGHT - pEntity.getY());
+        if (maxY < 0 || !pEntity.isStriking(pPartialTick)) return null;
 
-        if (maxY < 0) {
-            return;
-        }
-        boolean isStriking = pEntity.isStriking(pPartialTick);
+        float drawTime = pEntity.getStrikeDrawTime(pPartialTick);
+        float strikeTime = pEntity.getStrikeDamageTime(pPartialTick);
+        boolean drawing = pEntity.isStrikeDrawing(pPartialTick);
+        float fade = drawing && drawTime < DRAW_FADE_IN_POINT ? drawTime * DRAW_FADE_IN_RATE : 1.0F;
+        float opacity = drawing ? fade * DRAW_OPACITY_MULTIPLIER : fade;
+        int light = state.lightCoords;
 
-        pPoseStack.pushPose();
-        VertexConsumer consumer = pBuffer.getBuffer(RenderType.entityTranslucent(this.getTextureLocation(pEntity)));
-
-        if (isStriking) {
-            this.drawStrike(pEntity, maxY, pPartialTick, pPoseStack, consumer, pPackedLight);
-        }
-        pPoseStack.popPose();
+        return (poses, collector, camera) -> {
+            float yaw = camera.yRot;
+            collector.submitCustomGeometry(poses, RenderTypes.entityTranslucent(TEXTURE), (pose, vertices) -> {
+                PoseStack strike = new PoseStack();
+                strike.last().set(pose);
+                this.drawRing(drawing, drawTime, strikeTime, opacity, strike, vertices, light);
+                strike.rotate(Axis.YP.rotationDegrees(-yaw));
+                this.drawBeam(drawing, drawTime, strikeTime, opacity, maxY, strike, vertices, light);
+            });
+        };
     }
 
-    private void drawStrike(SkyStrikeEntity entity, float maxY, float partialTicks, PoseStack poseStack, VertexConsumer builder, int packedLightIn) {
-        float drawTime = entity.getStrikeDrawTime(partialTicks);
-        float strikeTime = entity.getStrikeDamageTime(partialTicks);
-        boolean drawing = entity.isStrikeDrawing(partialTicks);
-        float opacity = drawing && drawTime < DRAW_FADE_IN_POINT ? drawTime * DRAW_FADE_IN_RATE : 1;
 
-        if (drawing) {
-            opacity *= DRAW_OPACITY_MULTIPLIER;
-        }
-        this.drawRing(drawing, drawTime, strikeTime, opacity, poseStack, builder, packedLightIn);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-Minecraft.getInstance().gameRenderer.getMainCamera().getYRot()));
-        this.drawBeam(drawing, drawTime, strikeTime, opacity, maxY, poseStack, builder, packedLightIn);
-    }
 
     private void drawRing(boolean drawing, float drawTime, float strikeTime, float opacity, PoseStack poseStack, VertexConsumer consumer, int packedLight) {
         int frame = (int) (((drawing ? drawTime : strikeTime) * (RING_FRAME_COUNT + 1.0F)));

@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -13,14 +17,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.entity.projectile.JujutsuProjectile;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-public class ForestRootsEntity extends JujutsuProjectile implements GeoEntity {
+public class ForestRootsEntity extends JujutsuProjectile implements GeoEntity, IUnculledEntity {
     private static final int DURATION = 5 * 20;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -35,7 +39,6 @@ public class ForestRootsEntity extends JujutsuProjectile implements GeoEntity {
     public ForestRootsEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public ForestRootsEntity(LivingEntity owner, float power, Entity target) {
@@ -48,14 +51,14 @@ public class ForestRootsEntity extends JujutsuProjectile implements GeoEntity {
 
         this.pos = target.position();
 
-        this.moveTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), 0.0F);
+        this.snapTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), 0.0F);
     }
 
     @Override
     public void tick() {
         Entity victim = this.getVictim();
 
-        if (!this.level().isClientSide && (victim == null || victim.isRemoved() || !victim.isAlive())) {
+        if (!this.level().isClientSide() && (victim == null || victim.isRemoved() || !victim.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -90,23 +93,21 @@ public class ForestRootsEntity extends JujutsuProjectile implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        pCompound.putDouble("pos_x", this.pos.x);
-        pCompound.putDouble("pos_y", this.pos.y);
-        pCompound.putDouble("pos_z", this.pos.z);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        output.putDouble("pos_x", this.pos.x);
+        output.putDouble("pos_y", this.pos.y);
+        output.putDouble("pos_z", this.pos.z);
 
         if (this.victimUUID != null) {
-            pCompound.putUUID("victim", this.victimUUID);
+            output.store("victim", UUIDUtil.CODEC, this.victimUUID);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        this.pos = new Vec3(pCompound.getDouble("pos_x"), pCompound.getDouble("pos_y"), pCompound.getDouble("pos_z"));
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        this.pos = new Vec3(input.getDoubleOr("pos_x", 0.0D), input.getDoubleOr("pos_y", 0.0D), input.getDoubleOr("pos_z", 0.0D));
 
-        if (pCompound.hasUUID("victim")) {
-            this.victimUUID = pCompound.getUUID("victim");
-        }
+        input.read("victim", UUIDUtil.CODEC).ifPresent(id -> this.victimUUID = id);
     }
 
     @Override

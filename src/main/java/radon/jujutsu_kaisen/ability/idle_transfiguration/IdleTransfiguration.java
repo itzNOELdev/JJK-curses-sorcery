@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.idle_transfiguration;
 
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -86,7 +87,9 @@ public class IdleTransfiguration extends Ability implements IToggled, IAttack {
         if (!(target instanceof Player)) {
             target.discard();
         } else {
-            target.kill();
+            if (target.level() instanceof ServerLevel serverLevel) {
+                target.kill(serverLevel);
+            }
         }
     }
 
@@ -155,7 +158,7 @@ public class IdleTransfiguration extends Ability implements IToggled, IAttack {
 
     @Override
     public boolean attack(DamageSource source, LivingEntity owner, LivingEntity target) {
-        if (owner.level().isClientSide) return false;
+        if (owner.level().isClientSide()) return false;
         if (!DamageUtil.isMelee(source)) return false;
         if (!owner.getMainHandItem().isEmpty()) return false;
 
@@ -184,7 +187,7 @@ public class IdleTransfiguration extends Ability implements IToggled, IAttack {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             MobEffectInstance existing = victim.getEffect(JJKEffects.TRANSFIGURED_SOUL);
 

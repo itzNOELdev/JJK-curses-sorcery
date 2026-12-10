@@ -1,5 +1,6 @@
 package radon.jujutsu_kaisen.event;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -51,7 +52,7 @@ public class AdaptationEventHandler {
         public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 
@@ -100,7 +101,7 @@ public class AdaptationEventHandler {
 
                         if (attacker != null) {
                             victim.lookAt(EntityAnchorArgument.Anchor.EYES, attacker.position());
-                            victim.swing(InteractionHand.MAIN_HAND);
+                            victim.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
                             victim.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.MASTER, 1.0F, 1.0F);
 
@@ -115,7 +116,7 @@ public class AdaptationEventHandler {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability victimCap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

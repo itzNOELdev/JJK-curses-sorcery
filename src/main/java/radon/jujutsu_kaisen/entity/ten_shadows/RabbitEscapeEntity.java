@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
@@ -17,8 +21,9 @@ import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 import java.util.UUID;
 
@@ -48,7 +53,7 @@ public class RabbitEscapeEntity extends TenShadowsSummon {
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
 
@@ -82,7 +87,7 @@ public class RabbitEscapeEntity extends TenShadowsSummon {
     }
 
     @Override
-    protected void customServerAiStep() {
+    protected void customServerAiStep(ServerLevel level) {
         RabbitEscapeEntity leader = this.getLeader();
 
         if (!this.original) {
@@ -129,23 +134,21 @@ public class RabbitEscapeEntity extends TenShadowsSummon {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.leaderUUID != null) {
-            pCompound.putUUID("leader", this.leaderUUID);
+            output.store("leader", UUIDUtil.CODEC, this.leaderUUID);
         }
-        pCompound.putBoolean("original", this.original);
+        output.putBoolean("original", this.original);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.hasUUID("leader")) {
-            this.leaderUUID = pCompound.getUUID("leader");
-        }
-        this.original = pCompound.getBoolean("original");
+        input.read("leader", UUIDUtil.CODEC).ifPresent(id -> this.leaderUUID = id);
+        this.original = input.getBooleanOr("original", false);
     }
 
     @Override
@@ -172,25 +175,24 @@ public class RabbitEscapeEntity extends TenShadowsSummon {
         }
     }
 
-    private PlayState walkPredicate(AnimationState<RabbitEscapeEntity> animationState) {
+    private PlayState walkPredicate(AnimationTest<RabbitEscapeEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(WALK);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<RabbitEscapeEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<RabbitEscapeEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk", this::walkPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk", this::walkPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 
     @Override

@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import net.minecraft.server.level.ServerLevel;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,7 +26,8 @@ import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class GreatSerpentEntity extends TenShadowsSummon {
     private static final EntityDataAccessor<Boolean> DATA_GRABBING = SynchedEntityData.defineId(GreatSerpentEntity.class, EntityDataSerializers.BOOLEAN);
@@ -46,7 +50,9 @@ public class GreatSerpentEntity extends TenShadowsSummon {
         for (int i = 0; i < this.segments.length; i++) {
             this.segments[i] = new GreatSerpentSegmentEntity(this);
         }
-        this.setId(ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        if (this.level() instanceof ServerLevel) {
+            this.setId(ServerLevel.ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        }
     }
 
     public GreatSerpentEntity(LivingEntity owner, boolean tame) {
@@ -58,7 +64,7 @@ public class GreatSerpentEntity extends TenShadowsSummon {
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
@@ -130,15 +136,14 @@ public class GreatSerpentEntity extends TenShadowsSummon {
         return true;
     }
 
-    private PlayState bitePredicate(AnimationState<GreatSerpentEntity> animationState) {
-        if (this.swinging) {
+    private PlayState bitePredicate(AnimationTest<GreatSerpentEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(BITE);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
-    private PlayState grabPredicate(AnimationState<GreatSerpentEntity> animationState) {
+    private PlayState grabPredicate(AnimationTest<GreatSerpentEntity> animationState) {
         if (this.isGrabbing()) {
             return animationState.setAndContinue(GRAB);
         }
@@ -147,8 +152,8 @@ public class GreatSerpentEntity extends TenShadowsSummon {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Bite", this::bitePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Grab", this::grabPredicate));
+        controllerRegistrar.add(new AnimationController<>("Bite", this::bitePredicate));
+        controllerRegistrar.add(new AnimationController<>("Grab", this::grabPredicate));
     }
 
     @Override
@@ -160,9 +165,9 @@ public class GreatSerpentEntity extends TenShadowsSummon {
     public void remove(@NotNull RemovalReason reason) {
         super.remove(reason);
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (GreatSerpentSegmentEntity seg : this.segments) {
-                seg.kill();
+                seg.discard();
             }
         }
     }
@@ -212,7 +217,7 @@ public class GreatSerpentEntity extends TenShadowsSummon {
         this.yHeadRot = this.getYRot();
         this.moveSegments();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         LivingEntity owner = this.getOwner();
 

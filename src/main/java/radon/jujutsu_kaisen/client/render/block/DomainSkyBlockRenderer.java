@@ -2,26 +2,43 @@ package radon.jujutsu_kaisen.client.render.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import radon.jujutsu_kaisen.block.entity.DomainSkyBlockEntity;
 import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.client.render.domain.DomainRenderDispatcher;
 
-public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBlockEntity> {
+public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBlockEntity, DomainSkyBlockRenderer.State> {
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
 
-    public void render(@NotNull DomainSkyBlockEntity pBlockEntity, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight, int pPackedOverlay) {
-        ResourceLocation domain = pBlockEntity.getDomain();
+    @Override
+    public void extractRenderState(DomainSkyBlockEntity block, State state, float partialTick, Vec3 camera,
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(block, state, partialTick, camera, breakProgress);
+        Identifier domain = block.getDomain();
+        state.texture = domain == null ? null : DomainRenderDispatcher.getTexture(domain);
+    }
 
-        if (domain == null) return;
+    @Override
+    public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.texture == null) return;
 
-        Matrix4f matrix4f = pPoseStack.last().pose();
-        renderCube(matrix4f, pBuffer.getBuffer(renderType(domain)));
+        collector.submitCustomGeometry(poses, JJKRenderTypes.skybox(state.texture),
+                (pose, consumer) -> renderCube(pose.pose(), consumer));
+    }
+
+    public static final class State extends BlockEntityRenderState {
+        private @Nullable Identifier texture;
     }
 
     private static void renderCube(Matrix4f pPose, VertexConsumer pConsumer) {
@@ -38,9 +55,5 @@ public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBloc
         pConsumer.addVertex(pPose, pX1, pY0, pZ1);
         pConsumer.addVertex(pPose, pX1, pY1, pZ2);
         pConsumer.addVertex(pPose, pX0, pY1, pZ3);
-    }
-
-    private static RenderType renderType(ResourceLocation domain) {
-        return JJKRenderTypes.skybox(DomainRenderDispatcher.get(domain));
     }
 }

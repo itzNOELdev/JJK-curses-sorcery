@@ -5,7 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.data.stat.Skill;
 import radon.jujutsu_kaisen.util.SorcererUtil;
 
 public record IncreaseSkillC2SPacket(Skill skill, int amount) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<IncreaseSkillC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "increase_skill_serverbound"));
+    public static final CustomPacketPayload.Type<IncreaseSkillC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "increase_skill_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, IncreaseSkillC2SPacket> STREAM_CODEC = StreamCodec.composite(
             NeoForgeStreamCodecs.enumCodec(Skill.class),
             IncreaseSkillC2SPacket::skill,

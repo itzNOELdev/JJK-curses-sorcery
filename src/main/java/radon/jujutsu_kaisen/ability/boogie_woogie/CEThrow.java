@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.boogie_woogie;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -27,9 +28,9 @@ public class CEThrow extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         ItemStack stack = owner.getItemInHand(InteractionHand.MAIN_HAND);
 

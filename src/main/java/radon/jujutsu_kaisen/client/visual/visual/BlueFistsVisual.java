@@ -41,14 +41,14 @@ public class BlueFistsVisual implements IVisual {
     public static Vec3 getArmPos(LivingEntity entity, HumanoidArm arm) {
         Minecraft mc = Minecraft.getInstance();
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
-        EntityRenderer<?> renderer = dispatcher.getRenderer(entity);
+        EntityRenderer<? super LivingEntity, ?> renderer = dispatcher.getRenderer(entity);
 
-        if (renderer instanceof LivingEntityRenderer<?, ?> living && living.getModel() instanceof HumanoidModel<?> humanoid) {
+        if (renderer instanceof LivingEntityRenderer<?, ?, ?> living && living.getModel() instanceof HumanoidModel<?> humanoid) {
             return switch (arm) {
                 case RIGHT -> transform3rdPerson(new Vec3(0.0D, -0.7D, 0.0D),
-                        new Vec3(humanoid.rightArm.xRot, humanoid.rightArm.yRot, humanoid.rightArm.zRot), entity, HumanoidArm.RIGHT, mc.getTimer().getGameTimeDeltaPartialTick(false));
+                        new Vec3(humanoid.rightArm.xRot, humanoid.rightArm.yRot, humanoid.rightArm.zRot), entity, HumanoidArm.RIGHT, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
                 case LEFT -> transform3rdPerson(new Vec3(0.0D, -0.7D, 0.0D),
-                        new Vec3(humanoid.leftArm.xRot, humanoid.leftArm.yRot, humanoid.leftArm.zRot), entity, HumanoidArm.LEFT, mc.getTimer().getGameTimeDeltaPartialTick(false));
+                        new Vec3(humanoid.leftArm.xRot, humanoid.leftArm.yRot, humanoid.leftArm.zRot), entity, HumanoidArm.LEFT, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
             };
         }
         return Vec3.ZERO;

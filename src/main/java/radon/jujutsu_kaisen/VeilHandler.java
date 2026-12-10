@@ -1,5 +1,6 @@
 package radon.jujutsu_kaisen;
 
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -147,7 +148,7 @@ public class VeilHandler {
 
             AABB bounds = current.getBounds();
 
-            if (!bounds.contains(target.getCenter())) continue;
+            if (!bounds.contains(Vec3.atCenterOf(target))) continue;
 
             if (!current.isBarrierOrInside(target)) continue;
 

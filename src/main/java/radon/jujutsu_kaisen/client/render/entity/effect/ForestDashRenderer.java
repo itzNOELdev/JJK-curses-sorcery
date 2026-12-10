@@ -1,69 +1,48 @@
 package radon.jujutsu_kaisen.client.render.entity.effect;
 
-
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import org.jetbrains.annotations.NotNull;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
 import radon.jujutsu_kaisen.entity.effect.ForestDashEntity;
 
-public class ForestDashRenderer extends EntityRenderer<ForestDashEntity> {
-    private final BlockRenderDispatcher dispatcher;
-
-    public ForestDashRenderer(EntityRendererProvider.Context pContext) {
-        super(pContext);
-
-        this.dispatcher = pContext.getBlockRenderDispatcher();
+public class ForestDashRenderer extends EffectRenderer<ForestDashEntity> {
+    public ForestDashRenderer(EntityRendererProvider.Context context) {
+        super(context);
     }
 
     @Override
-    public void render(@NotNull ForestDashEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        BlockState state = Blocks.OAK_WOOD.defaultBlockState();
+    protected Effect extractEffect(ForestDashEntity pEntity, State state, float pPartialTick) {
+        if (!(pEntity.level() instanceof ClientLevel level)) return null;
 
-        Level level = pEntity.level();
-
-        pPoseStack.pushPose();
-        pPoseStack.translate(0.0F, pEntity.getBbHeight() / 2, 0.0F);
-        pPoseStack.scale(ForestDashEntity.SIZE, ForestDashEntity.SIZE, ForestDashEntity.SIZE);
-
+        BlockState block = Blocks.OAK_WOOD.defaultBlockState();
+        MovingBlockRenderState renderState = new MovingBlockRenderState();
+        BlockPos pos = BlockPos.containing(pEntity.getX(), pEntity.getBoundingBox().maxY, pEntity.getZ());
+        renderState.blockState = block;
+        renderState.blockPos = pos;
+        renderState.randomSeedPos = pEntity.blockPosition();
+        renderState.biome = level.getBiome(pos);
+        renderState.cardinalLighting = level.cardinalLighting();
+        renderState.lightEngine = level.getLightEngine();
+        int outline = state.outlineColor;
         float yaw = Mth.lerp(pPartialTick, pEntity.yRotO, pEntity.getYRot());
         float pitch = Mth.lerp(pPartialTick, pEntity.xRotO, pEntity.getXRot());
+        float height = pEntity.getBbHeight();
 
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-        pPoseStack.mulPose(Axis.XP.rotationDegrees(pitch));
-
-        pPoseStack.pushPose();
-        pPoseStack.translate(-0.5D, -0.5D, -0.5D);
-        BakedModel model = this.dispatcher.getBlockModel(state);
-
-        BlockPos pos = BlockPos.containing(pEntity.getX(), pEntity.getBoundingBox().maxY, pEntity.getZ());
-
-        for (RenderType type : model.getRenderTypes(state, RandomSource.create(state.getSeed(pEntity.blockPosition())), ModelData.EMPTY)) {
-            this.dispatcher.getModelRenderer().tesselateBlock(level, model, state, pos, pPoseStack, pBuffer.getBuffer(type), false, RandomSource.create(),
-                    state.getSeed(pEntity.blockPosition()), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, type);
-        }
-        pPoseStack.popPose();
-
-        pPoseStack.popPose();
-    }
-
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull ForestDashEntity pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+        return (poses, collector, camera) -> {
+            poses.pushPose();
+            poses.translate(0.0F, height / 2, 0.0F);
+            poses.scale(ForestDashEntity.SIZE, ForestDashEntity.SIZE, ForestDashEntity.SIZE);
+            poses.rotate(Axis.YP.rotationDegrees(yaw));
+            poses.rotate(Axis.XP.rotationDegrees(pitch));
+            poses.translate(-0.5D, -0.5D, -0.5D);
+            collector.submitMovingBlock(poses, renderState, outline);
+            poses.popPose();
+        };
     }
 }

@@ -10,7 +10,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +25,7 @@ import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 import java.util.UUID;
 
 public record AddMissionCurseS2CPacket(ResourceKey<Level> dimension, BlockPos pos, UUID identifier) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<AddMissionCurseS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "add_mission_curse_clientbound"));
+    public static final CustomPacketPayload.Type<AddMissionCurseS2CPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "add_mission_curse_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, AddMissionCurseS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ResourceKey.streamCodec(Registries.DIMENSION),
             AddMissionCurseS2CPacket::dimension,

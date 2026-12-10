@@ -23,6 +23,7 @@ import radon.jujutsu_kaisen.entity.IBarrier;
 import radon.jujutsu_kaisen.entity.IDomain;
 import radon.jujutsu_kaisen.entity.SimpleDomainEntity;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
+import radon.jujutsu_kaisen.util.EntityUtil;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -115,7 +116,7 @@ public class SimpleDomain extends Summon<SimpleDomainEntity> {
                     float amount = event.getAmount();
                     float blocked = Math.min(simple.getHealth(), event.getAmount());
                     event.setAmount(amount - blocked);
-                    simple.hurt(event.getSource(), blocked);
+                    EntityUtil.hurt(simple, event.getSource(), blocked);
                 }
             }
         }

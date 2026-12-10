@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.InteractionHand;
@@ -23,12 +24,12 @@ import radon.jujutsu_kaisen.entity.projectile.JujutsuProjectile;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 public class WaterballEntity extends JujutsuProjectile implements GeoEntity {
     private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("misc.spin");
@@ -68,8 +69,8 @@ public class WaterballEntity extends JujutsuProjectile implements GeoEntity {
         for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, AABB.ofSize(owner.position(), WIDTH, HEIGHT, WIDTH))) {
             if (!isInside(owner, entity.blockPosition())) continue;
 
-            if (entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.DISASTER_TIDES.get()), DAMAGE * this.getPower())) {
-                entity.setDeltaMovement(entity.position().subtract(center.getCenter()));
+            if (EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.DISASTER_TIDES.get()), DAMAGE * this.getPower())) {
+                entity.setDeltaMovement(entity.position().subtract(Vec3.atCenterOf(center)));
             }
         }
 
@@ -119,9 +120,9 @@ public class WaterballEntity extends JujutsuProjectile implements GeoEntity {
                 this.discard();
             } else {
                 if (this.getTime() % 5 == 0) {
-                    owner.swing(InteractionHand.MAIN_HAND);
+                    owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 }
-                if (!this.level().isClientSide && this.getTime() % INTERVAL == 0) {
+                if (!this.level().isClientSide() && this.getTime() % INTERVAL == 0) {
                     this.createWave(owner);
                 }
                 Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
@@ -135,7 +136,7 @@ public class WaterballEntity extends JujutsuProjectile implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Spin", animationState -> animationState.setAndContinue(SPIN)));
+        controllerRegistrar.add(new AnimationController<>("Spin", animationState -> animationState.setAndContinue(SPIN)));
     }
 
     @Override

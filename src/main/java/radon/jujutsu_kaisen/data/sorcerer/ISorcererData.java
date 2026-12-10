@@ -1,10 +1,9 @@
 package radon.jujutsu_kaisen.data.sorcerer;
 
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
@@ -12,7 +11,7 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import java.util.List;
 import java.util.Set;
 
-public interface ISorcererData extends INBTSerializable<CompoundTag> {
+public interface ISorcererData extends AttachmentData {
     void tick();
 
     boolean isInitialized();

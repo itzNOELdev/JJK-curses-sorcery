@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.1.39'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'idea'
 }
 
@@ -16,23 +16,21 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {
     main.resources.srcDir('src/generated/resources')
     gameTest {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        compileClasspath += sourceSets.main.output
     }
 }
 
 repositories {
-    mavenLocal()
-
     maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
-            includeGroup 'software.bernie.geckolib'
+            includeGroup 'com.geckolib'
         }
     }
 
@@ -44,36 +42,47 @@ repositories {
     }
 }
 
-minecraft.accessTransformers.file rootProject.file(
-        'src/main/resources/META-INF/accesstransformer.cfg'
-)
+neoForge {
+    version = neo_version
+    addModdingDependenciesTo sourceSets.gameTest
 
-runs {
-    configureEach {
-        systemProperty 'forge.logging.markers', 'REGISTRIES'
-        systemProperty 'forge.logging.console.level', 'debug'
-
-        workingDirectory project.layout.projectDirectory.dir('run').dir(name)
-
-        modSource project.sourceSets.main
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        gameTestSources {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
+        }
     }
 
-    client {
-        argument '--username'
-        argument 'Dev'
-    }
+    runs {
+        configureEach {
+            gameDirectory = file("run/${minecraft_version}/${name}")
+            loadedMods = [mods[mod_id]]
+        }
 
-    server {
-        argument '--nogui'
-    }
+        client {
+            client()
+            programArguments.addAll '--username', 'Dev'
+        }
 
-    gameTestServer {
-        modSource project.sourceSets.gameTest
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-    }
+        server {
+            server()
+            programArgument '--nogui'
+        }
 
-    data {
-        arguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        gameTestServer {
+            type = 'gameTestServer'
+            loadedMods = [mods.gameTestSources]
+        }
+
+        data {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources').absolutePath,
+                    '--existing', file('src/main/resources').absolutePath
+        }
     }
 }
 
@@ -82,9 +91,8 @@ configurations {
 }
 
 dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
-
-    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    interfaceInjectionData "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}:api"
     localRuntime  "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}"
@@ -95,7 +103,6 @@ tasks.withType(ProcessResources).configureEach {
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
             neo_version_range      : neo_version_range,
-            loader_version_range   : loader_version_range,
             curios_version_range   : curios_version_range,
             geckolib_version_range : geckolib_version_range,
             mod_id                 : mod_id,

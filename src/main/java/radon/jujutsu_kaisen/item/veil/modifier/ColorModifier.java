@@ -18,7 +18,7 @@ public class ColorModifier extends Modifier {
     public ColorModifier(CompoundTag nbt) {
         super(nbt);
 
-        this.color = DyeColor.values()[nbt.getInt("color")];
+        this.color = DyeColor.values()[nbt.getIntOr("color", 0)];
     }
 
     public DyeColor getColor() {

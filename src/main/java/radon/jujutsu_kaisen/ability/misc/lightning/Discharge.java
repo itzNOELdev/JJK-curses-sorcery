@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.misc.lightning;
 
 
+import radon.jujutsu_kaisen.util.EntityUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -94,7 +95,7 @@ public class Discharge extends Ability implements IChanneled, IDurationable {
         }
 
         for (Entity entity : owner.level().getEntities(owner, AABB.ofSize(owner.position(), radius, radius, radius))) {
-            if (!entity.hurt(JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
+            if (!EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
 
             for (int i = 0; i < 4; i++) {
                 double x = entity.getX() + (HelperMethods.RANDOM.nextDouble() - 0.5D) * (entity.getBbWidth() * 2);

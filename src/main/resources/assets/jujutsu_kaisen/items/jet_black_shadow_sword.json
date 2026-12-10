@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "jujutsu_kaisen:item/jet_black_shadow_sword",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

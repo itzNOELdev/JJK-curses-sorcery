@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.shrine;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,7 +34,7 @@ public class DismantleNet extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         int size = Math.max(MIN_SIZE, Math.min(MAX_SIZE, (int) (SIZE * this.getOutput(owner))));
         int count = size / 4;
@@ -65,7 +66,7 @@ public class DismantleNet extends Ability {
             }
         }
 
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(), JJKSounds.SLASH.get(), SoundSource.MASTER, 1.0F, 1.0F);
         }
     }

@@ -8,6 +8,12 @@ import net.neoforged.neoforge.capabilities.EntityCapability;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import radon.jujutsu_kaisen.entity.IWalkDistance;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -21,7 +27,28 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import javax.annotation.Nullable;
 
 @Mixin(Entity.class)
-public abstract class EntityMixin {
+public abstract class EntityMixin implements IWalkDistance {
+    @Unique
+    private float jjk$walkDistance;
+
+    @Unique
+    private float jjk$oldWalkDistance;
+
+    @Inject(method = "baseTick", at = @At("HEAD"))
+    private void jjk$snapshotWalkDistance(CallbackInfo callback) {
+        this.jjk$oldWalkDistance = this.jjk$walkDistance;
+    }
+
+    @Inject(method = "applyMovementEmissionAndPlaySound", at = @At("HEAD"))
+    private void jjk$recordWalkDistance(Entity.MovementEmission emission, Vec3 movement, BlockPos pos, BlockState state, CallbackInfo callback) {
+        this.jjk$walkDistance += (float) (movement.horizontalDistance() * 0.6F);
+    }
+
+    @Override
+    public float jjk$walkDistanceThisTick() {
+        return this.jjk$walkDistance - this.jjk$oldWalkDistance;
+    }
+
     @Shadow
     public abstract AABB getBoundingBox();
 
@@ -53,7 +80,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "isPushable", at = @At("HEAD"), cancellable = true)
     public void isPushable(CallbackInfoReturnable<Boolean> cir) {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             ClientVisualHandler.ClientData client = ClientVisualHandler.get((Entity) (Object) this);
 
             if (client == null || !client.toggled.contains(JJKAbilities.INFINITY.get())) return;

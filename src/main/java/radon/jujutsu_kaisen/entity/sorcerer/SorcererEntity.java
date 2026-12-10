@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.sorcerer;
 
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,10 +18,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.entity.ISorcerer;
 import radon.jujutsu_kaisen.entity.ai.goal.*;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.Arrays;
 
@@ -31,8 +33,9 @@ public abstract class SorcererEntity extends PathfinderMob implements GeoEntity,
 
         this.setPathfindingMalus(PathType.LEAVES, 0.0F);
 
-        Arrays.fill(this.armorDropChances, 1.0F);
-        Arrays.fill(this.handDropChances, 1.0F);
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            this.setDropChance(slot, 1.0F);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -106,8 +109,8 @@ public abstract class SorcererEntity extends PathfinderMob implements GeoEntity,
     }
 
     @Override
-    protected void actuallyHurt(@NotNull DamageSource pDamageSource, float pDamageAmount) {
-        super.actuallyHurt(pDamageSource, pDamageAmount);
+    protected void actuallyHurt(ServerLevel level, @NotNull DamageSource pDamageSource, float pDamageAmount) {
+        super.actuallyHurt(level, pDamageSource, pDamageAmount);
 
         if (pDamageSource.getEntity() instanceof LivingEntity attacker && this.canAttack(attacker) && attacker != this) {
             this.setTarget(attacker);
@@ -118,12 +121,11 @@ public abstract class SorcererEntity extends PathfinderMob implements GeoEntity,
     public void aiStep() {
         super.aiStep();
 
-        this.updateSwingTime();
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity passenger = this.getControllingPassenger();
 

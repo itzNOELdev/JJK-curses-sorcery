@@ -1,9 +1,9 @@
 package radon.jujutsu_kaisen.ability.limitless;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -22,7 +23,6 @@ import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.*;
@@ -33,9 +33,11 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.data.sorcerer.Trait;
 import radon.jujutsu_kaisen.util.DamageUtil;
+import radon.jujutsu_kaisen.util.LegacySavedData;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -106,35 +108,27 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
 
     public static class FrozenProjectileData extends SavedData {
         public static final String IDENTIFIER = "frozen_projectile_data";
-        private static final SavedData.Factory<FrozenProjectileData> FACTORY = new SavedData.Factory<>(FrozenProjectileData::new, FrozenProjectileData::new, null);
-        private final Map<UUID, FrozenProjectileNBT> frozen;
+        private static final Identifier ID = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, IDENTIFIER);
+        private static final Codec<FrozenProjectileData> CODEC = FrozenProjectileNBT.CODEC.listOf()
+                .optionalFieldOf("frozen", List.of())
+                .xmap(FrozenProjectileData::new, data -> List.copyOf(data.frozen.values()))
+                .codec();
+        private static final SavedDataType<FrozenProjectileData> TYPE = new SavedDataType<>(ID,
+                level -> LegacySavedData.load(level, ID, CODEC).orElseGet(FrozenProjectileData::new), level -> CODEC);
+        private final Map<UUID, FrozenProjectileNBT> frozen = new HashMap<>();
 
         public FrozenProjectileData() {
-            this.frozen = new HashMap<>();
         }
 
-        public FrozenProjectileData(CompoundTag nbt, HolderLookup.Provider registries) {
-            this();
-
-            ListTag frozenTag = nbt.getList("frozen", Tag.TAG_COMPOUND);
-
-            for (Tag tag : frozenTag) {
-                FrozenProjectileNBT frozen = new FrozenProjectileNBT((CompoundTag) tag);
-                this.frozen.put(frozen.getTarget(), frozen);
+        private FrozenProjectileData(List<FrozenProjectileNBT> entries) {
+            for (FrozenProjectileNBT entry : entries) {
+                this.frozen.put(entry.target(), entry);
             }
-        }
-
-        @Override
-        public @NotNull CompoundTag save(CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-            ListTag frozenTag = new ListTag();
-            frozenTag.addAll(this.frozen.values());
-            pTag.put("frozen", frozenTag);
-            return pTag;
         }
 
         public void add(LivingEntity source, Entity target) {
             if (!this.frozen.containsKey(target.getUUID())) {
-                this.frozen.put(target.getUUID(), new FrozenProjectileNBT(source, target));
+                this.frozen.put(target.getUUID(), new FrozenProjectileNBT(source.getUUID(), target.getUUID(), target.getDeltaMovement()));
                 this.setDirty();
             }
         }
@@ -145,12 +139,12 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
             while (iter.hasNext()) {
                 FrozenProjectileNBT nbt = iter.next();
 
-                Entity target = level.getEntity(nbt.getTarget());
+                Entity target = level.getEntity(nbt.target());
 
-                if (!(level.getEntity(nbt.getSource()) instanceof LivingEntity owner) || owner.isDeadOrDying()) {
+                if (!(level.getEntity(nbt.source()) instanceof LivingEntity owner) || owner.isDeadOrDying()) {
                     if (target != null) {
-                        target.setDeltaMovement(nbt.getMovement());
-                        target.hurtMarked = true;
+                        target.setDeltaMovement(nbt.movement());
+                        target.syncVelocity = true;
                     }
                     iter.remove();
                     this.setDirty();
@@ -179,52 +173,26 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
                 float distance = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
 
                 if (data.hasActive(JJKAbilities.INFINITY.get()) && distance <= RANGE) {
-                    Vec3 original = nbt.getMovement();
+                    Vec3 original = nbt.movement();
                     target.setDeltaMovement(original.scale(Math.min(SLOWING_FACTOR, distance * SLOWING_FACTOR)));
-                    target.hurtMarked = true;
+                    target.syncVelocity = true;
                 } else {
-                    target.setDeltaMovement(nbt.getMovement());
-                    target.hurtMarked = true;
+                    target.setDeltaMovement(nbt.movement());
+                    target.syncVelocity = true;
                     iter.remove();
                     this.setDirty();
                 }
             }
         }
 
-        private static class FrozenProjectileNBT extends CompoundTag {
-            public FrozenProjectileNBT(LivingEntity source, Entity target) {
-                this.putUUID("source", source.getUUID());
-                this.putUUID("target", target.getUUID());
-
-                Vec3 movement = target.getDeltaMovement();
-                this.putDouble("movement_x", movement.x);
-                this.putDouble("movement_y", movement.y);
-                this.putDouble("movement_z", movement.z);
-            }
-
-            public FrozenProjectileNBT(CompoundTag nbt) {
-                this.putUUID("source", nbt.getUUID("source"));
-                this.putUUID("target", nbt.getUUID("target"));
-
-                this.putDouble("movement_x", nbt.getDouble("movement_x"));
-                this.putDouble("movement_y", nbt.getDouble("movement_y"));
-                this.putDouble("movement_z", nbt.getDouble("movement_z"));
-            }
-
-            public UUID getSource() {
-                return this.getUUID("source");
-            }
-
-            public UUID getTarget() {
-                return this.getUUID("target");
-            }
-
-            public Vec3 getMovement() {
-                double x = this.getDouble("movement_x");
-                double y = this.getDouble("movement_y");
-                double z = this.getDouble("movement_z");
-                return new Vec3(x, y, z);
-            }
+        private record FrozenProjectileNBT(UUID source, UUID target, Vec3 movement) {
+            private static final Codec<FrozenProjectileNBT> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    UUIDUtil.CODEC.fieldOf("source").forGetter(FrozenProjectileNBT::source),
+                    UUIDUtil.CODEC.fieldOf("target").forGetter(FrozenProjectileNBT::target),
+                    Codec.DOUBLE.optionalFieldOf("movement_x", 0.0).forGetter(entry -> entry.movement().x),
+                    Codec.DOUBLE.optionalFieldOf("movement_y", 0.0).forGetter(entry -> entry.movement().y),
+                    Codec.DOUBLE.optionalFieldOf("movement_z", 0.0).forGetter(entry -> entry.movement().z)
+            ).apply(instance, (source, target, x, y, z) -> new FrozenProjectileNBT(source, target, new Vec3(x, y, z))));
         }
     }
 
@@ -234,7 +202,7 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
         public static void onLevelTickPre(LevelTickEvent.Pre event) {
             if (!(event.getLevel() instanceof ServerLevel level)) return;
 
-            FrozenProjectileData data = level.getDataStorage().computeIfAbsent(FrozenProjectileData.FACTORY, FrozenProjectileData.IDENTIFIER);
+            FrozenProjectileData data = level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE);
             data.tick(level);
         }
 
@@ -256,7 +224,7 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
 
             if (!DamageUtil.isBlockable(owner, projectile)) return;
 
-            FrozenProjectileData storage = level.getDataStorage().computeIfAbsent(FrozenProjectileData.FACTORY, FrozenProjectileData.IDENTIFIER);
+            FrozenProjectileData storage = level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE);
 
             storage.add(owner, projectile);
 
@@ -277,7 +245,7 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
 
             if (!data.hasActive(JJKAbilities.INFINITY.get())) return;
 
-            FrozenProjectileData storage = level.getDataStorage().computeIfAbsent(FrozenProjectileData.FACTORY, FrozenProjectileData.IDENTIFIER);
+            FrozenProjectileData storage = level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE);
 
             for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, owner.getBoundingBox().inflate(RANGE))) {
                 if (entity.getDeltaMovement().lengthSqr() <= 1.0E-7D) continue;
@@ -292,7 +260,7 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability victimCap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

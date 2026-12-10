@@ -1,29 +1,26 @@
 {
   "required": true,
   "package": "radon.jujutsu_kaisen.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
-    "client.BufferSourceMixin",
     "client.ClientSuggestionProviderMixin",
     "client.EntityRenderDispatcherMixin",
-    "client.HumanoidArmorLayerMixin",
+    "client.EntityRendererMixin",
     "client.HumanoidModelMixin",
-    "client.ILivingEntityRendererAccessor",
-    "client.LevelRendererMixin",
-    "client.LivingEntityRendererMixin",
-    "client.LocalPlayerMixin",
+    "client.LevelExtractorMixin",
     "client.MinecraftMixin"
   ],
   "mixins": [
     "common.DamageApplicationMixin",
     "common.EnchantmentHelperMixin",
     "common.EntityMixin",
-    "common.IStructureProcessorAccessor",
     "common.ItemMixin",
     "common.LivingEntityMixin",
     "common.MeleeAttackGoalMixin",
     "common.MobMixin",
-    "common.StructureTemplateMixin"
+    "common.ServerLifecycleHooksMixin",
+    "common.StructureTemplateMixin",
+    "common.TagValueInputMixin"
   ],
   "minVersion": "0.8"
 }

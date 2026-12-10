@@ -30,19 +30,19 @@ public class ClientWrapper {
     }
 
     public static void setOverlayMessage(Component component, boolean animate) {
-        Minecraft.getInstance().gui.setOverlayMessage(component, animate);
+        Minecraft.getInstance().gui.hud.setOverlayMessage(component, animate);
     }
 
     public static void openShadowInventory() {
-        Minecraft.getInstance().setScreen(new ShadowInventoryScreen());
+        Minecraft.getInstance().gui.setScreen(new ShadowInventoryScreen());
     }
 
     public static void openMissions() {
-        Minecraft.getInstance().setScreen(new MissionsScreen());
+        Minecraft.getInstance().gui.setScreen(new MissionsScreen());
     }
 
     public static void refreshMissions() {
-        if (!(Minecraft.getInstance().screen instanceof MissionsScreen missions)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof MissionsScreen missions)) return;
 
         missions.refresh();
     }

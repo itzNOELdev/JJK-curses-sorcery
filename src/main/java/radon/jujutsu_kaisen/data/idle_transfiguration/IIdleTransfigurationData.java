@@ -1,10 +1,9 @@
 package radon.jujutsu_kaisen.data.idle_transfiguration;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 
-public interface IIdleTransfigurationData extends INBTSerializable<CompoundTag> {
+public interface IIdleTransfigurationData extends AttachmentData {
     void tick();
 
     int getTransfiguredSouls();

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -59,14 +60,14 @@ public class FireArrowProjectile extends JujutsuProjectile {
 
         if (entity == owner) return;
 
-        entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.DIVINE_FLAME.get()), DAMAGE * this.getPower());
+        EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.DIVINE_FLAME.get()), DAMAGE * this.getPower());
     }
 
     @Override
     protected void onHit(@NotNull HitResult result) {
         super.onHit(result);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         this.playSound(JJKSounds.FLAME_EXPLOSION.get(), 3.0F, 1.0F);
 
@@ -185,7 +186,7 @@ public class FireArrowProjectile extends JujutsuProjectile {
 
             if (this.getTime() < DELAY) {
                 if (this.getTime() % 5 == 0) {
-                    owner.swing(InteractionHand.MAIN_HAND);
+                    owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 }
                 Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
                 EntityUtil.offset(this, look, new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2), owner.getZ()).add(look.scale(OFFSET)));

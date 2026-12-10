@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -28,10 +31,10 @@ import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.network.packet.s2c.SetOverlayMessageS2CPacket;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
@@ -63,8 +66,8 @@ public abstract class SummonEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity passenger = this.getControllingPassenger();
 
@@ -102,8 +105,8 @@ public abstract class SummonEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected void actuallyHurt(@NotNull DamageSource pDamageSource, float pDamageAmount) {
-        super.actuallyHurt(pDamageSource, pDamageAmount);
+    protected void actuallyHurt(ServerLevel level, @NotNull DamageSource pDamageSource, float pDamageAmount) {
+        super.actuallyHurt(level, pDamageSource, pDamageAmount);
 
         if (pDamageSource.getEntity() instanceof LivingEntity attacker && this.canAttack(attacker) && attacker != this) {
             this.setTarget(attacker);
@@ -133,7 +136,6 @@ public abstract class SummonEntity extends TamableAnimal implements GeoEntity {
     public void aiStep() {
         super.aiStep();
 
-        this.updateSwingTime();
     }
 
     @Override
@@ -151,27 +153,25 @@ public abstract class SummonEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putBoolean("tame", this.isTame());
+        output.putBoolean("tame", this.isTame());
 
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putInt("time", this.getTime());
+        output.putInt("time", this.getTime());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setTame(pCompound.getBoolean("tame"), false);
+        this.setTame(input.getBooleanOr("tame", false), false);
 
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.setTime(pCompound.getInt("time"));
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.setTime(input.getIntOr("time", 0));
     }
 
     @Override
@@ -180,7 +180,7 @@ public abstract class SummonEntity extends TamableAnimal implements GeoEntity {
 
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && this.requiresOwner() && this.isTame() && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && this.requiresOwner() && this.isTame() && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();

@@ -23,7 +23,7 @@ public class ParticleAnimator {
             Vec3 end = center.add(direction.scale(stopRadius.get()));
 
             level.addParticle(new TravelParticleOptions(end, color, scale.get(), opacity, glow, fade,
-                    lifetime), true, start.x, start.y, start.z, 0.0D, 0.0D, 0.0D);
+                    lifetime), true, false, start.x, start.y, start.z, 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -36,7 +36,7 @@ public class ParticleAnimator {
             Vec3 offset = center.add(direction.scale(radius));
 
             level.addParticle(new EmittingLightningParticleOptions(color, direction, scale.get(), lifetime),
-                    true, offset.x, offset.y, offset.z, 0.0D, 0.0D, 0.0D);
+                    true, false, offset.x, offset.y, offset.z, 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -50,7 +50,7 @@ public class ParticleAnimator {
                     .xRot(pitch * Mth.DEG_TO_RAD)
                     .yRot(yaw * Mth.DEG_TO_RAD));
             level.addParticle(new TravelParticleOptions(pos, color, scale, 1.0F, true, true, 1),
-                    true, pos.x, pos.y, pos.z, 0.0D, 0.0D, 0.0D);
+                    true, false, pos.x, pos.y, pos.z, 0.0D, 0.0D, 0.0D);
         }
     }
 }

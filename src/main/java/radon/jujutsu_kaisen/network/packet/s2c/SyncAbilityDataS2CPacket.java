@@ -7,7 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +23,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public record SyncAbilityDataS2CPacket(CompoundTag nbt) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SyncAbilityDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_ability_data_clientbound"));
+    public static final CustomPacketPayload.Type<SyncAbilityDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_ability_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, SyncAbilityDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.COMPOUND_TAG,
             SyncAbilityDataS2CPacket::nbt,
@@ -44,8 +44,8 @@ public record SyncAbilityDataS2CPacket(CompoundTag nbt) implements CustomPacketP
 
             Set<Ability> newToggled = new HashSet<>();
 
-            for (Tag tag : this.nbt.getList("toggled", Tag.TAG_STRING)) {
-                newToggled.add(JJKAbilities.getValue(ResourceLocation.parse(tag.getAsString())));
+            for (Tag tag : this.nbt.getListOrEmpty("toggled")) {
+                newToggled.add(JJKAbilities.getValue(Identifier.parse(tag.asString().orElseThrow())));
             }
 
             Set<Ability> oldToggled = new HashSet<>(data.getToggled());

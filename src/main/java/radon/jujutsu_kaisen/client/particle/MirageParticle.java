@@ -1,12 +1,13 @@
 package radon.jujutsu_kaisen.client.particle;
 
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -14,8 +15,9 @@ import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.client.FakeEntityRenderer;
 import radon.jujutsu_kaisen.particle.MirageParticleOptions;
 
-public class MirageParticle extends Particle {
+public class MirageParticle extends GeometryParticle {
     private final int entityId;
+    private float alpha = 1.0F;
 
     @Nullable
     private Entity entity;
@@ -51,17 +53,13 @@ public class MirageParticle extends Particle {
     }
 
     @Override
-    public void render(@NotNull VertexConsumer pBuffer, @NotNull Camera pRenderInfo, float pPartialTicks) {
-        if (this.renderer == null) return;
-
-        this.renderer.setAlpha(this.alpha);
-
-        this.renderer.render(this.getPos(), pPartialTicks);
-    }
-
-    @Override
-    public @NotNull ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
+    protected ParticleGroupRenderState extract(Camera camera, float partialTick) {
+        if (this.renderer == null) return null;
+        var snapshot = this.renderer.extract(partialTick);
+        var position = this.getPos();
+        float opacity = this.alpha;
+        return (collector, cameraState) -> snapshot.submitFaded(new PoseStack(), collector, cameraState,
+                position.x, position.y, position.z, opacity);
     }
 
     public static class Provider implements ParticleProvider<MirageParticleOptions> {
@@ -69,7 +67,7 @@ public class MirageParticle extends Particle {
         }
 
         public Particle createParticle(@NotNull MirageParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
-                                       double pXSpeed, double pYSpeed, double pZSpeed) {
+                                       double pXSpeed, double pYSpeed, double pZSpeed, RandomSource random) {
             return new MirageParticle(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, pType);
         }
     }

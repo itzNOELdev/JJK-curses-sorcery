@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
@@ -96,12 +96,12 @@ public class MimicryData implements IMimicryData {
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
         this.copied.clear();
 
-        for (Tag tag : nbt.getList("copied", Tag.TAG_STRING)) {
-            this.copied.add(JJKCursedTechniques.getValue(ResourceLocation.parse(tag.getAsString())));
+        for (Tag tag : nbt.getListOrEmpty("copied")) {
+            this.copied.add(JJKCursedTechniques.getValue(Identifier.parse(tag.asString().orElseThrow())));
         }
 
         if (nbt.contains("current_copied")) {
-            this.currentCopied = JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("current_copied")));
+            this.currentCopied = JJKCursedTechniques.getValue(Identifier.parse(nbt.getStringOr("current_copied", "")));
         }
     }
 }

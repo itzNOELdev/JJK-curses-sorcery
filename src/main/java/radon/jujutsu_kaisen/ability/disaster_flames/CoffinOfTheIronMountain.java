@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_flames;
 
 
+import radon.jujutsu_kaisen.util.EntityUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,7 +25,7 @@ public class CoffinOfTheIronMountain extends DomainExpansion implements IClosedD
         if (instant || owner.level().getGameTime() % 20 == 0) {
             float power = this.getOutput(owner) * (instant ? 0.5F : 1.0F);
 
-            if (entity.hurt(JJKDamageSources.indirectJujutsuAttack(domain, owner, this), DAMAGE * power)) {
+            if (EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(domain, owner, this), DAMAGE * power)) {
                 entity.setRemainingFireTicks(15 * 20);
             }
 

@@ -22,7 +22,7 @@ import radon.jujutsu_kaisen.util.EntityUtil;
 import java.util.List;
 import java.util.UUID;
 
-public class JujutsuLightningEntity extends LightningBolt {
+public class JujutsuLightningEntity extends LightningBolt implements IUnculledEntity {
     public long seed;
     private int life;
     private int flashes;
@@ -36,7 +36,6 @@ public class JujutsuLightningEntity extends LightningBolt {
     public JujutsuLightningEntity(EntityType<? extends LightningBolt> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
         this.life = 2;
         this.seed = this.random.nextLong();
         this.flashes = this.random.nextInt(3) + 1;
@@ -80,7 +79,7 @@ public class JujutsuLightningEntity extends LightningBolt {
         super.tick();
 
         if (this.life == 2) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 2.0F, 0.8F + this.random.nextFloat() * 0.2F, false);
                 this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 1.0F, 0.5F + this.random.nextFloat() * 0.2F, false);
             }
@@ -115,7 +114,7 @@ public class JujutsuLightningEntity extends LightningBolt {
                     ISorcererData data = cap.getSorcererData();
 
                     for (Entity entity : entities) {
-                        entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, null),
+                        EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, null),
                                 this.damage * data.getAbilityOutput());
                     }
                 }

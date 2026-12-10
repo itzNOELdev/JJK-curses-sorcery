@@ -1,36 +1,22 @@
 package radon.jujutsu_kaisen.client.layer;
 
-
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import com.geckolib.renderer.base.GeoRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
-import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.entity.curse.JogoatEntity;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
-public class JogoatEyeLayer extends GeoRenderLayer<JogoatEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/jogoat_eye.png");
+public class JogoatEyeLayer extends JJKGeoTextureLayer<JogoatEntity> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/jogoat_eye.png");
 
-    public JogoatEyeLayer(GeoRenderer<JogoatEntity> entityRendererIn) {
-        super(entityRendererIn);
+    public JogoatEyeLayer(GeoRenderer<JogoatEntity, Void, EntityRenderState> renderer) {
+        super(renderer, "jogoat_eye", RenderTypes::eyes, true);
     }
 
     @Override
-    public void render(PoseStack poseStack, JogoatEntity animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        Minecraft mc = Minecraft.getInstance();
-
-        if (mc.player == null || animatable.isInvisibleTo(mc.player)) return;
-
-        RenderType type = JJKRenderTypes.eyes(TEXTURE);
-
-        this.getRenderer().reRender(this.getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, 15728640, OverlayTexture.NO_OVERLAY, -1);
+    protected @Nullable Identifier texture(JogoatEntity entity) {
+        return TEXTURE;
     }
 }

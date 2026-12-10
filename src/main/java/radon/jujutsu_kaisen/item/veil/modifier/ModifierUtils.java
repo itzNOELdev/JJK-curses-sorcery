@@ -12,7 +12,7 @@ public class ModifierUtils {
     private static final int MAX_MODIFIERS = 8;
 
     public static Modifier resolve(CompoundTag nbt) {
-        Modifier.Type type = Modifier.Type.values()[nbt.getInt("type")];
+        Modifier.Type type = Modifier.Type.values()[nbt.getIntOr("type", 0)];
 
         return switch (type) {
             case NONE -> new Modifier(nbt);
@@ -29,7 +29,7 @@ public class ModifierUtils {
     public static List<Modifier> getModifiers(CompoundTag nbt) {
         if (!nbt.contains("modifiers")) return List.of();
 
-        ListTag modifiersTag = nbt.getList("modifiers", Tag.TAG_COMPOUND);
+        ListTag modifiersTag = nbt.getListOrEmpty("modifiers");
         return deserialize(modifiersTag);
     }
 
@@ -42,7 +42,7 @@ public class ModifierUtils {
             }
             nbt.put("modifiers", modifiersTag);
         }
-        ListTag modifiersTag = nbt.getList("modifiers", Tag.TAG_COMPOUND);
+        ListTag modifiersTag = nbt.getListOrEmpty("modifiers");
         modifiersTag.set(index, modifier.serializeNBT());
     }
 

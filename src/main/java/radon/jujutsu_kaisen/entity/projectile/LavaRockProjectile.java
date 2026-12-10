@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -68,28 +71,26 @@ public class LavaRockProjectile extends JujutsuProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.targetUUID != null) {
-            pCompound.putUUID("target", this.targetUUID);
+            output.store("target", UUIDUtil.CODEC, this.targetUUID);
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.hasUUID("target")) {
-            this.targetUUID = pCompound.getUUID("target");
-        }
+        input.read("target", UUIDUtil.CODEC).ifPresent(id -> this.targetUUID = id);
     }
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
         super.onHitEntity(pResult);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         Entity entity = pResult.getEntity();
 
@@ -104,7 +105,7 @@ public class LavaRockProjectile extends JujutsuProjectile {
         ISorcererData data = cap.getSorcererData();
 
         DomainExpansionEntity domain = data.getSummonByClass(DomainExpansionEntity.class);
-        entity.hurt(JJKDamageSources.indirectJujutsuAttack(domain == null ? this : domain, owner, JJKAbilities.COFFIN_OF_THE_IRON_MOUNTAIN.get()), DAMAGE * this.getPower());
+        EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(domain == null ? this : domain, owner, JJKAbilities.COFFIN_OF_THE_IRON_MOUNTAIN.get()), DAMAGE * this.getPower());
 
         this.discard();
     }
@@ -113,7 +114,7 @@ public class LavaRockProjectile extends JujutsuProjectile {
     public void tick() {
         this.level().addParticle(ParticleTypes.FLAME, this.getX(), this.getY() + (this.getBbHeight() / 2), this.getZ(), 0.0D, 0.0D, 0.0D);
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.getOwner() instanceof LivingEntity owner) {
                 IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

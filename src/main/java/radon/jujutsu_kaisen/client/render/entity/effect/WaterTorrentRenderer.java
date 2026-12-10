@@ -6,24 +6,23 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.effect.WaterTorrentEntity;
 
-public class WaterTorrentRenderer extends EntityRenderer<WaterTorrentEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/piercing_water.png");
+public class WaterTorrentRenderer extends EffectRenderer<WaterTorrentEntity> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/piercing_water.png");
     private static final int TEXTURE_WIDTH = 16;
     private static final int TEXTURE_HEIGHT = 512;
     private static final float ALPHA = 0.5F;
-    private boolean clearerView = false;
 
     public WaterTorrentRenderer(EntityRendererProvider.Context pContext) {
         super(pContext);
@@ -39,13 +38,8 @@ public class WaterTorrentRenderer extends EntityRenderer<WaterTorrentEntity> {
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull WaterTorrentEntity pEntity) {
-        return TEXTURE;
-    }
-
-    @Override
-    public void render(WaterTorrentEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        this.clearerView = Minecraft.getInstance().player == pEntity.getOwner() &&
+    protected Effect extractEffect(WaterTorrentEntity pEntity, State state, float pPartialTick) {
+        boolean clearerView = Minecraft.getInstance().player == pEntity.getOwner() &&
                 Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON;
 
         double collidePosX = pEntity.prevCollidePosX + (pEntity.collidePosX - pEntity.prevCollidePosX) * pPartialTick;
@@ -63,19 +57,25 @@ public class WaterTorrentRenderer extends EntityRenderer<WaterTorrentEntity> {
         if (frame < 0) {
             frame = pEntity.getFrames() * 2;
         }
+        float scale = pEntity.getScale();
+        float height = pEntity.getBbHeight();
+        int selectedFrame = frame;
+        int light = state.lightCoords;
 
-        pPoseStack.pushPose();
-        pPoseStack.scale(pEntity.getScale(), pEntity.getScale(), pEntity.getScale());
-        pPoseStack.translate(0.0F, pEntity.getBbHeight() / 2, 0.0F);
-
-        VertexConsumer consumer = pBuffer.getBuffer(RenderType.entityTranslucent(this.getTextureLocation(pEntity)));
-
-        this.renderBeam(length, yaw, pitch, frame, pPoseStack, consumer, pPackedLight);
-
-        pPoseStack.popPose();
+        return (poses, collector, camera) -> {
+            poses.pushPose();
+            poses.scale(scale, scale, scale);
+            poses.translate(0.0F, height / 2, 0.0F);
+            collector.submitCustomGeometry(poses, RenderTypes.entityTranslucent(TEXTURE), (pose, consumer) -> {
+                PoseStack beam = new PoseStack();
+                beam.last().set(pose);
+                this.renderBeam(length, yaw, pitch, selectedFrame, beam, consumer, light, clearerView);
+            });
+            poses.popPose();
+        };
     }
 
-    private void drawCube(float length, int frame, PoseStack poseStack, VertexConsumer consumer, int packedLight) {
+    private void drawCube(float length, int frame, PoseStack poseStack, VertexConsumer consumer, int packedLight, boolean clearerView) {
         float minU = 0.0F;
         float minV = 16.0F / TEXTURE_HEIGHT * frame;
         float maxU = minU + TEXTURE_WIDTH / 16.0F;
@@ -83,7 +83,7 @@ public class WaterTorrentRenderer extends EntityRenderer<WaterTorrentEntity> {
 
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix4f = pose.pose();
-        float offset = this.clearerView ? -1.0F : 0.0F;
+        float offset = clearerView ? -1.0F : 0.0F;
 
         vertex(matrix4f, pose, consumer, -0.5F, offset, 0.5F, minU, minV, ALPHA, packedLight);
         vertex(matrix4f, pose, consumer, -0.5F, length, 0.5F, minU, maxV, ALPHA, packedLight);
@@ -116,13 +116,13 @@ public class WaterTorrentRenderer extends EntityRenderer<WaterTorrentEntity> {
         vertex(matrix4f, pose, consumer, 0.5F, offset, -0.5F, maxU, minV, ALPHA, packedLight);
     }
 
-    private void renderBeam(float length, float yaw, float pitch, int frame, PoseStack poseStack, VertexConsumer consumer, int packedLight) {
+    private void renderBeam(float length, float yaw, float pitch, int frame, PoseStack poseStack, VertexConsumer consumer, int packedLight, boolean clearerView) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(yaw - 90.0F));
-        poseStack.mulPose(Axis.XN.rotationDegrees(pitch));
+        poseStack.rotate(Axis.XP.rotationDegrees(90.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(yaw - 90.0F));
+        poseStack.rotate(Axis.XN.rotationDegrees(pitch));
 
-        this.drawCube(length, frame, poseStack, consumer, packedLight);
+        this.drawCube(length, frame, poseStack, consumer, packedLight, clearerView);
 
         poseStack.popPose();
     }

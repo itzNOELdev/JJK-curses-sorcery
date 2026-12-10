@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -26,10 +29,10 @@ import radon.jujutsu_kaisen.ExplosionHandler;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class BodyRepelEntity extends Projectile implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(BodyRepelEntity.class, EntityDataSerializers.INT);
@@ -53,7 +56,9 @@ public class BodyRepelEntity extends Projectile implements GeoEntity {
         for (int i = 0; i < this.segments.length; i++) {
             this.segments[i] = new BodyRepelSegmentEntity(this);
         }
-        this.setId(ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        if (this.level() instanceof ServerLevel) {
+            this.setId(ServerLevel.ENTITY_COUNTER.getAndAdd(this.segments.length + 1) + 1);
+        }
     }
 
     public BodyRepelEntity(LivingEntity pShooter, int souls) {
@@ -83,19 +88,19 @@ public class BodyRepelEntity extends Projectile implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("time", this.getTime());
-        pCompound.putInt("souls", this.souls);
+        output.putInt("time", this.getTime());
+        output.putInt("souls", this.souls);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setTime(pCompound.getInt("time"));
-        this.souls = pCompound.getInt("souls");
+        this.setTime(input.getIntOr("time", 0));
+        this.souls = input.getIntOr("souls", 0);
     }
 
     @Override
@@ -116,9 +121,9 @@ public class BodyRepelEntity extends Projectile implements GeoEntity {
     public void remove(@NotNull RemovalReason reason) {
         super.remove(reason);
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (BodyRepelSegmentEntity seg : this.segments) {
-                seg.kill();
+                seg.discard();
             }
         }
     }
@@ -158,7 +163,7 @@ public class BodyRepelEntity extends Projectile implements GeoEntity {
 
         Entity owner = this.getOwner();
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -176,7 +181,7 @@ public class BodyRepelEntity extends Projectile implements GeoEntity {
                 this.onHit(hit);
             }
 
-            this.checkInsideBlocks();
+            this.applyEffectsFromBlocks(this.position(), this.position());
 
             Vec3 movement = this.getDeltaMovement();
             double d0 = this.getX() + movement.x;
@@ -222,7 +227,7 @@ public class BodyRepelEntity extends Projectile implements GeoEntity {
 
         if (entity == owner) return;
 
-        entity.hurt(this.damageSources().thrown(this, owner), DAMAGE * this.souls);
+        EntityUtil.hurt(entity, this.damageSources().thrown(this, owner), DAMAGE * this.souls);
     }
 
     @Override
@@ -249,7 +254,7 @@ public class BodyRepelEntity extends Projectile implements GeoEntity {
     public void recreateFromPacket(@NotNull ClientboundAddEntityPacket pPacket) {
         super.recreateFromPacket(pPacket);
 
-        this.moveTo(pPacket.getX(), pPacket.getY(), pPacket.getZ(), pPacket.getYRot(), pPacket.getXRot());
-        this.setDeltaMovement(pPacket.getXa(), pPacket.getYa(), pPacket.getZa());
+        this.snapTo(pPacket.getX(), pPacket.getY(), pPacket.getZ(), pPacket.getYRot(), pPacket.getXRot());
+        this.setDeltaMovement(pPacket.getMovement());
     }
 }

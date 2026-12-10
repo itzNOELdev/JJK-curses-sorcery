@@ -11,14 +11,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import radon.jujutsu_kaisen.world.gen.processor.JJKProcessors;
+import radon.jujutsu_kaisen.world.gen.processor.WaterloggingFixProcessor;
 
 @Mixin(StructureTemplate.class)
 public class StructureTemplateMixin {
     @Inject(method = "placeInWorld(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Lnet/minecraft/util/RandomSource;I)Z", at = @At(value = "HEAD"))
     private void placeInWorld(ServerLevelAccessor pServerLevel, BlockPos pOffset, BlockPos pPos, StructurePlaceSettings pSettings, RandomSource pRandom, int pFlags, CallbackInfoReturnable<Boolean> cir) {
         if (pSettings.getProcessors().stream().anyMatch(processor ->
-                ((IStructureProcessorAccessor) processor).getTypeAccessor() == JJKProcessors.WATERLOGGING_FIX_PROCESSOR.get())) {
+                processor instanceof WaterloggingFixProcessor)) {
             pSettings.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
         }
     }

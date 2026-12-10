@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.sorcerer;
 
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -63,8 +67,9 @@ public class TojiFushiguroEntity extends SorcererEntity {
     public TojiFushiguroEntity(EntityType<? extends PathfinderMob> pType, Level pLevel) {
         super(pType, pLevel);
 
-        Arrays.fill(this.armorDropChances, 0.0F);
-        Arrays.fill(this.handDropChances, 0.0F);
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            this.setDropChance(slot, 0.0F);
+        }
     }
 
     @Override
@@ -132,27 +137,23 @@ public class TojiFushiguroEntity extends SorcererEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.bountyUUID != null) {
-            pCompound.putUUID("bounty", this.bountyUUID);
+            output.store("bounty", UUIDUtil.CODEC, this.bountyUUID);
         }
         if (this.issuerUUID != null) {
-            pCompound.putUUID("issuer", this.issuerUUID);
+            output.store("issuer", UUIDUtil.CODEC, this.issuerUUID);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.contains("bounty")) {
-            this.bountyUUID = pCompound.getUUID("bounty");
-        }
-        if (pCompound.contains("issuer")) {
-            this.issuerUUID = pCompound.getUUID("issuer");
-        }
+        input.read("bounty", UUIDUtil.CODEC).ifPresent(id -> this.bountyUUID = id);
+        input.read("issuer", UUIDUtil.CODEC).ifPresent(id -> this.issuerUUID = id);
     }
 
     @Override
@@ -163,7 +164,7 @@ public class TojiFushiguroEntity extends SorcererEntity {
             this.setCurrentCustomer(pPlayer);
             pPlayer.openMenu(new SimpleMenuProvider((pContainerId, pPlayerInventory, ignored) ->
                     new BountyMenu(pContainerId, pPlayerInventory, ContainerLevelAccess.create(pPlayer.level(), this.blockPosition()), this), Component.empty()));
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(pPlayer, pHand);
     }
@@ -193,7 +194,7 @@ public class TojiFushiguroEntity extends SorcererEntity {
     public void onAddedToLevel() {
         super.onAddedToLevel();
 
-        if (this.level().isClientSide || !CuriosUtil.findSlot(this, "body").isEmpty()) return;
+        if (this.level().isClientSide() || !CuriosUtil.findSlot(this, "body").isEmpty()) return;
 
         ItemStack chest = new ItemStack(JJKItems.INVENTORY_CURSE.get());
         chest.set(JJKDataComponentTypes.HIDDEN_INVENTORY, List.of(
@@ -272,8 +273,8 @@ public class TojiFushiguroEntity extends SorcererEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         LivingEntity target = this.getTarget();
         this.pickWeapon(target);
@@ -296,8 +297,8 @@ public class TojiFushiguroEntity extends SorcererEntity {
     }
 
     @Override
-    public boolean doHurtTarget(@NotNull Entity pEntity) {
-        boolean result = super.doHurtTarget(pEntity);
+    public boolean doHurtTarget(ServerLevel level, @NotNull Entity pEntity) {
+        boolean result = super.doHurtTarget(level, pEntity);
 
         if (result && pEntity == this.getBounty()) {
             LivingEntity living = (LivingEntity) pEntity;

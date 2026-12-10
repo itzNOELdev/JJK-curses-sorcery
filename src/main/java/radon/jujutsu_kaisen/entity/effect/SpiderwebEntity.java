@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -72,29 +74,27 @@ public class SpiderwebEntity extends JujutsuProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.put("center", BlockPos.CODEC.encodeStart(NbtOps.INSTANCE,
-                this.getCenter()).getOrThrow());
-        pCompound.putInt("face", this.entityData.get(DATA_FACE));
+        output.store("center", BlockPos.CODEC, this.getCenter());
+        output.putInt("face", this.entityData.get(DATA_FACE));
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATA_CENTER, BlockPos.CODEC.parse(NbtOps.INSTANCE,
-                pCompound.get("center")).getOrThrow());
+        this.entityData.set(DATA_CENTER, input.read("center", BlockPos.CODEC).orElseThrow());
 
-        this.entityData.set(DATA_FACE, pCompound.getInt("face"));
+        this.entityData.set(DATA_FACE, input.getIntOr("face", 0));
     }
 
     private void update() {
         BlockPos center = this.getCenter();
         Direction face = this.getFace();
 
-        Vec3 pos = center.relative(face).getCenter();
+        Vec3 pos = Vec3.atCenterOf(center.relative(face));
         pos = pos.subtract(face.getStepX() * 0.5D, face.getStepY() * 0.5D, face.getStepZ() * 0.5D);
 
         float xRot = (float) (Mth.atan2(face.getStepY(), face.getStepX()) * 180.0F / Mth.PI);
@@ -110,7 +110,7 @@ public class SpiderwebEntity extends JujutsuProjectile {
                 opposite.getStepY() * radius,
                 opposite.getStepZ() * radius);
 
-        this.moveTo(pos.x, pos.y - radius, pos.z, face.toYRot(), xRot);
+        this.snapTo(pos.x, pos.y - radius, pos.z, face.toYRot(), xRot);
     }
 
     public float getMaximumRadius() {

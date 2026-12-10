@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.projection_sorcery;
 
 
+import radon.jujutsu_kaisen.util.EntityUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -71,7 +72,7 @@ public class TwentyFourFrameRule extends Ability implements IToggled, IAttack {
 
     @Override
     public boolean attack(DamageSource source, LivingEntity owner, LivingEntity target) {
-        if (owner.level().isClientSide) return false;
+        if (owner.level().isClientSide()) return false;
         if (!DamageUtil.isMelee(source)) return false;
 
         for (ProjectionFrameEntity frame : owner.level().getEntitiesOfClass(ProjectionFrameEntity.class, AABB.ofSize(target.position(),
@@ -101,7 +102,7 @@ public class TwentyFourFrameRule extends Ability implements IToggled, IAttack {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             for (ProjectionFrameEntity frame : victim.level().getEntitiesOfClass(ProjectionFrameEntity.class, AABB.ofSize(victim.position(),
                     8.0D, 8.0D, 8.0D))) {
@@ -118,7 +119,7 @@ public class TwentyFourFrameRule extends Ability implements IToggled, IAttack {
 
                 if (owner == null) continue;
 
-                if (victim.hurt(JJKDamageSources.indirectJujutsuAttack(frame, attacker, JJKAbilities.TWENTY_FOUR_FRAME_RULE.get()), DAMAGE * frame.getPower())) {
+                if (EntityUtil.hurt(victim, JJKDamageSources.indirectJujutsuAttack(frame, attacker, JJKAbilities.TWENTY_FOUR_FRAME_RULE.get()), DAMAGE * frame.getPower())) {
                     if (victim.isDeadOrDying()) {
                         event.setCanceled(true);
                     }

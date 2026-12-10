@@ -2,14 +2,14 @@ package radon.jujutsu_kaisen.client.render.entity.curse;
 
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.render.entity.SegmentRenderer;
 import radon.jujutsu_kaisen.entity.curse.RainbowDragonSegmentEntity;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.model.DefaultedEntityGeoModel;
 
 public class RainbowDragonBodyRenderer extends SegmentRenderer<RainbowDragonSegmentEntity> {
     public RainbowDragonBodyRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rainbow_dragon_body")));
+        super(renderManager, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "rainbow_dragon_body")));
     }
 }

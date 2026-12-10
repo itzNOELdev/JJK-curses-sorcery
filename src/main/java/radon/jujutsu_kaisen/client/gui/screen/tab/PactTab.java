@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -10,7 +10,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.gui.screen.JujutsuScreen;
@@ -61,7 +61,7 @@ public class PactTab extends JJKTab {
         if (connection == null) return;
 
         for (PlayerInfo player : connection.getOnlinePlayers()) {
-            if (player.getProfile().getId().equals(this.minecraft.player.getUUID())) continue;
+            if (player.getProfile().id().equals(this.minecraft.player.getUUID())) continue;
             consumer.accept(result.apply(player));
         }
     }
@@ -73,7 +73,7 @@ public class PactTab extends JJKTab {
     }
 
     @Override
-    public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void drawContents(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         super.drawContents(pGuiGraphics, pX, pY);
 
         int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
@@ -82,9 +82,9 @@ public class PactTab extends JJKTab {
         int xOffset = i + (JujutsuScreen.WINDOW_WIDTH - JujutsuScreen.WINDOW_INSIDE_WIDTH);
         int yOffset = j + (JujutsuScreen.WINDOW_HEIGHT - JujutsuScreen.WINDOW_INSIDE_HEIGHT);
 
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.pact.players", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.pact.players", JujutsuKaisen.MOD_ID)),
                 xOffset, yOffset, 16777215, true);
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.pact.pacts", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.pact.pacts", JujutsuKaisen.MOD_ID)),
                 xOffset + 64, yOffset, 16777215, true);
     }
 
@@ -105,8 +105,8 @@ public class PactTab extends JJKTab {
 
         IContractData data = cap.getContractData();
 
-        this.create.active = !data.hasPact(this.player.get().getProfile().getId(), this.pact.get());
-        this.remove.active = data.hasPact(this.player.get().getProfile().getId(), this.pact.get());
+        this.create.active = !data.hasPact(this.player.get().getProfile().id(), this.pact.get());
+        this.remove.active = data.hasPact(this.player.get().getProfile().id(), this.pact.get());
     }
 
     @Override
@@ -133,9 +133,9 @@ public class PactTab extends JJKTab {
 
             IContractData data = cap.getContractData();
 
-            this.minecraft.player.sendSystemMessage(Component.translatable(String.format("chat.%s.pact_request_create", JujutsuKaisen.MOD_ID), this.player.get().getProfile().getName()));
-            PacketDistributor.sendToServer(new QuestionCreatePactC2SPacket(this.player.get().getProfile().getId(), this.pact.get()));
-            data.createPactCreationRequest(this.player.get().getProfile().getId(), this.pact.get());
+            this.minecraft.player.sendSystemMessage(Component.translatable(String.format("chat.%s.pact_request_create", JujutsuKaisen.MOD_ID), this.player.get().getProfile().name()));
+            ClientPacketDistributor.sendToServer(new QuestionCreatePactC2SPacket(this.player.get().getProfile().id(), this.pact.get()));
+            data.createPactCreationRequest(this.player.get().getProfile().id(), this.pact.get());
         }).size(40, 20).pos(xOffset + 128, yOffset + this.minecraft.font.lineHeight + 66).build();
         this.addRenderableWidget(this.create);
 
@@ -148,9 +148,9 @@ public class PactTab extends JJKTab {
 
             IContractData data = cap.getContractData();
 
-            this.minecraft.player.sendSystemMessage(Component.translatable(String.format("chat.%s.pact_request_remove", JujutsuKaisen.MOD_ID), this.player.get().getProfile().getName()));
-            PacketDistributor.sendToServer(new QuestionRemovePactC2SPacket(this.player.get().getProfile().getId(), this.pact.get()));
-            data.createPactRemovalRequest(this.player.get().getProfile().getId(), this.pact.get());
+            this.minecraft.player.sendSystemMessage(Component.translatable(String.format("chat.%s.pact_request_remove", JujutsuKaisen.MOD_ID), this.player.get().getProfile().name()));
+            ClientPacketDistributor.sendToServer(new QuestionRemovePactC2SPacket(this.player.get().getProfile().id(), this.pact.get()));
+            data.createPactRemovalRequest(this.player.get().getProfile().id(), this.pact.get());
         }).size(40, 20).pos(xOffset + 176, yOffset + this.minecraft.font.lineHeight + 66).build();
         this.addRenderableWidget(this.remove);
 

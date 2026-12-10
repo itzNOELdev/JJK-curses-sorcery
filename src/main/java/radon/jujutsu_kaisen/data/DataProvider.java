@@ -4,7 +4,11 @@ package radon.jujutsu_kaisen.data;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -23,6 +27,7 @@ import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.data.ten_shadows.ITenShadowsData;
 import radon.jujutsu_kaisen.network.packet.s2c.*;
+import radon.jujutsu_kaisen.util.LegacySavedData;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -55,6 +60,16 @@ public class DataProvider {
         cap.getIdleTransfigurationData().tick();
         cap.getMimicryData().tick();
         cap.getCursedSpeechData().tick();
+    }
+
+    @SubscribeEvent
+    public static void onLevelLoad(LevelEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+        LegacySavedData.load(level, Identifier.fromNamespaceAndPath("neoforge", "data_attachments"),
+                "neoforge_data_attachments", CompoundTag.CODEC)
+                .flatMap(data -> data.getCompound(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "mission_level").toString()))
+                .ifPresent(missions -> level.getData(JJKAttachmentTypes.MISSION_LEVEL).deserializeNBT(level.registryAccess(), missions));
     }
 
     @SubscribeEvent

@@ -1,34 +1,21 @@
 {
-  "parent": "minecraft:item/handheld",
-  "loader": "neoforge:separate_transforms",
-  "base": {
-    "parent": "builtin/entity",
-    "display": {
-      "thirdperson_righthand": {
-        "translation": [
-          0,
-          0,
-          1
-        ]
-      },
-      "firstperson_righthand": {
-        "rotation": [
-          -18,
-          0,
-          0
-        ]
-      }
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -18,
+        0,
+        0
+      ]
     }
   },
-  "perspectives": {
-    "gui": {
-      "parent": "jujutsu_kaisen:item/chain_of_a_thousand_miles_inventory"
-    },
-    "ground": {
-      "parent": "jujutsu_kaisen:item/chain_of_a_thousand_miles_inventory"
-    },
-    "fixed": {
-      "parent": "jujutsu_kaisen:item/chain_of_a_thousand_miles_inventory"
-    }
+  "textures": {
+    "particle": "jujutsu_kaisen:item/chain_of_a_thousand_miles"
   }
 }

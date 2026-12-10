@@ -1,12 +1,11 @@
 package radon.jujutsu_kaisen.data.ten_shadows;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 
@@ -14,22 +13,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public interface ITenShadowsData extends INBTSerializable<CompoundTag> {
+public interface ITenShadowsData extends AttachmentData {
     void tick();
 
     boolean hasTamed(EntityType<?> entity);
 
     void tame(EntityType<?> entity);
 
-    Set<ResourceLocation> getTamed();
+    Set<Identifier> getTamed();
 
-    void setTamed(Set<ResourceLocation> tamed);
+    void setTamed(Set<Identifier> tamed);
 
     boolean isDead(EntityType<?> entity);
 
-    Set<ResourceLocation> getDead();
+    Set<Identifier> getDead();
 
-    void setDead(Set<ResourceLocation> dead);
+    void setDead(Set<Identifier> dead);
 
     void kill(EntityType<?> entity);
 

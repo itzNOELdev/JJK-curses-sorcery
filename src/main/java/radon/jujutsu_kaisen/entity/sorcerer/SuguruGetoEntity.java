@@ -4,6 +4,7 @@ package radon.jujutsu_kaisen.entity.sorcerer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -53,7 +54,7 @@ public class SuguruGetoEntity extends SorcererEntity {
 
     @Nullable
     private AbsorbedCurse createCurse(EntityType<?> type) {
-        if (!(type.create(this.level()) instanceof CursedSpirit curse)) return null;
+        if (!(type.create(this.level(), EntitySpawnReason.LOAD) instanceof CursedSpirit curse)) return null;
 
         curse.init();
 
@@ -89,7 +90,7 @@ public class SuguruGetoEntity extends SorcererEntity {
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE.stream().toList()) {
             if (type == JJKEntities.ABSORBED_PLAYER.get()) continue;
 
-            if (type.create(this.level()) instanceof CursedSpirit curse && curse.getGrade().ordinal() < SorcererGrade.SPECIAL_GRADE.ordinal()) {
+            if (type.create(this.level(), EntitySpawnReason.LOAD) instanceof CursedSpirit curse && curse.getGrade().ordinal() < SorcererGrade.SPECIAL_GRADE.ordinal()) {
                 for (int i = 0; i < SorcererGrade.values().length - curse.getGrade().ordinal(); i++) {
                     this.tryAddCurse(type);
                 }

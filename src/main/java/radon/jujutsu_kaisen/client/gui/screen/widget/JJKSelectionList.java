@@ -2,13 +2,11 @@ package radon.jujutsu_kaisen.client.gui.screen.widget;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -36,7 +34,7 @@ public abstract class JJKSelectionList<T, E extends ObjectSelectionList.Entry<E>
     }
 
     @Override
-    protected void renderListBackground(@NotNull GuiGraphics pGuiGraphics) {
+    protected void extractListBackground(@NotNull GuiGraphicsExtractor pGuiGraphics) {
 
     }
 
@@ -47,13 +45,7 @@ public abstract class JJKSelectionList<T, E extends ObjectSelectionList.Entry<E>
 
     @Nullable
     public E getMouseOver(double pMouseX, double pMouseY) {
-        int i = this.getRowWidth() / 2;
-        int j = this.x0 + this.width / 2;
-        int k = j - i;
-        int l = j + i;
-        int i1 = Mth.floor(pMouseY - (double) this.y0) - this.headerHeight + (int) this.getScrollAmount() - 4;
-        int j1 = i1 / this.itemHeight;
-        return pMouseX < (double) this.getScrollbarPosition() && pMouseX >= (double) k && pMouseX <= (double) l && j1 >= 0 && i1 >= 0 && j1 < this.getItemCount() ? this.children().get(j1) : null;
+        return this.isMouseOver(pMouseX, pMouseY) ? this.getEntryAtPosition(pMouseX, pMouseY) : null;
     }
 
     public void refreshList() {
@@ -61,37 +53,25 @@ public abstract class JJKSelectionList<T, E extends ObjectSelectionList.Entry<E>
     }
 
     @Override
-    protected void renderItem(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick, int pIndex, int pLeft, int pTop, int pWidth, int pHeight) {
-        var e = this.getEntry(pIndex);
-
-        e.renderBack(pGuiGraphics, pIndex, pTop, pLeft, pWidth, pHeight, pMouseX, pMouseY, Objects.equals(this.getHovered(), e), pPartialTick);
-
-        if (this.isSelectedItem(pIndex)) {
-            pGuiGraphics.renderOutline(pLeft - 2, pTop - 2, pWidth, pHeight + 3, -1);
-        }
-        e.render(pGuiGraphics, pIndex, pTop, pLeft, pWidth, pHeight, pMouseX, pMouseY, Objects.equals(this.getHovered(), e), pPartialTick);
+    protected void extractSelection(GuiGraphicsExtractor graphics, E entry, int outlineColor) {
+        graphics.outline(entry.getX() - 2, entry.getY() - 2, entry.getWidth(), entry.getHeight() - 1, -1);
     }
 
     @Override
-    protected void renderListSeparators(@NotNull GuiGraphics pGuiGraphics) {
+    protected void extractListSeparators(@NotNull GuiGraphicsExtractor pGuiGraphics) {
 
     }
 
     @Override
-    public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        pGuiGraphics.renderOutline(this.x0, this.y0, this.width, this.height, -16777216);
+    public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        pGuiGraphics.outline(this.x0, this.y0, this.width, this.height, -16777216);
         pGuiGraphics.fill(this.x0, this.y0, this.x1, this.y1, -1072689136);
 
-        super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.extractWidgetRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
     @Override
-    protected int getRowTop(int pIndex) {
-        return this.y0 + 2 - (int) this.getScrollAmount() + pIndex * this.itemHeight + this.headerHeight;
-    }
-
-    @Override
-    protected int getScrollbarPosition() {
+    protected int scrollBarX() {
         return this.x1;
     }
 

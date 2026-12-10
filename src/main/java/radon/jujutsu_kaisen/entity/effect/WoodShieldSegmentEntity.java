@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -42,7 +45,7 @@ public class WoodShieldSegmentEntity extends WoodSegmentEntity {
 
         this.setParent(this);
 
-        this.moveTo(owner.getX(), owner.getY(), owner.getZ(), owner.getXRot(), owner.getYRot());
+        this.snapTo(owner.getX(), owner.getY(), owner.getZ(), owner.getXRot(), owner.getYRot());
     }
 
     public WoodShieldSegmentEntity(WoodShieldSegmentEntity segment, float yawOffset, float pitchOffset) {
@@ -79,36 +82,34 @@ public class WoodShieldSegmentEntity extends WoodSegmentEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.pos != null) {
-            pCompound.putDouble("pos_x", this.pos.x);
-            pCompound.putDouble("pos_y", this.pos.y);
-            pCompound.putDouble("pos_z", this.pos.z);
+            output.putDouble("pos_x", this.pos.x);
+            output.putDouble("pos_y", this.pos.y);
+            output.putDouble("pos_z", this.pos.z);
         }
 
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.pos = new Vec3(pCompound.getDouble("pos_x"), pCompound.getDouble("pos_y"), pCompound.getDouble("pos_z"));
+        this.pos = new Vec3(input.getDoubleOr("pos_x", 0.0D), input.getDoubleOr("pos_y", 0.0D), input.getDoubleOr("pos_z", 0.0D));
 
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        if (!this.level().isClientSide && this.isDying) {
+        if (!this.level().isClientSide() && this.isDying) {
             if (this.getTime() - this.start >= COUNT - this.getIndex()) {
                 this.discard();
             }
@@ -117,7 +118,7 @@ public class WoodShieldSegmentEntity extends WoodSegmentEntity {
 
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && !this.isDying && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && !this.isDying && (owner == null || !owner.isAlive())) {
             if (owner == null || owner.isRemoved()) {
                 this.isDying = true;
                 this.start = this.getTime();
@@ -126,7 +127,7 @@ public class WoodShieldSegmentEntity extends WoodSegmentEntity {
             }
         } else if (owner != null) {
             if (this.pos != null) {
-                if (!this.level().isClientSide && this.getIndex() == 0 && this.getTime() - 1 == 0) {
+                if (!this.level().isClientSide() && this.getIndex() == 0 && this.getTime() - 1 == 0) {
                     for (int i = 0; i < (int) Mth.clamp(owner.getBbWidth() * 5.0F, 6.0F, 22.0F); i++) {
                         Vec3 pos = new Vec3((this.random.nextDouble() - 0.5D) * owner.getBbWidth() * 2.5D, 0.0D, (this.random.nextDouble() - 0.5D) * owner.getBbWidth() * 2.5D);
                         float f = RotationUtil.getYaw(this.pos.subtract(this.position().add(pos)));
@@ -135,7 +136,7 @@ public class WoodShieldSegmentEntity extends WoodSegmentEntity {
                         this.level().addFreshEntity(segment);
                     }
                 }
-                if (!this.level().isClientSide && this.getIndex() == 1 && this.getTime() > 0 && this.getTime() <= COUNT) {
+                if (!this.level().isClientSide() && this.getIndex() == 1 && this.getTime() > 0 && this.getTime() <= COUNT) {
                     float yaw = (this.random.nextFloat() - 0.5F) * 30.0F;
                     int i = this.prevSegment.getIndex();
 

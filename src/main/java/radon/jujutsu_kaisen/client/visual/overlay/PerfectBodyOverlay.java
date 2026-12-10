@@ -1,89 +1,48 @@
 package radon.jujutsu_kaisen.client.visual.overlay;
 
-
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.ITransformation;
 import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
 import radon.jujutsu_kaisen.client.visual.base.IOverlay;
 import radon.jujutsu_kaisen.data.sorcerer.Trait;
-import radon.jujutsu_kaisen.mixin.client.ILivingEntityRendererAccessor;
 import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotResult;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
-
-import java.util.Optional;
 
 public class PerfectBodyOverlay implements IOverlay {
-    private static <T extends LivingEntity> void renderItems(T entity, HumanoidModel<T> model, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        Optional<ICuriosItemHandler> optional = CuriosApi.getCuriosInventory(entity);
+    public static final ContextKey<Boolean> PERFECT_BODY = new ContextKey<>(
+            Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "perfect_body_arms"));
 
-        if (optional.isEmpty()) return;
-
-        ICuriosItemHandler inventory = optional.get();
-
-        Optional<SlotResult> rightHand = inventory.findCurio("right_hand", 0);
-        Optional<SlotResult> leftHand = inventory.findCurio("left_hand", 0);
-
-        ItemStack right = rightHand.isPresent() ? rightHand.get().stack() : ItemStack.EMPTY;
-        ItemStack left = leftHand.isPresent() ? leftHand.get().stack() : ItemStack.EMPTY;
-
-        if (right.isEmpty() && left.isEmpty()) return;
-
-        poseStack.pushPose();
-
-        if (model.young) {
-            poseStack.translate(0.0F, 0.75F, 0.0F);
-            poseStack.scale(0.5F, 0.5F, 0.5F);
-        }
-
-        if (!right.isEmpty()) {
-            poseStack.pushPose();
-            model.translateToHand(HumanoidArm.RIGHT, poseStack);
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            poseStack.translate((float) 1 / 16.0F, 0.125F, -0.625F);
-            Minecraft.getInstance().gameRenderer.itemInHandRenderer.renderItem(entity, right, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, poseStack, buffer, packedLight);
-            poseStack.popPose();
-        }
-        if (!left.isEmpty()) {
-            poseStack.pushPose();
-            model.translateToHand(HumanoidArm.LEFT, poseStack);
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            poseStack.translate((float) -1 / 16.0F, 0.125F, -0.625F);
-            Minecraft.getInstance().gameRenderer.itemInHandRenderer.renderItem(entity, left, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, poseStack, buffer, packedLight);
-            poseStack.popPose();
-        }
-        poseStack.popPose();
+    public static void extractPose(LivingEntity entity, HumanoidRenderState state) {
+        ClientVisualHandler.ClientData client = ClientVisualHandler.get(entity);
+        if (client != null && shouldRenderExtraArms(entity, client)) state.setRenderData(PERFECT_BODY, true);
     }
 
     public static boolean shouldRenderExtraArms(LivingEntity entity, ClientVisualHandler.ClientData client) {
-        if (Minecraft.getInstance().player == entity && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON)
-            return false;
-
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == entity && minecraft.options.getCameraType() == CameraType.FIRST_PERSON) return false;
         for (Ability ability : client.toggled) {
-            if (!(ability instanceof ITransformation transformation)) continue;
-            if (transformation.getBodyPart() != ITransformation.Part.BODY || !transformation.isReplacement()) continue;
-            return false;
+            if (ability instanceof ITransformation transformation
+                    && transformation.getBodyPart() == ITransformation.Part.BODY && transformation.isReplacement()) return false;
         }
         return client.traits.contains(Trait.PERFECT_BODY);
     }
@@ -94,91 +53,83 @@ public class PerfectBodyOverlay implements IOverlay {
     }
 
     @Override
-    public <T extends LivingEntity> void render(T entity, ClientVisualHandler.ClientData client, ResourceLocation texture, EntityModel<T> model, PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
-        VertexConsumer overlay = buffer.getBuffer(RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
-                String.format("textures/overlay/mouth_%d.png", client.mouth + 1))));
-        model.renderToBuffer(poseStack, overlay, packedLight, OverlayTexture.NO_OVERLAY);
+    public Submission extract(LivingEntity entity, ClientVisualHandler.ClientData client) {
+        var mouth = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
+                "textures/overlay/mouth_" + (client.mouth + 1) + ".png"));
+        var rightHand = new ItemStackRenderState();
+        var leftHand = new ItemStackRenderState();
+        var resolver = Minecraft.getInstance().getItemModelResolver();
+        CuriosApi.getCuriosInventory(entity).ifPresent(inventory -> {
+            inventory.findCurio("right_hand", 0).ifPresent(result ->
+                    resolver.updateForLiving(rightHand, result.stack(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity));
+            inventory.findCurio("left_hand", 0).ifPresent(result ->
+                    resolver.updateForLiving(leftHand, result.stack(), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity));
+        });
 
-        if (!(model instanceof PlayerModel<T> humanoid)) return;
+        return (state, texture, model, poses, collector, light) -> {
+            collector.submitModel(model, state, poses, mouth, light, OverlayTexture.NO_OVERLAY, 0);
 
-        VertexConsumer skin = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
+            poses.pushPose();
+            poses.translate(0.0F, 0.2F, 0.0F);
+            HumanoidModel.ArmPose rightPose = state.rightArmPose;
+            HumanoidModel.ArmPose leftPose = state.leftArmPose;
+            try {
+                state.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+                state.leftArmPose = HumanoidModel.ArmPose.EMPTY;
+                model.setupAnim(state);
+                if (state.swingAnimation <= 0) {
+                    model.rightArm.xRot = model.rightArm.xRot * 0.5F + Mth.PI * 0.1F;
+                    model.leftArm.xRot = model.leftArm.xRot * 0.5F + Mth.PI * 0.1F;
+                }
+                model.rightArm.zRot = model.rightArm.zRot * 1.5F - Mth.PI * 0.125F;
+                model.leftArm.zRot = model.leftArm.zRot * 0.5F + Mth.PI * 0.025F;
 
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.2F, 0.0F);
+                PartPose right = model.rightArm.storePose();
+                PartPose left = model.leftArm.storePose();
+                collector.submitCustomGeometry(poses, RenderTypes.entityCutout(texture), (pose, buffer) -> {
+                    PoseStack armPoses = new PoseStack();
+                    armPoses.last().set(pose);
+                    drawArm(model.rightArm, right, armPoses, buffer, light);
+                    drawArm(model.leftArm, left, armPoses, buffer, light);
+                });
 
-        humanoid.rightArmPose = HumanoidModel.ArmPose.EMPTY;
-        humanoid.leftArmPose = HumanoidModel.ArmPose.EMPTY;
-
-        boolean shouldSit = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
-
-        float f = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-        float f1 = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
-        float f2 = f1 - f;
-
-        if (shouldSit && entity.getVehicle() instanceof LivingEntity living) {
-            f = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
-            f2 = f1 - f;
-            float f3 = Mth.wrapDegrees(f2);
-
-            if (f3 < -85.0F) {
-                f3 = -85.0F;
+                if (state.isBaby) {
+                    poses.translate(0.0F, 0.75F, 0.0F);
+                    poses.scale(0.5F, 0.5F, 0.5F);
+                }
+                submitItem(rightHand, HumanoidArm.RIGHT, state, model, poses, collector, light);
+                submitItem(leftHand, HumanoidArm.LEFT, state, model, poses, collector, light);
+            } finally {
+                state.rightArmPose = rightPose;
+                state.leftArmPose = leftPose;
+                model.setupAnim(state);
+                poses.popPose();
             }
+        };
+    }
 
-            if (f3 >= 85.0F) {
-                f3 = 85.0F;
-            }
-
-            f = f1 - f3;
-
-            if (f3 * f3 > 2500.0F) {
-                f += f3 * 0.2F;
-            }
-            f2 = f1 - f;
+    private static void drawArm(ModelPart arm, PartPose pose, PoseStack poses, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light) {
+        PartPose saved = arm.storePose();
+        boolean visible = arm.visible;
+        try {
+            arm.loadPose(pose);
+            arm.visible = true;
+            arm.render(poses, buffer, light, OverlayTexture.NO_OVERLAY);
+        } finally {
+            arm.loadPose(saved);
+            arm.visible = visible;
         }
+    }
 
-        float f6 = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
-
-        if (LivingEntityRenderer.isEntityUpsideDown(entity)) {
-            f6 *= -1.0F;
-            f2 *= -1.0F;
-        }
-
-        if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity) instanceof LivingEntityRenderer<?, ?> renderer))
-            return;
-
-        float f7 = ((ILivingEntityRendererAccessor) renderer).invokeGetBob(entity, partialTicks);
-        float f8 = 0.0F;
-        float f5 = 0.0F;
-
-        if (!shouldSit && entity.isAlive()) {
-            f8 = entity.walkAnimation.speed(partialTicks);
-            f5 = entity.walkAnimation.position(partialTicks);
-
-            if (entity.isBaby()) {
-                f5 *= 3.0F;
-            }
-            if (f8 > 1.0F) {
-                f8 = 1.0F;
-            }
-        }
-        humanoid.setupAnim(entity, f5, f8, f7, f2, f6);
-
-        if (model.attackTime <= 0) {
-            humanoid.rightArm.xRot -= humanoid.rightArm.xRot * 0.5F - (Mth.PI * 0.1F);
-        }
-        humanoid.rightArm.zRot += humanoid.rightArm.zRot * 0.5F - (Mth.PI * 0.125F);
-        humanoid.rightSleeve.copyFrom(humanoid.rightArm);
-        humanoid.rightArm.render(poseStack, skin, packedLight, OverlayTexture.NO_OVERLAY);
-
-        if (model.attackTime <= 0) {
-            humanoid.leftArm.xRot -= humanoid.leftArm.xRot * 0.5F - (Mth.PI * 0.1F);
-        }
-        humanoid.leftArm.zRot -= humanoid.leftArm.zRot * 0.5F - (Mth.PI * 0.025F);
-        humanoid.leftSleeve.copyFrom(humanoid.leftArm);
-        humanoid.leftArm.render(poseStack, skin, packedLight, OverlayTexture.NO_OVERLAY);
-
-        renderItems(entity, humanoid, poseStack, buffer, packedLight);
-
-        poseStack.popPose();
+    private static void submitItem(ItemStackRenderState item, HumanoidArm arm, AvatarRenderState state, PlayerModel model,
+                                   PoseStack poses, SubmitNodeCollector collector, int light) {
+        if (item.isEmpty()) return;
+        poses.pushPose();
+        model.translateToHand(state, arm, poses);
+        poses.rotate(Axis.XP.rotationDegrees(-90.0F));
+        poses.rotate(Axis.YP.rotationDegrees(180.0F));
+        poses.translate(arm == HumanoidArm.RIGHT ? 0.0625F : -0.0625F, 0.125F, -0.625F);
+        item.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, 0);
+        poses.popPose();
     }
 }

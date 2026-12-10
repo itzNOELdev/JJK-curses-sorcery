@@ -1,19 +1,27 @@
 package radon.jujutsu_kaisen.item.cursed_tool;
 
 
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tier;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import radon.jujutsu_kaisen.client.render.item.KatanaRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import java.util.function.Consumer;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import net.minecraft.world.item.Item;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 
-public class KatanaItem extends SwordItem implements GeoItem {
+public class KatanaItem extends Item implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public KatanaItem(Tier pTier, Properties pProperties) {
-        super(pTier, pProperties);
+    public KatanaItem(Properties pProperties) {
+        super(pProperties);
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.itemRenderer(KatanaRenderer::new));
     }
 
     @Override

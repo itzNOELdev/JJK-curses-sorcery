@@ -1,14 +1,13 @@
 package radon.jujutsu_kaisen.data.mimicry;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 
 import java.util.Set;
 
-public interface IMimicryData extends INBTSerializable<CompoundTag> {
+public interface IMimicryData extends AttachmentData {
     void tick();
 
     void copy(CursedTechnique technique);

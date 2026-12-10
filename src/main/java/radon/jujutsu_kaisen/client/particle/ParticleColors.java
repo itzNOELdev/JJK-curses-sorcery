@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.client.particle;
 
 
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -13,33 +14,33 @@ import radon.jujutsu_kaisen.data.sorcerer.JujutsuType;
 
 
 public class ParticleColors {
-    public static Vector3f DARK_BLUE = Vec3.fromRGB24(6911).toVector3f();
-    public static Vector3f LIGHT_BLUE = Vec3.fromRGB24(6199039).toVector3f();
-    public static Vector3f DARK_RED = Vec3.fromRGB24(9837082).toVector3f();
-    public static Vector3f LIGHT_RED = Vec3.fromRGB24(16721446).toVector3f();
-    public static Vector3f DARK_PURPLE = Vec3.fromRGB24(7283199).toVector3f();
-    public static Vector3f LIGHT_PURPLE = Vec3.fromRGB24(10379007).toVector3f();
-    public static Vector3f RCT = Vec3.fromRGB24(16776670).toVector3f();
-    public static Vector3f SIMPLE_DOMAIN = Vec3.fromRGB24(9756159).toVector3f();
-    public static Vector3f FALLING_BLOSSOM_EMOTION = Vec3.fromRGB24(8454141).toVector3f();
-    public static Vector3f CURSED_ENERGY_SORCERER = Vec3.fromRGB24(6527999).toVector3f();
-    public static Vector3f CURSED_ENERGY_CURSE = Vec3.fromRGB24(10890961).toVector3f();
-    public static Vector3f PURPLE_LIGHTNING = Vec3.fromRGB24(9267447).toVector3f();
-    public static Vector3f BLACK_FLASH = Vec3.fromRGB24(16188677).toVector3f();
-    public static Vector3f FIRE_ORANGE = Vec3.fromRGB24(16734720).toVector3f();
-    public static Vector3f FIRE_YELLOW = Vec3.fromRGB24(15249481).toVector3f();
-    public static Vector3f BLUE_FIRE = Vec3.fromRGB24(7530229).toVector3f();
-    public static Vector3f PURE_LOVE_DARK = Vec3.fromRGB24(16745178).toVector3f();
-    public static Vector3f PURE_LOVE_BRIGHT = Vec3.fromRGB24(12748287).toVector3f();
+    public static Vector3f DARK_BLUE = ARGB.vector3fFromRGB24(6911);
+    public static Vector3f LIGHT_BLUE = ARGB.vector3fFromRGB24(6199039);
+    public static Vector3f DARK_RED = ARGB.vector3fFromRGB24(9837082);
+    public static Vector3f LIGHT_RED = ARGB.vector3fFromRGB24(16721446);
+    public static Vector3f DARK_PURPLE = ARGB.vector3fFromRGB24(7283199);
+    public static Vector3f LIGHT_PURPLE = ARGB.vector3fFromRGB24(10379007);
+    public static Vector3f RCT = ARGB.vector3fFromRGB24(16776670);
+    public static Vector3f SIMPLE_DOMAIN = ARGB.vector3fFromRGB24(9756159);
+    public static Vector3f FALLING_BLOSSOM_EMOTION = ARGB.vector3fFromRGB24(8454141);
+    public static Vector3f CURSED_ENERGY_SORCERER = ARGB.vector3fFromRGB24(6527999);
+    public static Vector3f CURSED_ENERGY_CURSE = ARGB.vector3fFromRGB24(10890961);
+    public static Vector3f PURPLE_LIGHTNING = ARGB.vector3fFromRGB24(9267447);
+    public static Vector3f BLACK_FLASH = ARGB.vector3fFromRGB24(16188677);
+    public static Vector3f FIRE_ORANGE = ARGB.vector3fFromRGB24(16734720);
+    public static Vector3f FIRE_YELLOW = ARGB.vector3fFromRGB24(15249481);
+    public static Vector3f BLUE_FIRE = ARGB.vector3fFromRGB24(7530229);
+    public static Vector3f PURE_LOVE_DARK = ARGB.vector3fFromRGB24(16745178);
+    public static Vector3f PURE_LOVE_BRIGHT = ARGB.vector3fFromRGB24(12748287);
 
     public static Vector3f getCursedEnergyColor(Entity entity) {
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             ClientVisualHandler.ClientData client = ClientVisualHandler.get(entity);
 
             if (client == null) {
                 return Vec3.ZERO.toVector3f();
             }
-            return Vec3.fromRGB24(client.cursedEnergyColor).toVector3f();
+            return ARGB.vector3fFromRGB24(client.cursedEnergyColor);
         }
 
         IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -47,7 +48,7 @@ public class ParticleColors {
         if (cap == null) return Vec3.ZERO.toVector3f();
 
         ISorcererData data = cap.getSorcererData();
-        return Vec3.fromRGB24(data.getCursedEnergyColor()).toVector3f();
+        return ARGB.vector3fFromRGB24(data.getCursedEnergyColor());
     }
 
     public static Vector3f getCursedEnergyColorBright(LivingEntity entity) {

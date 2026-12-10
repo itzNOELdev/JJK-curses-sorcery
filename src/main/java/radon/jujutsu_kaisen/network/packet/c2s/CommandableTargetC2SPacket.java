@@ -6,7 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -25,7 +25,7 @@ import radon.jujutsu_kaisen.network.packet.s2c.SetOverlayMessageS2CPacket;
 import java.util.UUID;
 
 public record CommandableTargetC2SPacket(UUID target) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<CommandableTargetC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_sorcerer_data_serverbound"));
+    public static final CustomPacketPayload.Type<CommandableTargetC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sync_sorcerer_data_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, CommandableTargetC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             CommandableTargetC2SPacket::target,
@@ -42,7 +42,7 @@ public record CommandableTargetC2SPacket(UUID target) implements CustomPacketPay
 
             ISorcererData data = cap.getSorcererData();
 
-            ServerLevel level = sender.serverLevel();
+            ServerLevel level = sender.level();
             LivingEntity target = (LivingEntity) level.getEntity(this.target);
 
             if (target == null) return;

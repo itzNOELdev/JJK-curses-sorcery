@@ -1,12 +1,16 @@
 package radon.jujutsu_kaisen.entity.domain;
 
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -91,35 +95,33 @@ public class AuthenticMutualLoveEntity extends ClosedDomainExpansionEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.technique != null) {
-            pCompound.putString("technique", JJKCursedTechniques.getKey(this.technique).toString());
+            output.putString("technique", JJKCursedTechniques.getKey(this.technique).toString());
         }
 
         ListTag offsetsTag = new ListTag();
 
         for (Map.Entry<BlockPos, CursedTechnique> entry : this.offsets.entrySet()) {
             CompoundTag nbt = new CompoundTag();
-            nbt.put("pos", NbtUtils.writeBlockPos(entry.getKey()));
+            nbt.store("pos", BlockPos.CODEC, entry.getKey());
             nbt.putString("technique", JJKCursedTechniques.getKey(entry.getValue()).toString());
             offsetsTag.add(nbt);
         }
-        pCompound.put("offsets", offsetsTag);
+        output.store("offsets", ExtraCodecs.NBT, offsetsTag);
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.contains("technique")) {
-            this.technique = JJKCursedTechniques.getValue(ResourceLocation.parse(pCompound.getString("technique")));
-        }
+        input.read("technique", Identifier.CODEC).ifPresent(id -> this.technique = JJKCursedTechniques.getValue(id));
 
-        for (Tag tag : pCompound.getList("offsets", Tag.TAG_COMPOUND)) {
+        for (Tag tag : input.read("offsets", ExtraCodecs.NBT).flatMap(Tag::asList).orElseGet(ListTag::new)) {
             CompoundTag nbt = (CompoundTag) tag;
-            this.offsets.put(NbtUtils.readBlockPos(nbt, "pos").orElseThrow(), JJKCursedTechniques.getValue(ResourceLocation.parse(nbt.getString("technique"))));
+            this.offsets.put(nbt.read("pos", BlockPos.CODEC).orElseThrow(), JJKCursedTechniques.getValue(Identifier.parse(nbt.getStringOr("technique", ""))));
         }
     }
 
@@ -128,7 +130,7 @@ public class AuthenticMutualLoveEntity extends ClosedDomainExpansionEntity {
         super.createBlock(delay, pos, radius, distance);
 
         if (this.offsets.containsKey(pos)) {
-            this.level().addFreshEntity(new MimicryKatanaEntity(this, this.offsets.get(pos), pos.getCenter().add(0.0D, 0.5D, 0.0D)));
+            this.level().addFreshEntity(new MimicryKatanaEntity(this, this.offsets.get(pos), Vec3.atCenterOf(pos).add(0.0D, 0.5D, 0.0D)));
             this.offsets.remove(pos);
         }
     }

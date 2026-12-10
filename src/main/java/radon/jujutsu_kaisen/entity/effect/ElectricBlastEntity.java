@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
@@ -16,7 +17,7 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.sound.JJKSounds;
 import radon.jujutsu_kaisen.util.EntityUtil;
 
-public class ElectricBlastEntity extends JujutsuProjectile {
+public class ElectricBlastEntity extends JujutsuProjectile implements IUnculledEntity {
     public static final int DURATION = 2 * 20;
     private static final float RADIUS = 4.0F;
     private static final float MAX_RADIUS = 32.0F;
@@ -25,7 +26,6 @@ public class ElectricBlastEntity extends JujutsuProjectile {
     public ElectricBlastEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public ElectricBlastEntity(LivingEntity owner, float power, Vec3 pos) {
@@ -72,7 +72,7 @@ public class ElectricBlastEntity extends JujutsuProjectile {
             AABB bounds = this.getBoundingBox();
 
             for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, bounds)) {
-                entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.LIGHTNING.get()), DAMAGE * this.getPower());
+                EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.LIGHTNING.get()), DAMAGE * this.getPower());
             }
         }
 

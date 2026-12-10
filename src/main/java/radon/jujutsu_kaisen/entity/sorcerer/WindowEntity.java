@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.sorcerer;
 
 
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
@@ -87,27 +90,27 @@ public class WindowEntity extends SorcererEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         ListTag majorsTag = new ListTag();
 
         for (Skill major : this.majors) {
             majorsTag.add(IntTag.valueOf(major.ordinal()));
         }
-        pCompound.put("majors", majorsTag);
+        output.store("majors", ExtraCodecs.NBT, majorsTag);
 
-        pCompound.putInt("variant", this.getVariant());
+        output.putInt("variant", this.getVariant());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        for (Tag tag : pCompound.getList("majors", Tag.TAG_INT)) {
-            this.majors.add(Skill.values()[((IntTag) tag).getAsInt()]);
+        for (Tag tag : input.read("majors", ExtraCodecs.NBT).flatMap(Tag::asList).orElseGet(ListTag::new)) {
+            this.majors.add(Skill.values()[((IntTag) tag).value()]);
         }
-        this.setVariant(pCompound.getInt("variant"));
+        this.setVariant(input.getIntOr("variant", 0));
     }
 
     @Override

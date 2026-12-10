@@ -19,7 +19,7 @@ import java.util.Collection;
 
 @Mixin(ClientSuggestionProvider.class)
 public class ClientSuggestionProviderMixin {
-    @Inject(method = "getCustomTabSugggestions", at = @At("RETURN"))
+    @Inject(method = "getCustomTabSuggestions", at = @At("RETURN"), cancellable = true)
     public void getCustomTabSuggestions(CallbackInfoReturnable<Collection<String>> cir) {
         Player player = Minecraft.getInstance().player;
 
@@ -34,7 +34,7 @@ public class ClientSuggestionProviderMixin {
 
         if (!sorcererData.hasTrait(Trait.PERFECT_BODY)) return;
 
-        Collection<String> result = cir.getReturnValue();
+        Collection<String> result = new java.util.LinkedHashSet<>(cir.getReturnValue());
 
         String next = ChantHandler.next(player);
 
@@ -43,5 +43,6 @@ public class ClientSuggestionProviderMixin {
         } else {
             result.add(next);
         }
+        cir.setReturnValue(result);
     }
 }

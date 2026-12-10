@@ -42,7 +42,7 @@ public class ForestPlatform extends Ability implements IToggled {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         BlockState replace = JJKBlocks.FAKE_WOOD.get().defaultBlockState();
 

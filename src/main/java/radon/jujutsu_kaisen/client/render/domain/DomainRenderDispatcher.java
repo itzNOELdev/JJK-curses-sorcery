@@ -1,123 +1,110 @@
 package radon.jujutsu_kaisen.client.render.domain;
 
-
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
+import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent;
+import org.joml.Matrix4fc;
 import radon.jujutsu_kaisen.JujutsuKaisen;
+import radon.jujutsu_kaisen.client.SkyHandler;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 
-import javax.annotation.Nullable;
-import java.util.HashMap;
 import java.util.Map;
 
 @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
-public class DomainRenderDispatcher {
-    private static final Map<ResourceLocation, DomainRenderer> renderers = new HashMap<>();
-    private static final Map<ResourceLocation, TextureTarget> backgrounds = new HashMap<>();
+public final class DomainRenderDispatcher {
+    private static final Map<Identifier, Background> BACKGROUNDS = Map.of(
+            JJKAbilities.UNLIMITED_VOID.getId(), new Background("unlimited_void", new UnlimitedVoidRenderer()),
+            JJKAbilities.MALEVOLENT_SHRINE.getId(), new Background("malevolent_shrine", new MalevolentShrineRenderer()),
+            JJKAbilities.AUTHENTIC_MUTUAL_LOVE.getId(), new Background("authentic_mutual_love", new AuthenticMutualLoveRenderer()),
+            JJKAbilities.COFFIN_OF_THE_IRON_MOUNTAIN.getId(), new Background("coffin_of_the_iron_mountain", new CoffinOfTheIronMountainRenderer()),
+            JJKAbilities.HORIZON_OF_THE_CAPTIVATING_SKANDHA.getId(), new Background("horizon_of_the_captivating_skandha", new HorizonOfTheCaptivatingSkandhaRenderer()));
+    private static final Background FALLBACK = new Background("fallback", new DefaultDomainRenderer());
 
-    static {
-        renderers.put(JJKAbilities.UNLIMITED_VOID.getId(), new UnlimitedVoidRenderer());
-        renderers.put(JJKAbilities.MALEVOLENT_SHRINE.getId(), new MalevolentShrineRenderer());
-        renderers.put(JJKAbilities.AUTHENTIC_MUTUAL_LOVE.getId(), new AuthenticMutualLoveRenderer());
-        renderers.put(JJKAbilities.COFFIN_OF_THE_IRON_MOUNTAIN.getId(), new CoffinOfTheIronMountainRenderer());
-        renderers.put(JJKAbilities.HORIZON_OF_THE_CAPTIVATING_SKANDHA.getId(), new HorizonOfTheCaptivatingSkandhaRenderer());
+    private DomainRenderDispatcher() {
     }
 
-    // NOTE: Temporary until all domain renderers are implemented
-    private static final DomainRenderer DEFAULT_RENDERER = new DefaultDomainRenderer();
-    @Nullable
-    private static TextureTarget fallback;
-
-    private static int skyWidth;
-    private static int skyHeight;
-
-    public static TextureTarget get(ResourceLocation domain) {
-        if (!backgrounds.containsKey(domain)) {
-            return fallback;
-        }
-        return backgrounds.get(domain);
-    }
-
-    private static TextureTarget update(@Nullable TextureTarget target, DomainRenderer renderer, Matrix4f modelViewMatrix, Matrix4f projectionMatrix, boolean update) {
-        Minecraft mc = Minecraft.getInstance();
-
-        if (target == null || update) {
-            if (target != null) {
-                target.destroyBuffers();
-            }
-            target = new TextureTarget(skyWidth, skyHeight, true, Minecraft.ON_OSX);
-        }
-
-        target.clear(Minecraft.ON_OSX);
-
-        target.bindWrite(true);
-
-        render(renderer, modelViewMatrix, projectionMatrix);
-
-        target.unbindRead();
-        target.unbindWrite();
-
-        mc.getMainRenderTarget().bindWrite(true);
-
-        return target;
+    public static Identifier getTexture(Identifier domain) {
+        Background background = BACKGROUNDS.getOrDefault(domain, FALLBACK);
+        background.requested = true;
+        return background.target == null ? null : background.textureId;
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterLevel event) {
+        var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        if (target.width <= 0 || target.height <= 0) return;
+        SkyHandler.render(event.getLevelRenderState(), event.getModelViewMatrix(), target.width, target.height,
+                BACKGROUNDS.get(JJKAbilities.HORIZON_OF_THE_CAPTIVATING_SKANDHA.getId()).requested,
+                BACKGROUNDS.get(JJKAbilities.AUTHENTIC_MUTUAL_LOVE.getId()).requested);
 
-        Minecraft mc = Minecraft.getInstance();
-
-        Window window = mc.getWindow();
-        int ww = window.getWidth();
-        int wh = window.getHeight();
-
-        if (ww <= 0 || wh <= 0) return;
-
-        boolean update = false;
-
-        if (skyWidth != ww || skyHeight != wh) {
-            update = true;
-            skyWidth = ww;
-            skyHeight = wh;
+        for (Background background : BACKGROUNDS.values()) {
+            background.update(target.width, target.height, event.getModelViewMatrix());
         }
-
-        for (Map.Entry<ResourceLocation, DomainRenderer> entry : renderers.entrySet()) {
-            ResourceLocation key = entry.getKey();
-            DomainRenderer renderer = entry.getValue();
-            TextureTarget target = backgrounds.get(key);
-            TextureTarget updated = update(target, renderer, event.getModelViewMatrix(), event.getProjectionMatrix(), update);
-            backgrounds.put(key, updated);
-        }
-
-        fallback = update(fallback, DEFAULT_RENDERER, event.getModelViewMatrix(), event.getProjectionMatrix(), update);
+        FALLBACK.update(target.width, target.height, event.getModelViewMatrix());
     }
 
-    public static void render(DomainRenderer renderer, Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
-        renderer.render(modelViewMatrix, projectionMatrix);
+    @SubscribeEvent
+    public static void onClientStopping(ClientStoppingEvent event) {
+        BACKGROUNDS.values().forEach(Background::release);
+        FALLBACK.release();
+        DomainRenderer.closeMesh();
+    }
 
-        RenderSystem.enableBlend();
+    private static final class Background {
+        private final Identifier textureId;
+        private final DomainRenderer renderer;
+        private TextureTarget target;
+        private boolean requested;
 
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-
-        for (DomainRenderLayer layer : renderer.getLayers()) {
-            RenderSystem.setShaderTexture(0, layer.getTexture());
-
-            renderer.render(modelViewMatrix, projectionMatrix);
+        private Background(String name, DomainRenderer renderer) {
+            this.textureId = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "dynamic/domain/" + name);
+            this.renderer = renderer;
         }
 
-        RenderSystem.defaultBlendFunc();
+        private void update(int width, int height, Matrix4fc modelView) {
+            if (!this.requested) return;
+            this.requested = false;
+            if (this.target == null || this.target.width != width || this.target.height != height) {
+                var textures = Minecraft.getInstance().getTextureManager();
+                TextureTarget replacement = new TextureTarget(this.textureId.toString(), width, height, GpuFormat.RGBA8_UNORM, null);
+                textures.register(this.textureId, new TargetTexture(replacement));
+                this.target = replacement;
+            }
+            this.renderer.render(this.target, modelView);
+        }
 
-        RenderSystem.disableBlend();
+        private void release() {
+            if (this.target != null) {
+                Minecraft.getInstance().getTextureManager().release(this.textureId);
+                this.target = null;
+            }
+        }
+    }
+
+    private static final class TargetTexture extends AbstractTexture {
+        private final TextureTarget target;
+
+        private TargetTexture(TextureTarget target) {
+            this.target = target;
+            this.texture = target.getColorTexture();
+            this.textureView = target.getColorTextureView();
+            this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        }
+
+        @Override
+        public void close() {
+            this.target.destroyBuffers();
+            this.texture = null;
+            this.textureView = null;
+        }
     }
 }

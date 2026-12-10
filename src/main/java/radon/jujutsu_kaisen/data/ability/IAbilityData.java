@@ -1,16 +1,15 @@
 package radon.jujutsu_kaisen.data.ability;
 
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
 
 import java.util.Set;
 
-public interface IAbilityData extends INBTSerializable<CompoundTag> {
+public interface IAbilityData extends AttachmentData {
     void tick();
 
     void attack(DamageSource source, LivingEntity target);

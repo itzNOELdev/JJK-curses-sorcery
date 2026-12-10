@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_plants;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -66,7 +67,7 @@ public class ForestSpikes extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         BlockHitResult hit = this.getBlockHit(owner);
 
@@ -79,7 +80,7 @@ public class ForestSpikes extends Ability {
             for (int i = 0; i < 16; i++) {
                 ForestSpikeEntity spike = new ForestSpikeEntity(owner, this.getOutput(owner));
 
-                Vec3 center = pos.relative(dir).getCenter()
+                Vec3 center = Vec3.atCenterOf(pos.relative(dir))
                         .subtract(dir.getStepX() * 0.5D, dir.getStepY() * 0.5D, dir.getStepZ() * 0.5D);
                 float yRot = dir.toYRot() + (HelperMethods.RANDOM.nextFloat() - 0.5F) * 60.0F;
                 float xRot = (float) (Mth.atan2(dir.getStepY(), dir.getStepX()) * 180.0F / Mth.PI) + (HelperMethods.RANDOM.nextFloat() - 0.5F) * 60.0F;
@@ -90,7 +91,7 @@ public class ForestSpikes extends Ability {
                 }
 
                 Vec3 offset = center.add((HelperMethods.RANDOM.nextDouble() - 0.5D) * SPREAD, 0.0D, (HelperMethods.RANDOM.nextDouble() - 0.5D) * SPREAD);
-                spike.moveTo(offset.x, offset.y - spike.getBbHeight() / 2, offset.z, yRot, xRot);
+                spike.snapTo(offset.x, offset.y - spike.getBbHeight() / 2, offset.z, yRot, xRot);
 
                 if (owner.level().getBlockState(BlockPos.containing(offset.subtract(RotationUtil.getTargetAdjustedLookAngle(spike)))).isAir()) {
                     spike.setPos(center);

@@ -3,14 +3,16 @@ package radon.jujutsu_kaisen.client.render.entity.effect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
+
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -23,7 +25,7 @@ import radon.jujutsu_kaisen.ability.shrine.Spiderweb;
 import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.entity.effect.SpiderwebEntity;
 
-public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
+public class SpiderwebRenderer extends EffectRenderer<SpiderwebEntity> {
     private static final float PULL = 0.05F;
     private static final float CORE = 0.1F;
     private static final float SEGMENT_THICKNESS = 0.015F;
@@ -34,32 +36,21 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
     }
 
     @Override
-    public void render(@NotNull SpiderwebEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        pPoseStack.pushPose();
-
+    protected Effect extractEffect(SpiderwebEntity pEntity, State state, float pPartialTick) {
         float yaw = Mth.lerp(pPartialTick, pEntity.yRotO, pEntity.getYRot());
         float pitch = Mth.lerp(pPartialTick, pEntity.xRotO, pEntity.getXRot());
 
         float radius = pEntity.getScaledRadius();
 
-        pPoseStack.translate(0.0F, radius, 0.0F);
-
         Vec3 look = pEntity.getLookAngle();
         Vec3 direction = look.scale(radius);
-        pPoseStack.translate(direction.x, direction.y, direction.z);
-
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-        pPoseStack.mulPose(Axis.XP.rotationDegrees(pitch));
-
         float alpha = (float) Math.min(Spiderweb.MAX_CHARGE, pEntity.getTime()) / Spiderweb.MAX_CHARGE;
 
         int rings = (int) radius;
         int spokes = (int) (radius * 3.0F);
         float core = radius * CORE;
 
-        RenderType type = JJKRenderTypes.spiderweb();
-        VertexConsumer consumer = pBuffer.getBuffer(type);
-        Matrix4f matrix = pPoseStack.last().pose();
+        List<Segment> web = new ArrayList<>();
 
         for (int i = 0; i < spokes; i++) {
             float angle = (float) (i * 2.0D * Math.PI / spokes);
@@ -70,7 +61,7 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
             float x2 = x * radius;
             float y2 = y * radius;
 
-            drawLine(pEntity, consumer, matrix, yaw, pitch, x1, y1, x2, y2, alpha);
+            addSegments(pEntity, web, yaw, pitch, x1, y1, x2, y2);
         }
 
         int total = rings + 1;
@@ -101,16 +92,30 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
                 float x2 = Mth.cos(a2) * r2;
                 float y2 = Mth.sin(a2) * r2;
 
-                drawLine(pEntity, consumer, matrix, yaw, pitch, x1, y1, x2, y2, alpha);
+                addSegments(pEntity, web, yaw, pitch, x1, y1, x2, y2);
             }
         }
 
-        pPoseStack.popPose();
+        return (poses, collector, camera) -> {
+            poses.pushPose();
+            poses.translate(direction.x, radius + direction.y, direction.z);
+            poses.rotate(Axis.YP.rotationDegrees(yaw));
+            poses.rotate(Axis.XP.rotationDegrees(pitch));
+            collector.submitCustomGeometry(poses, JJKRenderTypes.spiderweb(), (pose, vertices) -> {
+                Matrix4f matrix = pose.pose();
+                for (Segment segment : web) {
+                    drawQuad(vertices, matrix, segment.x1(), segment.y1(), segment.x2(), segment.y2(), alpha);
+                }
+            });
+            poses.popPose();
+        };
     }
 
-    private static void drawLine(SpiderwebEntity entity, VertexConsumer consumer, Matrix4f matrix,
-                                 float yaw, float pitch, float xStart, float yStart,
-                                 float xEnd, float yEnd, float alpha) {
+    private record Segment(float x1, float y1, float x2, float y2) {
+    }
+
+    private static void addSegments(SpiderwebEntity entity, List<Segment> web, float yaw, float pitch, float xStart,
+                                    float yStart, float xEnd, float yEnd) {
         float dx = xEnd - xStart;
         float dy = yEnd - yStart;
         float length = Mth.sqrt(dx * dx + dy * dy);
@@ -120,7 +125,7 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
             float yCheck = yStart + dy / 2;
 
             if (isValid(entity, yaw, pitch, xCheck, yCheck)) {
-                drawQuad(consumer, matrix, xStart, yStart, xEnd, yEnd, alpha);
+                web.add(new Segment(xStart, yStart, xEnd, yEnd));
             }
             return;
         }
@@ -144,7 +149,7 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
             float yCheck = (subY1 + subY2) / 2.0F;
 
             if (isValid(entity, yaw, pitch, xCheck, yCheck)) {
-                drawQuad(consumer, matrix, subX1, subY1, subX2, subY2, alpha);
+                web.add(new Segment(subX1, subY1, subX2, subY2));
             } else {
                 break;
             }
@@ -173,7 +178,7 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
 
         BlockPos above = BlockPos.containing(world.add(look.scale(0.05D)));
 
-        if (level.getBlockState(above).isSolidRender(level, above)) return false;
+        if (level.getBlockState(above).isSolidRender()) return false;
 
         BlockPos below = BlockPos.containing(world.subtract(look.scale(0.05D)));
 
@@ -210,8 +215,4 @@ public class SpiderwebRenderer extends EntityRenderer<SpiderwebEntity> {
         return 15;
     }
 
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull SpiderwebEntity pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
-    }
 }

@@ -1,12 +1,12 @@
 package radon.jujutsu_kaisen.client.gui.screen.radial;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AbilityDisplayItem extends DisplayItem {
-    private static final ResourceLocation HEALTH_BAR = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/overlay/health_bar.png");
+    private static final Identifier HEALTH_BAR = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/overlay/health_bar.png");
     private static final float HEALTH_BAR_SCALE = 0.3F;
 
     private final Ability ability;
@@ -42,7 +42,7 @@ public class AbilityDisplayItem extends DisplayItem {
     }
 
     @Override
-    public void drawHover(GuiGraphics graphics, int x, int y) {
+    public void drawHover(GuiGraphicsExtractor graphics, int x, int y) {
         if (this.minecraft.player == null) return;
 
         IJujutsuCapability cap = this.minecraft.player.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -88,13 +88,13 @@ public class AbilityDisplayItem extends DisplayItem {
         }
 
         for (Component line : lines) {
-            graphics.drawCenteredString(this.minecraft.font, line, x, y - ((lines.size() - 1) * this.minecraft.font.lineHeight), 0xFFFFFF);
+            graphics.centeredText(this.minecraft.font, line, x, y - ((lines.size() - 1) * this.minecraft.font.lineHeight), 0xFFFFFFFF);
             y += this.minecraft.font.lineHeight;
         }
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int x, int y) {
+    public void draw(GuiGraphicsExtractor graphics, int x, int y) {
         if (this.minecraft.level == null || this.minecraft.player == null) return;
 
         IJujutsuCapability cap = this.minecraft.player.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -110,14 +110,14 @@ public class AbilityDisplayItem extends DisplayItem {
             int scale = 0;
 
             for (EntityType<?> type : types) {
-                if (!(type.create(this.minecraft.level) instanceof LivingEntity instance)) continue;
+                if (!(type.create(this.minecraft.level, net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof LivingEntity instance)) continue;
 
                 height = Math.max(height, instance.getBbHeight());
                 scale = Math.max(scale, Math.round(Math.max(3.0F, 10.0F - instance.getBbHeight())));
             }
 
             for (EntityType<?> type : types) {
-                if (!(type.create(this.minecraft.level) instanceof LivingEntity instance)) continue;
+                if (!(type.create(this.minecraft.level, net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof LivingEntity instance)) continue;
 
                 RenderUtil.renderEntityInInventoryFollowsAngle(graphics, x, y,
                         scale, 0.0F, -1.0F, -0.5F, instance);
@@ -129,35 +129,27 @@ public class AbilityDisplayItem extends DisplayItem {
                 for (Entity entity : data.getSummonsByClass(summon.getClazz())) {
                     if (!(entity instanceof LivingEntity living)) continue;
 
-                    graphics.pose().pushPose();
-                    graphics.pose().scale(HEALTH_BAR_SCALE, HEALTH_BAR_SCALE, HEALTH_BAR_SCALE);
-
-                    RenderSystem.disableDepthTest();
-                    RenderSystem.depthMask(false);
-                    RenderSystem.defaultBlendFunc();
-                    RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                    graphics.pose().pushMatrix();
+                    graphics.pose().scale(HEALTH_BAR_SCALE, HEALTH_BAR_SCALE);
 
                     int xOffset = Math.round(x * (1.0F / HEALTH_BAR_SCALE) - 46.5F);
 
-                    graphics.blit(HEALTH_BAR, xOffset, yOffset, 0, 0, 93, 10, 93, 18);
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, HEALTH_BAR, xOffset, yOffset, 0, 0, 93, 10, 93, 18);
 
                     float health = (living.getHealth() / living.getMaxHealth()) * 93.0F;
-                    graphics.blit(HEALTH_BAR, xOffset, yOffset + 1, 0, 10, (int) health, 8, 93, 18);
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, HEALTH_BAR, xOffset, yOffset + 1, 0, 10, (int) health, 8, 93, 18);
 
-                    RenderSystem.depthMask(true);
-                    RenderSystem.enableDepthTest();
-
-                    graphics.pose().popPose();
+                    graphics.pose().popMatrix();
 
                     yOffset += 10 + 2;
                 }
             }
         } else {
-            graphics.pose().pushPose();
-            graphics.pose().scale(0.5F, 0.5F, 0.0F);
-            graphics.pose().translate(x, y - (float) this.minecraft.font.lineHeight / 2, 0.0F);
-            graphics.drawCenteredString(this.minecraft.font, this.ability.getName(), x, y - this.minecraft.font.lineHeight / 2, 0xFFFFFF);
-            graphics.pose().popPose();
+            graphics.pose().pushMatrix();
+            graphics.pose().scale(0.5F, 0.5F);
+            graphics.pose().translate(x, y - (float) this.minecraft.font.lineHeight / 2);
+            graphics.centeredText(this.minecraft.font, this.ability.getName(), x, y - this.minecraft.font.lineHeight / 2, 0xFFFFFFFF);
+            graphics.pose().popMatrix();
         }
     }
 

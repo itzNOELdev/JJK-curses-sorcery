@@ -1,34 +1,44 @@
 package radon.jujutsu_kaisen.client.render.entity.projectile;
 
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.projectile.EelShikigamiProjectile;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
-public class EelShikigamiRenderer extends GeoEntityRenderer<EelShikigamiProjectile> {
+public class EelShikigamiRenderer extends GeoEntityRenderer<EelShikigamiProjectile, EntityRenderState> {
+
+    private static final DataTicket<Transform> TRANSFORM = DataTicket.create("jujutsu_kaisen:eel_shikigami_renderer_transform", Transform.class);
+
+    private record Transform(float yaw, float pitch, float height) {}
     public EelShikigamiRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "eel_shikigami")));
+        super(renderManager, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "eel_shikigami")));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, EelShikigamiProjectile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        poseStack.translate(0.0F, animatable.getBbHeight() / 2, 0.0F);
+    public void addRenderData(EelShikigamiProjectile animatable, Void related, EntityRenderState state, float partialTick) {
+        super.addRenderData(animatable, related, state, partialTick);
+        state.addGeckolibData(TRANSFORM, new Transform(Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot()), Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot()), animatable.getBbHeight()));
+    }
 
-        float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
-        float pitch = Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot());
+    @Override
+    public void preRenderPass(RenderPassInfo<EntityRenderState> pass, SubmitNodeCollector collector) {
+        super.preRenderPass(pass, collector);
+        Transform data = pass.renderState().getGeckolibData(TRANSFORM);
+        PoseStack poseStack = pass.poseStack();
+        poseStack.translate(0.0F, data.height() / 2, 0.0F);
 
-        poseStack.mulPose(Axis.YN.rotationDegrees(yaw));
-        poseStack.mulPose(Axis.XN.rotationDegrees(pitch));
 
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
+        poseStack.rotate(Axis.YN.rotationDegrees(data.yaw()));
+        poseStack.rotate(Axis.XN.rotationDegrees(data.pitch()));
     }
 }

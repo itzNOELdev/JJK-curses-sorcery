@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.gui.overlay;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -14,7 +14,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 public class ScreenFlashOverlay {
     private static final int DEFAULT_DURATION = 20;
     private static FlashEvent current;
-    public static LayeredDraw.Layer OVERLAY = (pGuiGraphics, pPartialTick) -> {
+    public static GuiLayer OVERLAY = (pGuiGraphics, pPartialTick) -> {
         if (current == null) return;
 
         Minecraft mc = Minecraft.getInstance();

@@ -1,17 +1,18 @@
 package radon.jujutsu_kaisen.client.gui.screen;
 
 
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.MouseButtonEvent;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
@@ -34,8 +35,8 @@ import java.util.Optional;
 import java.util.Set;
 
 public class MissionsScreen extends Screen {
-    private static final ResourceLocation WINDOW = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/window.png");
-    private static final ResourceLocation MISSION_GRADE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_grade.png");
+    private static final Identifier WINDOW = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/window.png");
+    private static final Identifier MISSION_GRADE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_grade.png");
 
     private static final int WINDOW_WIDTH = 78;
     private static final int WINDOW_HEIGHT = 200;
@@ -128,7 +129,10 @@ public class MissionsScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double pDragX, double pDragY) {
+        double pMouseX = event.x();
+        double pMouseY = event.y();
+        int pButton = event.button();
         if (pButton != InputConstants.MOUSE_BUTTON_LEFT) {
             this.isScrolling = false;
         } else {
@@ -158,12 +162,14 @@ public class MissionsScreen extends Screen {
                 }
             }
         }
-        return super.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY);
+        return super.mouseDragged(event, pDragX, pDragY);
     }
 
     @Override
-    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-        if (this.minecraft == null) return super.mouseClicked(pMouseX, pMouseY, pButton);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double pMouseX = event.x();
+        double pMouseY = event.y();
+        if (this.minecraft == null) return super.mouseClicked(event, doubleClick);
 
         int windowOffsetX = WINDOW_OFFSET_X;
         int windowOffsetY = (this.height - WINDOW_HEIGHT) / 2;
@@ -209,7 +215,7 @@ public class MissionsScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(pMouseX, pMouseY, pButton);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -217,7 +223,7 @@ public class MissionsScreen extends Screen {
         super.init();
 
         if (!this.initialized) {
-            PacketDistributor.sendToServer(SearchForMissionsC2SPacket.INSTANCE);
+            ClientPacketDistributor.sendToServer(SearchForMissionsC2SPacket.INSTANCE);
             this.initialized = true;
         }
 
@@ -266,7 +272,7 @@ public class MissionsScreen extends Screen {
 
                     Mission mission = this.selected.getMission();
 
-                    PacketDistributor.sendToServer(new AcceptMissionC2SPacket(mission.getPos()));
+                    ClientPacketDistributor.sendToServer(new AcceptMissionC2SPacket(mission.getPos()));
 
                     IJujutsuCapability cap = this.minecraft.player.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -285,12 +291,12 @@ public class MissionsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
 
     }
 
     @Override
-    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         // If current accepted mission is not null render a text containing when the mission expires
 
         int windowOffsetX = WINDOW_OFFSET_X;
@@ -304,25 +310,24 @@ public class MissionsScreen extends Screen {
         this.renderMissionGrades(pGuiGraphics, windowOffsetX, windowOffsetY);
         this.renderMissionCards(pGuiGraphics, missionCardOffsetX, missionCardOffsetY);
         this.renderMissionCardTooltips(pGuiGraphics, pMouseX, pMouseY, missionCardOffsetX, missionCardOffsetY);
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
-    private void renderBackground(GuiGraphics graphics) {
-        this.renderTransparentBackground(graphics);
+    private void renderBackground(GuiGraphicsExtractor graphics) {
+        this.extractTransparentBackground(graphics);
     }
 
-    private void renderWindow(GuiGraphics graphics, int offsetX, int offsetY) {
-        RenderSystem.enableBlend();
-        graphics.blit(WINDOW, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    private void renderWindow(GuiGraphicsExtractor graphics, int offsetX, int offsetY) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WINDOW, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, 256, 256);
     }
 
-    private void renderMissionGrades(GuiGraphics graphics, int offsetX, int offsetY) {
+    private void renderMissionGrades(GuiGraphicsExtractor graphics, int offsetX, int offsetY) {
         int x = offsetX + WINDOW_INSIDE_X;
         int y = offsetY + WINDOW_INSIDE_Y;
 
         graphics.enableScissor(x, y, x + WINDOW_INSIDE_WIDTH, y + WINDOW_INSIDE_HEIGHT);
-        graphics.pose().pushPose();
-        graphics.pose().translate(0.0D, -this.missionGradesSlider.getValue(), 0.0D);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0.0F, (float) -this.missionGradesSlider.getValue());
 
         float scale = 2.0F;
 
@@ -330,20 +335,20 @@ public class MissionsScreen extends Screen {
             int centerX = x + MISSION_GRADE_SIZE / 2;
             int centerY = y + MISSION_GRADE_SIZE / 2 - Math.round(this.font.lineHeight + 4 * scale) / 2 + i * MISSION_GRADE_SIZE;
 
-            graphics.pose().pushPose();
-            graphics.pose().scale(scale, scale, scale);
-            graphics.drawCenteredString(this.font, MissionGrade.values()[i].name(), Math.round(centerX * (1.0F / scale)),
+            graphics.pose().pushMatrix();
+            graphics.pose().scale(scale, scale);
+            graphics.centeredText(this.font, MissionGrade.values()[i].name(), Math.round(centerX * (1.0F / scale)),
                     Math.round(centerY * (1.0F / scale)), MissionGrade.values()[i].getColor());
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
 
-            graphics.blit(MISSION_GRADE, x, y + i * MISSION_GRADE_SIZE, this.grade.ordinal() == i ? MISSION_GRADE_SIZE : 0, 0,
-                    MISSION_GRADE_SIZE, MISSION_GRADE_SIZE);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, MISSION_GRADE, x, y + i * MISSION_GRADE_SIZE, this.grade.ordinal() == i ? MISSION_GRADE_SIZE : 0, 0,
+                    MISSION_GRADE_SIZE, MISSION_GRADE_SIZE, 256, 256);
         }
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
         graphics.disableScissor();
     }
 
-    private void renderMissionCards(GuiGraphics graphics, int offsetX, int offsetY) {
+    private void renderMissionCards(GuiGraphicsExtractor graphics, int offsetX, int offsetY) {
         if (this.minecraft == null || this.minecraft.player == null) return;
 
         graphics.enableScissor(offsetX, 0, this.width - MISSION_CARDS_OFFSET_X, this.height);
@@ -364,7 +369,7 @@ public class MissionsScreen extends Screen {
         graphics.disableScissor();
     }
 
-    private void renderMissionCardTooltips(GuiGraphics graphics, int mouseX, int mouseY, int offsetX, int offsetY) {
+    private void renderMissionCardTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int offsetX, int offsetY) {
         double x = mouseX - offsetX;
         double y = mouseY - offsetY;
 

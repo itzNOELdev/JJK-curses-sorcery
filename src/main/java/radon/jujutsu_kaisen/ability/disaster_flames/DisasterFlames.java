@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_flames;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -54,9 +55,9 @@ public class DisasterFlames extends Ability implements IImbuement {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         for (LivingEntity entity : this.getTargets(owner)) {
             this.hit(owner, entity);
@@ -87,7 +88,7 @@ public class DisasterFlames extends Ability implements IImbuement {
     public void hit(LivingEntity owner, LivingEntity target) {
         owner.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.MASTER, 1.0F, 1.0F);
 
-        if (target.hurt(JJKDamageSources.indirectJujutsuAttack(owner, owner, JJKAbilities.DISASTER_FLAMES.get()),
+        if (EntityUtil.hurt(target, JJKDamageSources.indirectJujutsuAttack(owner, owner, JJKAbilities.DISASTER_FLAMES.get()),
                 DAMAGE * this.getOutput(owner) * Math.max(0.1F, (float) (1.0F - (target.distanceTo(owner) / AOE_RANGE))))) {
             target.setRemainingFireTicks(5 * 20);
         }

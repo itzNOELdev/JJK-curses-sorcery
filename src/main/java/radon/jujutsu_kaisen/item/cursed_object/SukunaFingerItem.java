@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.item.cursed_object;
 
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -78,7 +79,7 @@ public class SukunaFingerItem extends CursedObjectItem {
             } else if (data.getType() == JujutsuType.CURSE) {
                 if (pEntityLiving instanceof CursedSpirit curse && !curse.isTame() && curse.getGrade().ordinal() < SorcererGrade.GRADE_1.ordinal()) {
                     pStack.shrink(1);
-                    EntityUtil.convertTo(pEntityLiving, JJKEntities.FINGER_BEARER.get().create(pLevel), true, false);
+                    EntityUtil.convertTo(pEntityLiving, JJKEntities.FINGER_BEARER.get().create(pLevel, EntitySpawnReason.TRIGGERED), true, false);
                     return pStack;
                 }
                 return super.finishUsingItem(pStack, pLevel, pEntityLiving);

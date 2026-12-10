@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,10 +30,10 @@ import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.entity.domain.DomainExpansionEntity;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
@@ -111,27 +115,25 @@ public class FishShikigamiProjectile extends JujutsuProjectile implements GeoEnt
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putFloat("x_offset", this.getOffsetX());
-        pCompound.putFloat("y_offset", this.getOffsetY());
+        output.putFloat("x_offset", this.getOffsetX());
+        output.putFloat("y_offset", this.getOffsetY());
 
         if (this.targetUUID != null) {
-            pCompound.putUUID("target", this.targetUUID);
+            output.store("target", UUIDUtil.CODEC, this.targetUUID);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setOffsetX(pCompound.getFloat("x_offset"));
-        this.setOffsetY(pCompound.getFloat("y_offset"));
+        this.setOffsetX(input.getFloatOr("x_offset", 0.0F));
+        this.setOffsetY(input.getFloatOr("y_offset", 0.0F));
 
-        if (pCompound.hasUUID("target")) {
-            this.targetUUID = pCompound.getUUID("target");
-        }
+        input.read("target", UUIDUtil.CODEC).ifPresent(id -> this.targetUUID = id);
     }
 
     @Override
@@ -185,7 +187,7 @@ public class FishShikigamiProjectile extends JujutsuProjectile implements GeoEnt
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
         super.onHitEntity(pResult);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         Entity entity = pResult.getEntity();
 
@@ -203,9 +205,9 @@ public class FishShikigamiProjectile extends JujutsuProjectile implements GeoEnt
             ISorcererData data = cap.getSorcererData();
 
             DomainExpansionEntity domain = data.getSummonByClass(DomainExpansionEntity.class);
-            entity.hurt(JJKDamageSources.indirectJujutsuAttack(domain == null ? this : domain, owner, JJKAbilities.HORIZON_OF_THE_CAPTIVATING_SKANDHA.get()), DAMAGE * this.getPower());
+            EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(domain == null ? this : domain, owner, JJKAbilities.HORIZON_OF_THE_CAPTIVATING_SKANDHA.get()), DAMAGE * this.getPower());
         } else {
-            entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FISH_SHIKIGAMI.get()), DAMAGE * this.getPower());
+            EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.FISH_SHIKIGAMI.get()), DAMAGE * this.getPower());
         }
     }
 
@@ -225,7 +227,7 @@ public class FishShikigamiProjectile extends JujutsuProjectile implements GeoEnt
                 this.discard();
             } else {
                 if (this.getTime() % 5 == 0) {
-                    owner.swing(InteractionHand.MAIN_HAND);
+                    owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 }
                 this.applyOffset();
             }

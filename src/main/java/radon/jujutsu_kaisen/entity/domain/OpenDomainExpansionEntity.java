@@ -1,5 +1,8 @@
 package radon.jujutsu_kaisen.entity.domain;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -36,7 +39,7 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
         Vec3 pos = owner.position()
                 .subtract(RotationUtil.getTargetAdjustedLookAngle(owner)
                         .multiply(this.getBbWidth() / 2.0F, 0.0D, this.getBbWidth() / 2.0F));
-        this.moveTo(pos.x, pos.y, pos.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
+        this.snapTo(pos.x, pos.y, pos.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
 
         this.entityData.set(DATA_DIAMETER, width);
         this.entityData.set(DATA_HEIGHT, height);
@@ -79,7 +82,7 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return true;
     }
 
@@ -100,19 +103,19 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("diameter", this.getDiameter());
-        pCompound.putInt("height", this.getHeight());
+        output.putInt("diameter", this.getDiameter());
+        output.putInt("height", this.getHeight());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATA_DIAMETER, pCompound.getInt("diameter"));
-        this.entityData.set(DATA_HEIGHT, pCompound.getInt("height"));
+        this.entityData.set(DATA_DIAMETER, input.getIntOr("diameter", 0));
+        this.entityData.set(DATA_HEIGHT, input.getIntOr("height", 0));
     }
 
     @Override
@@ -153,7 +156,7 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
     public void onRemovedFromLevel() {
         super.onRemovedFromLevel();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         LivingEntity owner = this.getOwner();
 
@@ -180,7 +183,7 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
 
         if (owner == null) return;
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (this.canAttack()) {
             this.performAttack();

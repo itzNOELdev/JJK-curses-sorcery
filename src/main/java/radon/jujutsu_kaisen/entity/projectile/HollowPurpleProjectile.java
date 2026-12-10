@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -67,7 +68,7 @@ public class HollowPurpleProjectile extends JujutsuProjectile {
                 entity.discard();
                 continue;
             }
-            entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.HOLLOW_PURPLE.get()),
+            EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.HOLLOW_PURPLE.get()),
                     DAMAGE * this.getPower());
         }
     }
@@ -191,7 +192,7 @@ public class HollowPurpleProjectile extends JujutsuProjectile {
                 this.discard();
             } else {
                 if (this.getTime() % 5 == 0) {
-                    owner.swing(InteractionHand.MAIN_HAND);
+                    owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 }
 
                 float radius = this.getRadius() * 0.5F;
@@ -201,7 +202,7 @@ public class HollowPurpleProjectile extends JujutsuProjectile {
                         .add(look.scale(radius)));
             }
         } else {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.hurtEntities();
                 this.breakBlocks();
             }

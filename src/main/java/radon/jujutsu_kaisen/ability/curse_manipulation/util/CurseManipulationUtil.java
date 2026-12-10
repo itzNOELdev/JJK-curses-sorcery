@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.ability.curse_manipulation.util;
 
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -32,8 +34,8 @@ import java.util.Optional;
 public class CurseManipulationUtil {
     @Nullable
     public static CursedSpirit createCurse(LivingEntity owner, AbsorbedCurse curse) {
-        CursedSpirit entity = curse.type() == EntityType.PLAYER ? JJKEntities.ABSORBED_PLAYER.get().create(owner.level()) :
-                (CursedSpirit) curse.type().create(owner.level());
+        CursedSpirit entity = curse.type() == EntityTypes.PLAYER ? JJKEntities.ABSORBED_PLAYER.get().create(owner.level(), EntitySpawnReason.TRIGGERED) :
+                (CursedSpirit) curse.type().create(owner.level(), EntitySpawnReason.TRIGGERED);
 
         if (entity == null) return null;
 
@@ -47,7 +49,7 @@ public class CurseManipulationUtil {
     }
 
     public static float getCurseExperience(AbsorbedCurse curse) {
-        return curse.data().getFloat("experience");
+        return curse.data().getFloatOr("experience", 0.0F);
     }
 
     public static float getCurseCost(AbsorbedCurse curse) {
@@ -106,7 +108,7 @@ public class CurseManipulationUtil {
         Vec3 pos = owner.position()
                 .subtract(RotationUtil.calculateViewVector(0.0F, owner.getYRot())
                         .multiply(entity.getBbWidth() / 2.0F, 0.0D, entity.getBbWidth() / 2.0F));
-        entity.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        entity.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         owner.level().addFreshEntity(entity);
 

@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -200,12 +200,12 @@ public class AbilityData implements IAbilityData {
 
     @Override
     public void toggle(Ability ability) {
-        if (!this.owner.level().isClientSide && this.owner instanceof Player) {
+        if (!this.owner.level().isClientSide() && this.owner instanceof Player) {
             if (ability.shouldLog(this.owner)) {
                 if (this.hasToggled(ability)) {
-                    this.owner.sendSystemMessage(ability.getDisableMessage());
+                    if (this.owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(ability.getDisableMessage());
                 } else {
-                    this.owner.sendSystemMessage(ability.getEnableMessage());
+                    if (this.owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(ability.getEnableMessage());
                 }
             }
         }
@@ -279,8 +279,8 @@ public class AbilityData implements IAbilityData {
                 }
             }
 
-            if (!this.owner.level().isClientSide && this.channeled.shouldLog(this.owner)) {
-                this.owner.sendSystemMessage(this.channeled.getDisableMessage());
+            if (!this.owner.level().isClientSide() && this.channeled.shouldLog(this.owner)) {
+                if (this.owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(this.channeled.getDisableMessage());
             }
 
             this.channeled.cooldown(this.owner);
@@ -298,8 +298,8 @@ public class AbilityData implements IAbilityData {
                     charged.onActivation(this.owner);
                 }
 
-                if (!this.owner.level().isClientSide && this.channeled.shouldLog(this.owner)) {
-                    this.owner.sendSystemMessage(this.channeled.getEnableMessage());
+                if (!this.owner.level().isClientSide() && this.channeled.shouldLog(this.owner)) {
+                    if (this.owner instanceof ServerPlayer recipient) recipient.sendSystemMessage(this.channeled.getEnableMessage());
                 }
             }
         }
@@ -365,7 +365,7 @@ public class AbilityData implements IAbilityData {
         ListTag toggledTag = new ListTag();
 
         for (Ability ability : this.toggled) {
-            ResourceLocation key = JJKAbilities.getKey(ability);
+            Identifier key = JJKAbilities.getKey(ability);
 
             if (key == null) continue;
 
@@ -376,7 +376,7 @@ public class AbilityData implements IAbilityData {
         ListTag cooldownsTag = new ListTag();
 
         for (Map.Entry<Ability, Integer> entry : this.cooldowns.entrySet()) {
-            ResourceLocation key = JJKAbilities.getKey(entry.getKey());
+            Identifier key = JJKAbilities.getKey(entry.getKey());
 
             if (key == null) continue;
 
@@ -390,7 +390,7 @@ public class AbilityData implements IAbilityData {
         ListTag disruptedTag = new ListTag();
 
         for (Map.Entry<Ability, Integer> entry : this.disrupted.entrySet()) {
-            ResourceLocation key = JJKAbilities.getKey(entry.getKey());
+            Identifier key = JJKAbilities.getKey(entry.getKey());
 
             if (key == null) continue;
 
@@ -406,28 +406,28 @@ public class AbilityData implements IAbilityData {
 
     @Override
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
-        this.charge = nbt.getInt("charge");
+        this.charge = nbt.getIntOr("charge", 0);
 
         this.toggled.clear();
 
-        for (Tag key : nbt.getList("toggled", Tag.TAG_STRING)) {
-            this.toggled.add(JJKAbilities.getValue(ResourceLocation.parse(key.getAsString())));
+        for (Tag key : nbt.getListOrEmpty("toggled")) {
+            this.toggled.add(JJKAbilities.getValue(Identifier.parse(key.asString().orElseThrow())));
         }
 
         this.cooldowns.clear();
 
-        for (Tag key : nbt.getList("cooldowns", Tag.TAG_COMPOUND)) {
+        for (Tag key : nbt.getListOrEmpty("cooldowns")) {
             CompoundTag data = (CompoundTag) key;
-            this.cooldowns.put(JJKAbilities.getValue(ResourceLocation.parse(data.getString("identifier"))),
-                    data.getInt("cooldown"));
+            this.cooldowns.put(JJKAbilities.getValue(Identifier.parse(data.getStringOr("identifier", ""))),
+                    data.getIntOr("cooldown", 0));
         }
 
         this.disrupted.clear();
 
-        for (Tag key : nbt.getList("disrupted", Tag.TAG_COMPOUND)) {
+        for (Tag key : nbt.getListOrEmpty("disrupted")) {
             CompoundTag data = (CompoundTag) key;
-            this.disrupted.put(JJKAbilities.getValue(ResourceLocation.parse(data.getString("identifier"))),
-                    data.getInt("duration"));
+            this.disrupted.put(JJKAbilities.getValue(Identifier.parse(data.getStringOr("identifier", ""))),
+                    data.getIntOr("duration", 0));
         }
     }
 }

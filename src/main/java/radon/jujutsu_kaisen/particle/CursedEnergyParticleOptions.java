@@ -11,11 +11,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
+import radon.jujutsu_kaisen.network.codec.JJKByteBufCodecs;
 
 public record CursedEnergyParticleOptions(Vector3f color, float scalar, float opacity, int lifetime) implements ParticleOptions {
     public static final MapCodec<CursedEnergyParticleOptions> CODEC = RecordCodecBuilder.mapCodec(
             builder -> builder.group(
-                            ExtraCodecs.VECTOR3F.fieldOf("color").forGetter(options -> options.color),
+                            ExtraCodecs.VECTOR3F.xmap(Vector3f::new, value -> value).fieldOf("color").forGetter(options -> options.color),
                             Codec.FLOAT.fieldOf("scalar").forGetter(options -> options.scalar),
                             Codec.FLOAT.fieldOf("opacity").forGetter(options -> options.opacity),
                             Codec.INT.fieldOf("lifetime").forGetter(options -> options.lifetime)
@@ -23,7 +24,7 @@ public record CursedEnergyParticleOptions(Vector3f color, float scalar, float op
                     .apply(builder, CursedEnergyParticleOptions::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, CursedEnergyParticleOptions> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VECTOR3F,
+            JJKByteBufCodecs.VECTOR3F,
             CursedEnergyParticleOptions::color,
             ByteBufCodecs.FLOAT,
             CursedEnergyParticleOptions::scalar,

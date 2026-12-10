@@ -3,7 +3,6 @@ package radon.jujutsu_kaisen.client.slice;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
-import org.lwjgl.opengl.GL11;
 
 // https://github.com/Alcatergit/Hbm-s-Nuclear-Tech-GIT/blob/Custom-1.12.2/src/main/java/com/hbm/physics/ConvexMeshCollider.java
 public class ConvexMeshCollider extends Collider {

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/naoya_zenin_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 13547899
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 10648400
+      }
+    ]
+  }
+}

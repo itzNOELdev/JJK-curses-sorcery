@@ -2,12 +2,10 @@ package radon.jujutsu_kaisen.client.render.entity.projectile;
 
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +13,7 @@ import radon.jujutsu_kaisen.ParticleAnimator;
 import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.entity.projectile.RedProjectile;
 
-public class RedRenderer extends EntityRenderer<RedProjectile> {
+public class RedRenderer extends EffectRenderer<RedProjectile> {
     public RedRenderer(EntityRendererProvider.Context pContext) {
         super(pContext);
     }
@@ -60,19 +58,12 @@ public class RedRenderer extends EntityRenderer<RedProjectile> {
     }
 
     @Override
-    public void render(RedProjectile pEntity, float pEntityYaw, float pPartialTick, PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        pPoseStack.pushPose();
-        pPoseStack.translate(0.0D, pEntity.getBbHeight() / 2, 0.0D);
-
+    protected Effect extractEffect(RedProjectile pEntity, State state, float pPartialTick) {
         renderBall(pEntity, pPartialTick);
-
-        pPoseStack.popPose();
+        return null;
     }
 
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull RedProjectile pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
-    }
+
 
     @Override
     protected int getBlockLightLevel(@NotNull RedProjectile pEntity, @NotNull BlockPos pPos) {

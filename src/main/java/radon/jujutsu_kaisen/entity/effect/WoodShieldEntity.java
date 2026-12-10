@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -93,7 +96,7 @@ public class WoodShieldEntity extends Mob {
 
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && owner != null) {
+        if (!this.level().isClientSide() && owner != null) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;
@@ -106,7 +109,7 @@ public class WoodShieldEntity extends Mob {
             }
         }
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -132,7 +135,7 @@ public class WoodShieldEntity extends Mob {
     }
 
     @Override
-    protected boolean updateInWaterStateAndDoFluidPushing() {
+    protected boolean updateFluidInteraction() {
         return false;
     }
 
@@ -166,29 +169,27 @@ public class WoodShieldEntity extends Mob {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.pos != null) {
-            pCompound.putDouble("pos_x", this.pos.x);
-            pCompound.putDouble("pos_y", this.pos.y);
-            pCompound.putDouble("pos_z", this.pos.z);
+            output.putDouble("pos_x", this.pos.x);
+            output.putDouble("pos_y", this.pos.y);
+            output.putDouble("pos_z", this.pos.z);
         }
 
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.pos = new Vec3(pCompound.getDouble("pos_x"), pCompound.getDouble("pos_y"), pCompound.getDouble("pos_z"));
+        this.pos = new Vec3(input.getDoubleOr("pos_x", 0.0D), input.getDoubleOr("pos_y", 0.0D), input.getDoubleOr("pos_z", 0.0D));
 
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
     }
 
     @Override

@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.mixin.common;
 
 
+import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.server.level.ServerLevel;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
@@ -38,10 +40,9 @@ public abstract class LivingEntityMixin {
     @Shadow
     protected Stack<DamageContainer> damageContainers;
 
-    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
-    private void jujutsuKaisen$onAttack(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void jujutsuKaisen$onAttack(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity.level().isClientSide) return;
         if (NeoForge.EVENT_BUS.post(new JJKDamageEvent.Attack(entity, source, amount)).isCanceled()) {
             cir.setReturnValue(false);
         }
@@ -49,17 +50,17 @@ public abstract class LivingEntityMixin {
 
     // LivingDamageEvent.Pre fires after armor. JJK's outgoing multipliers and energy
     // shields apply after blocking and the hurt cooldown, before armor takes damage.
-    @WrapOperation(method = "hurt", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V"),
+    @WrapOperation(method = "hurtServer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V"),
             require = 2, allow = 2)
-    private void jujutsuKaisen$beforeArmor(LivingEntity entity, DamageSource source, float amount, Operation<Void> original) {
+    private void jujutsuKaisen$beforeArmor(LivingEntity entity, ServerLevel level, DamageSource source, float amount, Operation<Void> original) {
         DamageContainer container = this.damageContainers.peek();
         JJKDamageEvent.BeforeArmor event = NeoForge.EVENT_BUS.post(
                 new JJKDamageEvent.BeforeArmor(entity, source, container.getNewDamage()));
         float damage = event.isCanceled() ? 0.0F : Math.max(0.0F, event.getAmount());
         container.setNewDamage(damage);
         if (damage > 0.0F) {
-            original.call(entity, source, damage);
+            original.call(entity, level, source, damage);
         }
     }
 
@@ -70,7 +71,7 @@ public abstract class LivingEntityMixin {
     public void isFallFlying(CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
 
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             ClientVisualHandler.ClientData client = ClientVisualHandler.get((LivingEntity) (Object) this);
 
             if (client == null) return;
@@ -109,7 +110,7 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    @Redirect(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
+    @Redirect(method = "travelInAir", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
     public float travel(BlockState instance, LevelReader levelReader, BlockPos blockPos, Entity entity) {
         IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -137,8 +138,8 @@ public abstract class LivingEntityMixin {
         if (this.hasEffect(JJKEffects.STUN)) ci.cancel();
     }
 
-    @Inject(method = "jumpInLiquid", at = @At("HEAD"), cancellable = true)
-    public void jumpInLiquid(CallbackInfo ci) {
+    @Inject(method = "jumpInFluid", at = @At("HEAD"), cancellable = true)
+    public void jumpInFluid(FluidType type, CallbackInfo ci) {
         if (this.hasEffect(JJKEffects.STUN)) ci.cancel();
     }
 }

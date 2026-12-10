@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.curse_manipulation;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -52,7 +53,7 @@ public class EnhanceCurse extends Ability implements IChanneled {
 
             float experience;
 
-            if (owner.level().isClientSide) {
+            if (owner.level().isClientSide()) {
                 ClientVisualHandler.ClientData client = ClientVisualHandler.get(curse);
 
                 if (client == null) return null;
@@ -97,9 +98,9 @@ public class EnhanceCurse extends Ability implements IChanneled {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability ownerCap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

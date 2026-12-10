@@ -1,25 +1,20 @@
 package radon.jujutsu_kaisen.client.render.domain;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import org.joml.Matrix4f;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.client.JJKShaders;
-import radon.jujutsu_kaisen.client.SkyHandler;
-import radon.jujutsu_kaisen.client.util.RenderUtil;
 
 public abstract class SkyDomainRenderer extends DomainRenderer {
     @Override
-    public void render(Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
-        RenderSystem.setShaderTexture(0, this.getTarget().getColorTextureId());
-
-        RenderSystem.setShader(JJKShaders::getSkyShader);
-
-        super.render(modelViewMatrix, projectionMatrix);
+    protected final java.util.function.Consumer<RenderPass> prepareBackground() {
+        TextureTarget target = this.getTarget();
+        return pass -> {
+            if (target != null) {
+                draw(pass, JJKShaders.DOMAIN_SKY, target.getColorTextureView(), framebufferSampler());
+            }
+        };
     }
 
-    protected abstract TextureTarget getTarget();
+    protected abstract @Nullable TextureTarget getTarget();
 }

@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -26,8 +26,8 @@ public class TargetingStickItem extends Item {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level pLevel, @NotNull Player pPlayer, @NotNull InteractionHand pUsedHand) {
-        if (pLevel.isClientSide) return super.use(pLevel, pPlayer, pUsedHand);
+    public @NotNull InteractionResult use(@NotNull Level pLevel, @NotNull Player pPlayer, @NotNull InteractionHand pUsedHand) {
+        if (pLevel.isClientSide()) return super.use(pLevel, pPlayer, pUsedHand);
 
         ItemStack stack = pPlayer.getItemInHand(pUsedHand);
 
@@ -38,7 +38,7 @@ public class TargetingStickItem extends Item {
         PacketDistributor.sendToPlayer((ServerPlayer) pPlayer, new SetOverlayMessageS2CPacket(Component.translatable(String.format("chat.%s.targeting_stick.reset",
                 JujutsuKaisen.MOD_ID)), false));
 
-        return InteractionResultHolder.sidedSuccess(stack, pLevel.isClientSide);
+        return InteractionResult.CONSUME;
     }
 
     @Override

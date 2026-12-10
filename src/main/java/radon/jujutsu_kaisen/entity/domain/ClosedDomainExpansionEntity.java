@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.domain;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -64,7 +68,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
         float yaw = RotationUtil.getTargetAdjustedYRot(owner);
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, yaw);
         Vec3 behind = owner.position().subtract(0.0D, radius, 0.0D).add(direction.scale(radius - OFFSET));
-        this.moveTo(behind.x, behind.y, behind.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
+        this.snapTo(behind.x, behind.y, behind.z, RotationUtil.getTargetAdjustedYRot(owner), RotationUtil.getTargetAdjustedXRot(owner));
 
         this.entityData.set(DATA_RADIUS, radius);
     }
@@ -92,29 +96,29 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATA_RADIUS, pCompound.getInt("radius"));
+        this.entityData.set(DATA_RADIUS, input.getIntOr("radius", 0));
 
-        for (Tag tag : pCompound.getList("positions", Tag.TAG_COMPOUND)) {
+        for (Tag tag : input.read("positions", ExtraCodecs.NBT).flatMap(Tag::asList).orElseGet(ListTag::new)) {
             CompoundTag nbt = (CompoundTag) tag;
-            this.positions.put(nbt.getUUID("identifier"), new Vec3(nbt.getDouble("x"),
-                    nbt.getDouble("y"), nbt.getDouble("z")));
+            this.positions.put(nbt.read("identifier", UUIDUtil.CODEC).orElseThrow(), new Vec3(nbt.getDoubleOr("x", 0.0D),
+                    nbt.getDoubleOr("y", 0.0D), nbt.getDoubleOr("z", 0.0D)));
         }
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("radius", this.getRadius());
+        output.putInt("radius", this.getRadius());
 
         ListTag positionsTag = new ListTag();
 
         for (Map.Entry<UUID, Vec3> entry : this.positions.entrySet()) {
             CompoundTag nbt = new CompoundTag();
-            nbt.putUUID("identifier", entry.getKey());
+            nbt.store("identifier", UUIDUtil.CODEC, entry.getKey());
 
             Vec3 position = entry.getValue();
             nbt.putDouble("x", position.x);
@@ -123,7 +127,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
             positionsTag.add(nbt);
         }
-        pCompound.put("positions", positionsTag);
+        output.store("positions", ExtraCodecs.NBT, positionsTag);
     }
 
     public int getRadius() {
@@ -219,7 +223,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
                     BlockPos pos = center.offset(x, y, z);
 
-                    int delay = (int) Math.round(pos.getCenter().distanceTo(behind)) / 2;
+                    int delay = (int) Math.round(Vec3.atCenterOf(pos).distanceTo(behind)) / 2;
 
                     IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -304,7 +308,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     public void onRemovedFromLevel() {
         super.onRemovedFromLevel();
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         LivingEntity owner = this.getOwner();
 
@@ -436,7 +440,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
         if (owner == null) return;
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         int radius = this.getRadius();
 

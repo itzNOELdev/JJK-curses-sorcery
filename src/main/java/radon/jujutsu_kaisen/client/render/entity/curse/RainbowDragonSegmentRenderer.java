@@ -2,20 +2,21 @@ package radon.jujutsu_kaisen.client.render.entity.curse;
 
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.entity.curse.RainbowDragonEntity;
 import radon.jujutsu_kaisen.entity.curse.RainbowDragonSegmentEntity;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class RainbowDragonSegmentRenderer extends EntityRenderer<RainbowDragonSegmentEntity> {
-    private final Map<Integer, GeoEntityRenderer<RainbowDragonSegmentEntity>> renderers = new HashMap<>();
+public class RainbowDragonSegmentRenderer extends EffectRenderer<RainbowDragonSegmentEntity> {
+    private final Map<Integer, GeoEntityRenderer<RainbowDragonSegmentEntity, EntityRenderState>> renderers = new HashMap<>();
     private final RainbowDragonBodyRenderer body;
 
     public RainbowDragonSegmentRenderer(EntityRendererProvider.Context pContext) {
@@ -29,12 +30,9 @@ public class RainbowDragonSegmentRenderer extends EntityRenderer<RainbowDragonSe
     }
 
     @Override
-    public void render(@NotNull RainbowDragonSegmentEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        this.renderers.getOrDefault(pEntity.getIndex(), this.body).render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight);
-    }
-
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(RainbowDragonSegmentEntity pEntity) {
-        return this.renderers.get(pEntity.getIndex()).getTextureLocation(pEntity);
+    protected Effect extractEffect(RainbowDragonSegmentEntity part, State state, float partialTick) {
+        GeoEntityRenderer<RainbowDragonSegmentEntity, EntityRenderState> renderer = this.renderers.getOrDefault(part.getIndex(), this.body);
+        EntityRenderState partState = renderer.createRenderState(part, partialTick);
+        return (poses, collector, camera) -> renderer.submit(partState, poses, collector, camera);
     }
 }

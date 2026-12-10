@@ -79,7 +79,7 @@ public class Cleave extends Ability implements IDomainAttack, IAttack, IToggled 
             float damage = EntityUtil.calculateDamage(source, target);
             damage = Math.min(DAMAGE * power, damage);
 
-            boolean success = target.hurt(source, damage);
+            boolean success = EntityUtil.hurt(target, source, damage);
 
             if (!success || !(target instanceof Mob) && !(target instanceof Player)) return;
 
@@ -132,7 +132,7 @@ public class Cleave extends Ability implements IDomainAttack, IAttack, IToggled 
 
     @Override
     public boolean attack(DamageSource source, LivingEntity owner, LivingEntity target) {
-        if (owner.level().isClientSide) return false;
+        if (owner.level().isClientSide()) return false;
         if (!DamageUtil.isMelee(source)) return false;
 
         perform(owner, target, null, false);

@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.item;
 
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -39,15 +41,15 @@ public class CursedSpiritOrbItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, @NotNull List<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
-        super.appendHoverText(pStack, pContext, pTooltipComponents, pIsAdvanced);
+    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, TooltipDisplay display, @NotNull Consumer<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
+        super.appendHoverText(pStack, pContext, display, pTooltipComponents, pIsAdvanced);
 
         AbsorbedCurse curse = pStack.get(JJKDataComponentTypes.ABSORBED_CURSE);
 
         if (curse == null) return;
 
-        pTooltipComponents.add(Component.translatable(String.format("item.%s.curse", JujutsuKaisen.MOD_ID), curse.name().copy().withStyle(ChatFormatting.DARK_RED)));
-        pTooltipComponents.add(Component.translatable(String.format("item.%s.experience", JujutsuKaisen.MOD_ID),
+        pTooltipComponents.accept(Component.translatable(String.format("item.%s.curse", JujutsuKaisen.MOD_ID), curse.name().copy().withStyle(ChatFormatting.DARK_RED)));
+        pTooltipComponents.accept(Component.translatable(String.format("item.%s.experience", JujutsuKaisen.MOD_ID),
                 Component.literal(Float.toString(CurseManipulationUtil.getCurseExperience(curse))).withStyle(ChatFormatting.GREEN)));
     }
 

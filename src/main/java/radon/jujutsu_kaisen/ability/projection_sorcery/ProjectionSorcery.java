@@ -1,5 +1,6 @@
 package radon.jujutsu_kaisen.ability.projection_sorcery;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -60,7 +61,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
     }
 
     private static boolean isGrounded(Level level, BlockPos pos) {
-        BlockHitResult hit = level.clip(new ClipContext(pos.getCenter(), pos.below(24).getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, CollisionContext.empty()));
+        BlockHitResult hit = level.clip(new ClipContext(Vec3.atCenterOf(pos), Vec3.atCenterOf(pos.below(24)), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, CollisionContext.empty()));
         return hit.getType() == HitResult.Type.BLOCK;
     }
 
@@ -106,7 +107,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -131,7 +132,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
             next = end;
         } else {
             BlockPos pos = BlockPos.containing(result.getLocation().subtract(look));
-            next = pos.getCenter().subtract(0.0D, 0.5D, 0.0D);
+            next = Vec3.atCenterOf(pos).subtract(0.0D, 0.5D, 0.0D);
         }
 
         int index = this.getCharge(owner);
@@ -178,7 +179,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
 
     @Override
     public void onStop(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -230,23 +231,23 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
                 for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, AABB.ofSize(frame, bounds.getXsize(), bounds.getYsize(), bounds.getZsize()))) {
                     if (!owner.hasLineOfSight(entity)) continue;
 
-                    owner.swing(InteractionHand.MAIN_HAND, true);
+                    owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
                     if (owner instanceof Player player) {
                         player.attack(entity);
-                    } else {
-                        owner.doHurtTarget(entity);
+                    } else if (owner.level() instanceof ServerLevel level) {
+                        owner.doHurtTarget(level, entity);
                     }
                 }
 
-                Set<RelativeMovement> movements = EnumSet.noneOf(RelativeMovement.class);
-                movements.add(RelativeMovement.X);
-                movements.add(RelativeMovement.Y);
-                movements.add(RelativeMovement.Z);
-                movements.add(RelativeMovement.X_ROT);
-                movements.add(RelativeMovement.Y_ROT);
+                Set<Relative> movements = EnumSet.noneOf(Relative.class);
+                movements.add(Relative.X);
+                movements.add(Relative.Y);
+                movements.add(Relative.Z);
+                movements.add(Relative.X_ROT);
+                movements.add(Relative.Y_ROT);
 
-                owner.teleportTo((ServerLevel) owner.level(), frame.x, frame.y, frame.z, movements, yaw, owner.getXRot());
+                owner.teleportTo((ServerLevel) owner.level(), frame.x, frame.y, frame.z, movements, yaw, owner.getXRot(), false);
                 owner.setOnGround(true);
 
                 previous.set(frame);
@@ -269,7 +270,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability cap = attacker.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -279,7 +280,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
 
             if (data.getSpeedStacks() == 0) return;
 
-            float speed = attacker.walkDist - attacker.walkDistO;
+            float speed = ((radon.jujutsu_kaisen.entity.IWalkDistance) attacker).jjk$walkDistanceThisTick();
 
             if (speed <= 0.0F) return;
 
@@ -290,7 +291,7 @@ public class ProjectionSorcery extends Ability implements IChanneled, IDurationa
             Vec3 look = RotationUtil.getTargetAdjustedLookAngle(attacker);
 
             victim.setDeltaMovement(look.scale(LAUNCH_POWER * speed));
-            victim.hurtMarked = true;
+            victim.syncVelocity = true;
 
             event.setAmount(event.getAmount() * speed);
         }

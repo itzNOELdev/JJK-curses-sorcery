@@ -155,7 +155,7 @@ public class ExperienceHandler {
                 strength /= 1.0F - f1 / 25.0F;
             }
 
-            MobEffectInstance instance = target.getEffect(MobEffects.DAMAGE_RESISTANCE);
+            MobEffectInstance instance = target.getEffect(MobEffects.RESISTANCE);
 
             if (instance != null) {
                 int resistance = instance.getAmplifier();

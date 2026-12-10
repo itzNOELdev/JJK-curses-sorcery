@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.boogie_woogie;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -57,11 +58,11 @@ public class Shuffle extends Ability implements IChanneled, IDurationable {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         if (this.getCharge(owner) % 4 != 0) return;
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(), JJKSounds.CLAP.get(), SoundSource.MASTER, 1.0F, 1.0F);
 

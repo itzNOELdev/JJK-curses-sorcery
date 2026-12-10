@@ -22,12 +22,12 @@ public class ParticleUtil {
     }
 
     public static <T extends ParticleOptions> void sendParticle(ServerPlayer player, T pType, boolean pLongDistance, double pPosX, double pPosY, double pPosZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-        ClientboundLevelParticlesPacket packet = new ClientboundLevelParticlesPacket(pType, pLongDistance, pPosX, pPosY, pPosZ, (float) pXSpeed, (float) pYSpeed, (float) pZSpeed, 1.0F, 0);
-        sendParticles(player.serverLevel(), player, pLongDistance, pPosX, pPosY, pPosZ, packet);
+        ClientboundLevelParticlesPacket packet = new ClientboundLevelParticlesPacket(pType, pLongDistance, false, pPosX, pPosY, pPosZ, (float) pXSpeed, (float) pYSpeed, (float) pZSpeed, 1.0F, 0);
+        sendParticles(player.level(), player, pLongDistance, pPosX, pPosY, pPosZ, packet);
     }
 
     public static <T extends ParticleOptions> void sendParticles(ServerLevel pLevel, T pType, boolean pLongDistance, double pPosX, double pPosY, double pPosZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-        ClientboundLevelParticlesPacket packet = new ClientboundLevelParticlesPacket(pType, pLongDistance, pPosX, pPosY, pPosZ, (float) pXSpeed, (float) pYSpeed, (float) pZSpeed, 1.0F, 0);
+        ClientboundLevelParticlesPacket packet = new ClientboundLevelParticlesPacket(pType, pLongDistance, false, pPosX, pPosY, pPosZ, (float) pXSpeed, (float) pYSpeed, (float) pZSpeed, 1.0F, 0);
 
         for (int i = 0; i < pLevel.players().size(); i++) {
             ServerPlayer player = pLevel.players().get(i);

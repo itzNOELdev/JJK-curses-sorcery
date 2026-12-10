@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.ai.max_elephant;
 
 
+import net.minecraft.util.ARGB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -121,7 +122,7 @@ public class Water extends Ability implements IChanneled, IDurationable {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         Vec3 spawn = calculateSpawnPos(owner);
 
@@ -135,7 +136,7 @@ public class Water extends Ability implements IChanneled, IDurationable {
         Vec3 end = new Vec3(endPosX, endPosY, endPosZ);
         Vec3 collision = this.getCollision(owner, spawn, end);
 
-        ParticleOptions particle = new TravelParticleOptions(collision, Vec3.fromRGB24(MapColor.WATER.col).toVector3f(), SCALE * HelperMethods.RANDOM.nextFloat() * 0.5F,
+        ParticleOptions particle = new TravelParticleOptions(collision, ARGB.vector3fFromRGB24(MapColor.WATER.col), SCALE * HelperMethods.RANDOM.nextFloat() * 0.5F,
                 0.5F, false, true, (int) spawn.distanceTo(collision) / 2);
 
         for (int i = 0; i < 32; i++) {
@@ -148,10 +149,10 @@ public class Water extends Ability implements IChanneled, IDurationable {
         List<Entity> entities = this.checkCollisions(owner, spawn, end, collision);
 
         for (Entity entity : entities) {
-            if (!entity.hurt(JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
+            if (!EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
 
             entity.setDeltaMovement(spawn.subtract(entity.position()).normalize().reverse());
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
 
         double radius = SCALE * 2.0F;
@@ -173,7 +174,7 @@ public class Water extends Ability implements IChanneled, IDurationable {
 
                     if (distance > radius) continue;
 
-                    if (!state.isSolidRender(owner.level(), pos)) {
+                    if (!state.isSolidRender()) {
                         owner.level().destroyBlock(pos, false);
                     }
                 }

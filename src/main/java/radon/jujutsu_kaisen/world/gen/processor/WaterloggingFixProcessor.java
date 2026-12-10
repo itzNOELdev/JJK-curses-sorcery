@@ -10,30 +10,29 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class WaterloggingFixProcessor extends StructureProcessor {
+public class WaterloggingFixProcessor implements StructureProcessor {
     public static final MapCodec<WaterloggingFixProcessor> CODEC = MapCodec.unit(WaterloggingFixProcessor::new);
 
     @Override
-    protected @NotNull StructureProcessorType<?> getType() {
-        return JJKProcessors.WATERLOGGING_FIX_PROCESSOR.get();
+    public MapCodec<WaterloggingFixProcessor> codec() {
+        return CODEC;
     }
 
     @Nullable
     @Override
     public StructureTemplate.StructureBlockInfo process(@NotNull LevelReader pLevel, @NotNull BlockPos pOffset, @NotNull BlockPos pPos, StructureTemplate.@NotNull StructureBlockInfo pBlockInfo, StructureTemplate.@NotNull StructureBlockInfo pRelativeBlockInfo, @NotNull StructurePlaceSettings pSettings, @Nullable StructureTemplate template) {
         if (!pRelativeBlockInfo.state().getFluidState().isEmpty()) {
-            if (pLevel instanceof WorldGenRegion region && !region.getCenter().equals(new ChunkPos(pRelativeBlockInfo.pos()))) {
+            if (pLevel instanceof WorldGenRegion region && !region.getCenter().equals(ChunkPos.containing(pRelativeBlockInfo.pos()))) {
                 return pRelativeBlockInfo;
             }
 
             ChunkAccess chunk = pLevel.getChunk(pRelativeBlockInfo.pos());
-            int minY = chunk.getMinBuildHeight();
-            int maxY = chunk.getMaxBuildHeight();
+            int minY = chunk.getMinY();
+            int maxY = chunk.getMaxY() + 1;
             int currentY = pRelativeBlockInfo.pos().getY();
 
             if (currentY >= minY && currentY <= maxY) {

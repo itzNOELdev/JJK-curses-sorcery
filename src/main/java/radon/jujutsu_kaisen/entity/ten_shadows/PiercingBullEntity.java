@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -22,8 +23,9 @@ import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class PiercingBullEntity extends TenShadowsSummon {
     private static final float DAMAGE = 5.0F;
@@ -47,7 +49,7 @@ public class PiercingBullEntity extends TenShadowsSummon {
         Vec3 direction = RotationUtil.calculateViewVector(0.0F, owner.getYRot());
         Vec3 pos = owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
@@ -92,7 +94,7 @@ public class PiercingBullEntity extends TenShadowsSummon {
     }
 
     @Override
-    protected void customServerAiStep() {
+    protected void customServerAiStep(ServerLevel level) {
         LivingEntity target = this.getTarget();
 
         if (target == null) return;
@@ -114,11 +116,11 @@ public class PiercingBullEntity extends TenShadowsSummon {
         ISorcererData data = cap.getSorcererData();
 
         for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, this.level(), this, this.getBoundingBox().inflate(1.0D))) {
-            if (!entity.hurt(this.damageSources().mobAttack(this), DAMAGE * distance * data.getAbilityOutput()))
+            if (!EntityUtil.hurt(entity, this.damageSources().mobAttack(this), DAMAGE * distance * data.getAbilityOutput()))
                 continue;
 
             entity.setDeltaMovement(this.position().subtract(entity.position()).normalize().reverse().scale(data.getAbilityOutput()));
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
 
             Vec3 center = new Vec3(entity.getX(), entity.getY() + (entity.getBbHeight() / 2), entity.getZ());
 
@@ -133,7 +135,7 @@ public class PiercingBullEntity extends TenShadowsSummon {
         }
     }
 
-    private PlayState walkRunIdlePredicate(AnimationState<PiercingBullEntity> animationState) {
+    private PlayState walkRunIdlePredicate(AnimationTest<PiercingBullEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         } else {
@@ -141,18 +143,17 @@ public class PiercingBullEntity extends TenShadowsSummon {
         }
     }
 
-    private PlayState swingPredicate(AnimationState<PiercingBullEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<PiercingBullEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run/Idle", this::walkRunIdlePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run/Idle", this::walkRunIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 
     @Override

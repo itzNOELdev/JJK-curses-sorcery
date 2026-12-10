@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.PositionMoveRotation;
+
+import java.util.Set;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.entity.projectile.JujutsuProjectile;
@@ -27,7 +31,7 @@ import radon.jujutsu_kaisen.util.EntityUtil;
 
 import java.util.List;
 
-public class SkyStrikeEntity extends JujutsuProjectile {
+public class SkyStrikeEntity extends JujutsuProjectile implements IUnculledEntity {
     public static final int STRIKE_EXPLOSION = 17;
     private static final float DAMAGE = 15.0F;
     private static final int STRIKE_LENGTH = 21;
@@ -38,7 +42,6 @@ public class SkyStrikeEntity extends JujutsuProjectile {
     public SkyStrikeEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public SkyStrikeEntity(LivingEntity owner, float power, Vec3 pos) {
@@ -115,7 +118,8 @@ public class SkyStrikeEntity extends JujutsuProjectile {
                     this.setPos(getX(), blockHit.getBlockPos().getY() + 1.0625F, getZ());
                 }
                 if (this.level() instanceof ServerLevel) {
-                    ((ServerLevel) this.level()).getChunkSource().broadcast(this, new ClientboundTeleportEntityPacket(this));
+                    ((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, ClientboundTeleportEntityPacket.teleport(
+                            this.getId(), PositionMoveRotation.of(this), Set.of(), this.onGround()));
                 }
             }
         }
@@ -126,7 +130,7 @@ public class SkyStrikeEntity extends JujutsuProjectile {
 
         AABB bounds = new AABB(
                 this.getX() - radius, this.getY() - 0.5D, this.getZ() - radius,
-                this.getX() + radius, this.level().getMaxBuildHeight(), this.getZ() + radius
+                this.getX() + radius, this.level().getMaxY() + 1, this.getZ() + radius
         );
         List<Entity> entities = EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, bounds);
         double radiusSq = radius * radius;
@@ -135,7 +139,7 @@ public class SkyStrikeEntity extends JujutsuProjectile {
             if (entity == owner) continue;
 
             if (this.getDistanceSqXZToEntity(entity) < radiusSq) {
-                entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.SKY_STRIKE.get()), DAMAGE * this.getPower());
+                EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.SKY_STRIKE.get()), DAMAGE * this.getPower());
             }
         }
     }
@@ -148,7 +152,7 @@ public class SkyStrikeEntity extends JujutsuProjectile {
 
     private HitResult getHitResult() {
         Vec3 startPos = new Vec3(this.getX(), this.getY(), this.getZ());
-        Vec3 endPos = new Vec3(this.getX(), this.level().getMinBuildHeight(), this.getZ());
+        Vec3 endPos = new Vec3(this.getX(), this.level().getMinY(), this.getZ());
         return this.level().clip(new ClipContext(startPos, endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
     }
 }

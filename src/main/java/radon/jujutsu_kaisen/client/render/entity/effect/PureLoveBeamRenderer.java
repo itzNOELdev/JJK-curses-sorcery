@@ -4,11 +4,11 @@ package radon.jujutsu_kaisen.client.render.entity.effect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -20,8 +20,8 @@ import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.entity.effect.PureLoveBeamEntity;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
-public class PureLoveBeamRenderer extends EntityRenderer<PureLoveBeamEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/pure_love.png");
+public class PureLoveBeamRenderer extends EffectRenderer<PureLoveBeamEntity> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/pure_love.png");
     private static final int TEXTURE_WIDTH = 16;
     private static final int TEXTURE_HEIGHT = 16;
     private static final float BEAM_RADIUS = 0.25F;
@@ -40,7 +40,7 @@ public class PureLoveBeamRenderer extends EntityRenderer<PureLoveBeamEntity> {
     }
 
     @Override
-    public void render(PureLoveBeamEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
+    protected Effect extractEffect(PureLoveBeamEntity pEntity, State state, float pPartialTick) {
         double collidePosX = Mth.lerp(pPartialTick, pEntity.prevCollidePosX, pEntity.collidePosX);
         double collidePosY = Mth.lerp(pPartialTick, pEntity.prevCollidePosY, pEntity.collidePosY);
         double collidePosZ = Mth.lerp(pPartialTick, pEntity.prevCollidePosZ, pEntity.collidePosZ);
@@ -53,25 +53,23 @@ public class PureLoveBeamRenderer extends EntityRenderer<PureLoveBeamEntity> {
         // TODO: Fix render yaw and real yaw being out of sync
 
         float length = (float) Math.sqrt(Math.pow(collidePosX - posX, 2) + Math.pow(collidePosY - posY, 2) + Math.pow(collidePosZ - posZ, 2));
+        float height = pEntity.getBbHeight();
+        this.renderStart(pEntity, new Vec3(posX, posY + height / 2, posZ), pPartialTick);
+        if (pEntity.getTime() <= pEntity.getCharge()) return null;
 
-        pPoseStack.pushPose();
-        pPoseStack.translate(0.0F, pEntity.getBbHeight() / 2, 0.0F);
-
-        VertexConsumer consumer = pBuffer.getBuffer(JJKRenderTypes.glow(this.getTextureLocation(pEntity)));
-
-        this.renderStart(pEntity, new Vec3(posX, posY + (pEntity.getBbHeight() / 2), posZ), pPartialTick);
-
-        if (pEntity.getTime() > pEntity.getCharge()) {
-            this.renderBeam(length, pEntity.getScale(), yaw * Mth.RAD_TO_DEG, pitch * Mth.RAD_TO_DEG, pPoseStack, consumer, pPackedLight);
-
-            this.renderEnd(pEntity, new Vec3(collidePosX, collidePosY, collidePosZ), pPartialTick);
-        }
-        pPoseStack.popPose();
-    }
-
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull PureLoveBeamEntity pEntity) {
-        return TEXTURE;
+        this.renderEnd(pEntity, new Vec3(collidePosX, collidePosY, collidePosZ), pPartialTick);
+        float scale = pEntity.getScale();
+        int light = state.lightCoords;
+        return (poses, collector, camera) -> {
+            poses.pushPose();
+            poses.translate(0.0F, height / 2, 0.0F);
+            collector.submitCustomGeometry(poses, JJKRenderTypes.glow(TEXTURE), (pose, consumer) -> {
+                PoseStack beam = new PoseStack();
+                beam.last().set(pose);
+                this.renderBeam(length, scale, yaw * Mth.RAD_TO_DEG, pitch * Mth.RAD_TO_DEG, beam, consumer, light);
+            });
+            poses.popPose();
+        };
     }
 
     private void renderStart(PureLoveBeamEntity entity, Vec3 start, float partialTicks) {
@@ -124,11 +122,11 @@ public class PureLoveBeamRenderer extends EntityRenderer<PureLoveBeamEntity> {
 
     private void renderBeam(float length, float scale, float yaw, float pitch, PoseStack poseStack, VertexConsumer consumer, int packedLight) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(yaw - 90.0F));
-        poseStack.mulPose(Axis.XN.rotationDegrees(pitch));
+        poseStack.rotate(Axis.XP.rotationDegrees(90.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(yaw - 90.0F));
+        poseStack.rotate(Axis.XN.rotationDegrees(pitch));
 
-        poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(90.0F));
 
         this.drawBeam(length, scale, poseStack, consumer, packedLight);
 

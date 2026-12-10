@@ -1,12 +1,18 @@
 package radon.jujutsu_kaisen.entity.sorcerer;
 
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -69,8 +75,9 @@ public class SukunaEntity extends SorcererEntity {
     public SukunaEntity(EntityType<? extends PathfinderMob> pType, Level pLevel) {
         super(pType, pLevel);
 
-        Arrays.fill(this.armorDropChances, 0.0F);
-        Arrays.fill(this.handDropChances, 0.0F);
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            this.setDropChance(slot, 0.0F);
+        }
     }
 
     public SukunaEntity(LivingEntity owner, int fingers, boolean vessel) {
@@ -99,8 +106,8 @@ public class SukunaEntity extends SorcererEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         if (this.getTarget() != null) return;
 
@@ -133,7 +140,7 @@ public class SukunaEntity extends SorcererEntity {
     }
 
     public EntityType<?> getEntity() {
-        return EntityType.byString(this.entityData.get(DATA_ENTITY)).orElseThrow();
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(this.entityData.get(DATA_ENTITY))).orElseThrow();
     }
 
     public void setEntity(EntityType<?> type) {
@@ -149,7 +156,7 @@ public class SukunaEntity extends SorcererEntity {
     }
 
     public GameType getOriginal(ServerPlayer player) {
-        return this.original == null ? player.server.getDefaultGameType() : this.original;
+        return this.original == null ? player.level().getServer().getDefaultGameType() : this.original;
     }
 
     @Override
@@ -169,12 +176,12 @@ public class SukunaEntity extends SorcererEntity {
     public void tick() {
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && this.vessel && this.getEntity() == EntityType.PLAYER && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && this.vessel && this.getEntity() == EntityTypes.PLAYER && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();
 
-            if (this.level().isClientSide || this.isRemoved()) return;
+            if (this.level().isClientSide() || this.isRemoved()) return;
 
             if (owner instanceof ServerPlayer player) {
                 if (this.original == null) {
@@ -213,47 +220,39 @@ public class SukunaEntity extends SorcererEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
 
-        pCompound.putInt("fingers", this.fingers);
-        pCompound.putBoolean("vessel", this.vessel);
+        output.putInt("fingers", this.fingers);
+        output.putBoolean("vessel", this.vessel);
 
         if (this.original != null) {
-            pCompound.putInt("original", this.original.ordinal());
+            output.putInt("original", this.original.ordinal());
         }
 
-        pCompound.putString("entity", BuiltInRegistries.ENTITY_TYPE.getKey(this.getEntity()).toString());
+        output.putString("entity", BuiltInRegistries.ENTITY_TYPE.getKey(this.getEntity()).toString());
 
-        this.getPlayer().ifPresent(player -> pCompound.put("player", ExtraCodecs.GAME_PROFILE.encode(player,
-                this.registryAccess().createSerializationContext(NbtOps.INSTANCE), new CompoundTag()).getOrThrow()));
+        this.getPlayer().ifPresent(player -> output.store("player", ExtraCodecs.AUTHLIB_GAME_PROFILE, player));
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
 
-        this.fingers = pCompound.getInt("fingers");
-        this.vessel = pCompound.getBoolean("vessel");
+        this.fingers = input.getIntOr("fingers", 0);
+        this.vessel = input.getBooleanOr("vessel", false);
 
-        if (pCompound.contains("original")) {
-            this.original = GameType.values()[pCompound.getInt("original")];
-        }
+        input.getInt("original").ifPresent(id -> this.original = GameType.values()[id]);
 
-        this.entityData.set(DATA_ENTITY, pCompound.getString("entity"));
+        this.entityData.set(DATA_ENTITY, input.getStringOr("entity", ""));
 
-        if (pCompound.contains("player")) {
-            this.setPlayer(ExtraCodecs.GAME_PROFILE.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE),
-                    pCompound.getCompound("player")).getOrThrow());
-        }
+        input.read("player", ExtraCodecs.AUTHLIB_GAME_PROFILE).ifPresent(this::setPlayer);
     }
 
     @Nullable
@@ -324,7 +323,7 @@ public class SukunaEntity extends SorcererEntity {
         if (owner == null) return;
 
         if (owner instanceof ServerPlayer player) {
-            player.setGameMode(this.original == null ? player.server.getDefaultGameType() : this.original);
+            player.setGameMode(this.original == null ? player.level().getServer().getDefaultGameType() : this.original);
         }
 
         IJujutsuCapability srcCap = this.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -350,7 +349,9 @@ public class SukunaEntity extends SorcererEntity {
         LivingEntity owner = this.getOwner();
 
         if (owner != null) {
-            owner.kill();
+            if (owner.level() instanceof ServerLevel serverLevel) {
+                owner.kill(serverLevel);
+            }
         }
 
         if (!(this instanceof HeianSukunaEntity)) {

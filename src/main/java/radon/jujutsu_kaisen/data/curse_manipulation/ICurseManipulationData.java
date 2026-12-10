@@ -1,16 +1,15 @@
 package radon.jujutsu_kaisen.data.curse_manipulation;
 
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 
 import java.util.List;
 import java.util.Set;
 
-public interface ICurseManipulationData extends INBTSerializable<CompoundTag> {
+public interface ICurseManipulationData extends AttachmentData {
     void tick();
 
     void absorb(CursedTechnique technique);

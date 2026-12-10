@@ -1,6 +1,12 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import radon.jujutsu_kaisen.entity.JJKEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -22,15 +28,16 @@ import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.sound.JJKSounds;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-public class WheelEntity extends Entity implements GeoEntity {
+public class WheelEntity extends JJKEntity implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_SPIN = SynchedEntityData.defineId(WheelEntity.class, EntityDataSerializers.INT);
 
     private static final RawAnimation SPIN = RawAnimation.begin().thenPlay("misc.spin");
@@ -100,7 +107,7 @@ public class WheelEntity extends Entity implements GeoEntity {
     public void tick() {
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && owner != null) {
+        if (!this.level().isClientSide() && owner != null) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;
@@ -113,12 +120,12 @@ public class WheelEntity extends Entity implements GeoEntity {
             }
         }
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive() || !this.isPassenger())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive() || !this.isPassenger())) {
             this.discard();
         } else {
             super.tick();
 
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 int spin = this.getSpin();
 
                 if (spin > 0) {
@@ -134,19 +141,17 @@ public class WheelEntity extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("owner")) {
-            this.ownerUUID = pCompound.getUUID("owner");
-        }
-        this.setSpin(pCompound.getInt("spin"));
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.setSpin(input.getIntOr("spin", 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.ownerUUID != null) {
-            pCompound.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pCompound.putInt("spin", this.getSpin());
+        output.putInt("spin", this.getSpin());
     }
 
     @Override
@@ -168,19 +173,18 @@ public class WheelEntity extends Entity implements GeoEntity {
         }
     }
 
-    private PlayState spinPredicate(AnimationState<WheelEntity> animationState) {
+    private PlayState spinPredicate(AnimationTest<WheelEntity> animationState) {
         int spin = this.getSpin();
 
         if (spin > 0) {
             return animationState.setAndContinue(SPIN);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Spin", this::spinPredicate));
+        controllerRegistrar.add(new AnimationController<>("Spin", this::spinPredicate));
     }
 
     @Override

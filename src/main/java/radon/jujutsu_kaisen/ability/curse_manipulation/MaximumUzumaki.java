@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.curse_manipulation;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -35,7 +36,7 @@ public class MaximumUzumaki extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         MaximumUzumakiProjectile uzumaki = new MaximumUzumakiProjectile(owner);
         owner.level().addFreshEntity(uzumaki);
@@ -43,7 +44,7 @@ public class MaximumUzumaki extends Ability {
 
     @Override
     public boolean isValid(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return false;

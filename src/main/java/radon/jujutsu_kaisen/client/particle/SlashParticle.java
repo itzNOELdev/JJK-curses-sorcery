@@ -5,17 +5,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -24,10 +23,11 @@ import org.joml.Matrix4f;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
-public class SlashParticle extends TextureSheetParticle {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/dismantle.png");
+public class SlashParticle extends GeometryParticle {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/dismantle.png");
     private final int entityId;
     private float roll;
+    private float quadSize;
     @Nullable
     private Entity entity;
     @Nullable
@@ -69,56 +69,50 @@ public class SlashParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(@NotNull VertexConsumer pBuffer, @NotNull Camera pRenderInfo, float pPartialTicks) {
-        if (this.offset == null) return;
-
-        Minecraft mc = Minecraft.getInstance();
+    protected @Nullable ParticleGroupRenderState extract(Camera camera, float partialTick) {
+        if (this.offset == null) return null;
 
         PoseStack poseStack = new PoseStack();
 
-        Vec3 cam = pRenderInfo.getPosition();
+        Vec3 cam = camera.position();
         poseStack.translate(this.offset.x - cam.x, this.offset.y - cam.y, this.offset.z - cam.z);
 
-        poseStack.mulPose(Axis.YN.rotationDegrees(pRenderInfo.getYRot()));
-        poseStack.mulPose(Axis.XP.rotationDegrees(pRenderInfo.getXRot() - 90.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees(this.roll));
+        poseStack.rotate(Axis.YN.rotationDegrees(camera.yRot()));
+        poseStack.rotate(Axis.XP.rotationDegrees(camera.xRot() - 90.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(this.roll));
 
         poseStack.scale(1.0F, 1.0F, 0.2F);
 
-        RenderType type = RenderType.entityTranslucent(TEXTURE);
+        float halfWidth = this.quadSize / 2.0F;
+        return (collector, cameraState) -> collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEXTURE),
+                (pose, vertices) -> draw(pose.pose(), vertices, halfWidth));
+    }
 
-        VertexConsumer consumer = mc.renderBuffers().bufferSource().getBuffer(type);
-        Matrix4f matrix4f = poseStack.last().pose();
-
-        consumer.addVertex(matrix4f, -this.quadSize / 2.0F, 0.0F, -1.0F)
+    private static void draw(Matrix4f matrix4f, VertexConsumer consumer, float halfWidth) {
+        consumer.addVertex(matrix4f, -halfWidth, 0.0F, -1.0F)
                 .setColor(1.0F, 1.0F, 1.0F, 1.0F)
                 .setUv(0.0F, 0.0F)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_SKY)
+                .setLight(LightCoordsUtil.FULL_SKY)
                 .setNormal(0.0F, 1.0F, 0.0F);
-        consumer.addVertex(matrix4f, -this.quadSize / 2.0F, 0.0F, 1.0F)
+        consumer.addVertex(matrix4f, -halfWidth, 0.0F, 1.0F)
                 .setColor(1.0F, 1.0F, 1.0F, 1.0F)
                 .setUv(0.0F, 1.0F)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_SKY)
+                .setLight(LightCoordsUtil.FULL_SKY)
                 .setNormal(0.0F, 1.0F, 0.0F);
-        consumer.addVertex(matrix4f, this.quadSize / 2.0F, 0.0F, 1.0F)
+        consumer.addVertex(matrix4f, halfWidth, 0.0F, 1.0F)
                 .setColor(1.0F, 1.0F, 1.0F, 1.0F)
                 .setUv(1.0F, 1.0F)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_SKY)
+                .setLight(LightCoordsUtil.FULL_SKY)
                 .setNormal(0.0F, 1.0F, 0.0F);
-        consumer.addVertex(matrix4f, this.quadSize / 2.0F, 0.0F, -1.0F)
+        consumer.addVertex(matrix4f, halfWidth, 0.0F, -1.0F)
                 .setColor(1.0F, 1.0F, 1.0F, 1.0F)
                 .setUv(1.0F, 0.0F)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_SKY)
+                .setLight(LightCoordsUtil.FULL_SKY)
                 .setNormal(0.0F, 1.0F, 0.0F);
-    }
-
-    @Override
-    public @NotNull ParticleRenderType getRenderType() {
-        return JJKParticleRenderTypes.CUSTOM;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -127,7 +121,7 @@ public class SlashParticle extends TextureSheetParticle {
 
         @Override
         public SlashParticle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel level, double x, double y, double z,
-                                            double xSpeed, double ySpeed, double zSpeed) {
+                                            double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new SlashParticle(level, x, y, z, (int) xSpeed);
         }
     }

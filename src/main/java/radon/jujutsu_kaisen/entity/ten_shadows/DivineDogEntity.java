@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,8 +23,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
 import radon.jujutsu_kaisen.util.RotationUtil;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public abstract class DivineDogEntity extends TenShadowsSummon implements PlayerRideable {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(DivineDogEntity.class, EntityDataSerializers.INT);
@@ -45,7 +50,7 @@ public abstract class DivineDogEntity extends TenShadowsSummon implements Player
         Vec3 pos = ritual ? owner.position() : owner.position()
                 .subtract(direction.multiply(this.getBbWidth(), 0.0D, this.getBbWidth()))
                 .add(direction.yRot(90.0F).scale(this.getVariant() == Variant.WHITE ? -0.45D : 0.45D));
-        this.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+        this.snapTo(pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
 
         this.yHeadRot = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
@@ -59,8 +64,8 @@ public abstract class DivineDogEntity extends TenShadowsSummon implements Player
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource pSource, float pAmount) {
-        return this.getRitual() == 0 && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel level, @NotNull DamageSource pSource, float pAmount) {
+        return this.getRitual() == 0 && super.hurtServer(level, pSource, pAmount);
     }
 
     @Override
@@ -164,22 +169,22 @@ public abstract class DivineDogEntity extends TenShadowsSummon implements Player
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("variant", this.entityData.get(DATA_VARIANT));
-        pCompound.putInt("ritual", this.getRitual());
+        output.putInt("variant", this.entityData.get(DATA_VARIANT));
+        output.putInt("ritual", this.getRitual());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATA_VARIANT, pCompound.getInt("variant"));
-        this.entityData.set(DATA_RITUAL, pCompound.getInt("ritual"));
+        this.entityData.set(DATA_VARIANT, input.getIntOr("variant", 0));
+        this.entityData.set(DATA_RITUAL, input.getIntOr("ritual", 0));
     }
 
-    private PlayState walkRunIdlePredicate(AnimationState<DivineDogEntity> animationState) {
+    private PlayState walkRunIdlePredicate(AnimationTest<DivineDogEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(this.isSprinting() ? RUN : WALK);
         } else {
@@ -187,18 +192,17 @@ public abstract class DivineDogEntity extends TenShadowsSummon implements Player
         }
     }
 
-    private PlayState howlPredicate(AnimationState<DivineDogEntity> animationState) {
+    private PlayState howlPredicate(AnimationTest<DivineDogEntity> animationState) {
         if (this.getRitual() > 0) {
             return animationState.setAndContinue(HOWL);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Walk/Run/Idle", this::walkRunIdlePredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Howl", this::howlPredicate));
+        controllerRegistrar.add(new AnimationController<>("Walk/Run/Idle", this::walkRunIdlePredicate));
+        controllerRegistrar.add(new AnimationController<>("Howl", this::howlPredicate));
     }
 
     public Variant getVariant() {

@@ -1,5 +1,9 @@
 package radon.jujutsu_kaisen.entity.domain;
 
+import radon.jujutsu_kaisen.entity.JJKEntity;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 
 import net.minecraft.nbt.CompoundTag;
@@ -13,14 +17,14 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.entity.domain.DomainExpansionEntity;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-public class DomainExpansionCenterEntity extends Entity implements GeoEntity {
+public class DomainExpansionCenterEntity extends JJKEntity implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(DomainExpansionCenterEntity.class, EntityDataSerializers.INT);
 
     @Nullable
@@ -46,7 +50,7 @@ public class DomainExpansionCenterEntity extends Entity implements GeoEntity {
 
         DomainExpansionEntity domain = this.getDomain();
 
-        if (!this.level().isClientSide && (domain == null || domain.isRemoved())) {
+        if (!this.level().isClientSide() && (domain == null || domain.isRemoved())) {
             this.discard();
         } else {
             super.tick();
@@ -86,19 +90,17 @@ public class DomainExpansionCenterEntity extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
         if (this.domainUUID != null) {
-            pCompound.putUUID("domain", this.domainUUID);
+            output.store("domain", UUIDUtil.CODEC, this.domainUUID);
         }
-        pCompound.putInt("time", this.getTime());
+        output.putInt("time", this.getTime());
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        if (pCompound.hasUUID("domain")) {
-            this.domainUUID = pCompound.getUUID("domain");
-        }
-        this.setTime(pCompound.getInt("time"));
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        input.read("domain", UUIDUtil.CODEC).ifPresent(id -> this.domainUUID = id);
+        this.setTime(input.getIntOr("time", 0));
     }
 
     @Override

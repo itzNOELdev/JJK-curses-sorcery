@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.ten_shadows.ability;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -46,7 +47,7 @@ public class PiercingWater extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         PiercingWaterEntity piercing = new PiercingWaterEntity(owner, this.getOutput(owner));
         owner.level().addFreshEntity(piercing);

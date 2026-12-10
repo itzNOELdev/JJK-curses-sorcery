@@ -1,6 +1,5 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "builtin/entity",
   "texture_size": [
     64,
     64
@@ -47,5 +46,8 @@
         0.44
       ]
     }
+  },
+  "textures": {
+    "particle": "jujutsu_kaisen:item/split_soul_katana"
   }
 }

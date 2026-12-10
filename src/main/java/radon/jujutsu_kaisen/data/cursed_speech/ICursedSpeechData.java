@@ -1,10 +1,9 @@
 package radon.jujutsu_kaisen.data.cursed_speech;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 
-public interface ICursedSpeechData extends INBTSerializable<CompoundTag> {
+public interface ICursedSpeechData extends AttachmentData {
     void tick();
 
     void hurtThroat(int cooldown);

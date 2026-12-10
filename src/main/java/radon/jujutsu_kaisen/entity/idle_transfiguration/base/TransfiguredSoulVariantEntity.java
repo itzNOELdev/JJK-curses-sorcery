@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.idle_transfiguration.base;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -50,16 +52,16 @@ public abstract class TransfiguredSoulVariantEntity extends TransfiguredSoulEnti
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("variant", this.getVariant().ordinal());
+        output.putInt("variant", this.getVariant().ordinal());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setVariant(Variant.values()[pCompound.getInt("variant")]);
+        this.setVariant(Variant.values()[input.getIntOr("variant", 0)]);
     }
 }

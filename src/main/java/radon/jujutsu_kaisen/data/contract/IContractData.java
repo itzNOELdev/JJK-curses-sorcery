@@ -1,14 +1,13 @@
 package radon.jujutsu_kaisen.data.contract;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import radon.jujutsu_kaisen.data.AttachmentData;
 import radon.jujutsu_kaisen.binding_vow.BindingVow;
 import radon.jujutsu_kaisen.pact.Pact;
 
 import java.util.UUID;
 
-public interface IContractData extends INBTSerializable<CompoundTag> {
+public interface IContractData extends AttachmentData {
     void tick();
 
     void createPact(UUID recipient, Pact pact);

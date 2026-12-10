@@ -5,7 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.menu.BountyMenu;
 import radon.jujutsu_kaisen.util.SorcererUtil;
 
 public record RequestBountyCostC2SPacket(String name) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<RequestBountyCostC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "request_bounty_cost_serverbound"));
+    public static final CustomPacketPayload.Type<RequestBountyCostC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "request_bounty_cost_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, RequestBountyCostC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             RequestBountyCostC2SPacket::name,
@@ -30,7 +30,7 @@ public record RequestBountyCostC2SPacket(String name) implements CustomPacketPay
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sender)) return;
 
-            ServerPlayer target = sender.server.getPlayerList().getPlayerByName(String.valueOf(this.name));
+            ServerPlayer target = sender.level().getServer().getPlayerList().getPlayerByName(String.valueOf(this.name));
 
             if (target == null) return;
 

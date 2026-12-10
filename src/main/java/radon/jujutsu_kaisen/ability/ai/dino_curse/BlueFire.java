@@ -121,7 +121,7 @@ public class BlueFire extends Ability implements IChanneled, IDurationable {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         Vec3 spawn = calculateSpawnPos(owner);
 
@@ -150,7 +150,7 @@ public class BlueFire extends Ability implements IChanneled, IDurationable {
         List<Entity> entities = this.checkCollisions(owner, spawn, end, collision);
 
         for (Entity entity : entities) {
-            if (!entity.hurt(JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
+            if (!EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
 
             entity.setRemainingFireTicks(5 * 20);
         }
@@ -174,12 +174,12 @@ public class BlueFire extends Ability implements IChanneled, IDurationable {
 
                     if (distance > radius) continue;
 
-                    if (!state.isSolidRender(owner.level(), pos)) {
+                    if (!state.isSolidRender()) {
                         owner.level().destroyBlock(pos, false);
                     }
 
                     if (HelperMethods.RANDOM.nextInt(3) == 0 && owner.level().getBlockState(pos).isAir() &&
-                            owner.level().getBlockState(pos.below()).isSolidRender(owner.level(), pos.below())) {
+                            owner.level().getBlockState(pos.below()).isSolidRender()) {
                         owner.level().setBlockAndUpdate(pos, BaseFireBlock.getState(owner.level(), pos));
                     }
                 }

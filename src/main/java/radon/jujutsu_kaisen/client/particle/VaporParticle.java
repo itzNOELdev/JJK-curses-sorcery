@@ -2,18 +2,19 @@ package radon.jujutsu_kaisen.client.particle;
 
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.*;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import radon.jujutsu_kaisen.particle.VaporParticleOptions;
 
-public class VaporParticle extends TextureSheetParticle {
+public class VaporParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
     private final boolean glow;
     private final float opacity;
 
     protected VaporParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, VaporParticleOptions options, SpriteSet pSprites) {
-        super(pLevel, pX, pY, pZ);
+        super(pLevel, pX, pY, pZ, pSprites.first());
 
         this.xd = pXSpeed;
         this.yd = pYSpeed;
@@ -49,7 +50,7 @@ public class VaporParticle extends TextureSheetParticle {
     }
 
     @Override
-    public @NotNull ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return this.glow ? JJKParticleRenderTypes.GLOW : JJKParticleRenderTypes.TRANSLUCENT;
     }
 
@@ -61,7 +62,7 @@ public class VaporParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(@NotNull VaporParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
-                                       double pXSpeed, double pYSpeed, double pZSpeed) {
+                                       double pXSpeed, double pYSpeed, double pZSpeed, RandomSource random) {
             return new VaporParticle(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, pType, this.sprites);
         }
     }

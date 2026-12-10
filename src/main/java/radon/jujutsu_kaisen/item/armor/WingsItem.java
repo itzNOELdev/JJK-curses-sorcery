@@ -1,38 +1,54 @@
 package radon.jujutsu_kaisen.item.armor;
 
 
-import net.minecraft.core.Holder;
+import radon.jujutsu_kaisen.client.render.item.armor.WingsRenderer;
+import radon.jujutsu_kaisen.client.JJKClientExtensions;
+import java.util.function.Consumer;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.google.common.reflect.TypeToken;
+import com.geckolib.util.GeckoLibUtil;
 
 
-public class WingsItem extends ArmorItem implements GeoItem {
+public class WingsItem extends Item implements GeoItem {
+    public static final DataTicket<RawAnimation> FLIGHT_ANIMATION = DataTicket.create("jjk_wings_flight", new TypeToken<>() {});
+
     private static final RawAnimation FLY_VERTICAL = RawAnimation.begin().thenLoop("move.fly_vertical");
     private static final RawAnimation FLY_HORIZONTAL = RawAnimation.begin().thenLoop("move.fly_horizontal");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public WingsItem(Holder<ArmorMaterial> pMaterial, Type pType, Properties pProperties) {
-        super(pMaterial, pType, pProperties);
+    public WingsItem(Properties pProperties) {
+        super(pProperties);
     }
 
-    private PlayState flyPredicate(AnimationState<WingsItem> animationState) {
-        if (animationState.getData(DataTickets.ENTITY) instanceof LivingEntity entity && !entity.onGround()) {
-            return animationState.setAndContinue(new Vec3(entity.xxa, 0.0D, entity.zza).lengthSqr() > 1.0E-7D ? FLY_HORIZONTAL : FLY_VERTICAL);
-        }
-        return PlayState.STOP;
+    public static RawAnimation flightAnimation(LivingEntity entity) {
+        if (entity.onGround()) return null;
+        return new Vec3(entity.xxa, 0.0D, entity.zza).lengthSqr() > 1.0E-7D ? FLY_HORIZONTAL : FLY_VERTICAL;
+    }
+
+    private PlayState flyPredicate(AnimationTest<WingsItem> animationState) {
+        RawAnimation animation = animationState.getData(FLIGHT_ANIMATION);
+        return animation == null ? PlayState.STOP : animationState.setAndContinue(animation);
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(JJKClientExtensions.armorRenderer(WingsRenderer::new, "wings"));
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, 20, this::flyPredicate));
+        controllerRegistrar.add(new AnimationController<>("Default", 20, this::flyPredicate));
     }
 
     @Override

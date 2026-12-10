@@ -21,6 +21,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.effect.registry.JJKEffects;
 import radon.jujutsu_kaisen.entity.idle_transfiguration.base.TransfiguredSoulEntity;
 import radon.jujutsu_kaisen.util.DamageUtil;
+import radon.jujutsu_kaisen.util.EntityUtil;
 
 public class SoulDecimation extends Ability implements IToggled, IAttack {
     @Override
@@ -83,7 +84,7 @@ public class SoulDecimation extends Ability implements IToggled, IAttack {
 
     @Override
     public boolean attack(DamageSource source, LivingEntity owner, LivingEntity target) {
-        if (owner.level().isClientSide) return false;
+        if (owner.level().isClientSide()) return false;
         if (!DamageUtil.isMelee(source)) return false;
         if (!owner.getMainHandItem().isEmpty()) return false;
 
@@ -112,7 +113,7 @@ public class SoulDecimation extends Ability implements IToggled, IAttack {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             MobEffectInstance existing = victim.getEffect(JJKEffects.TRANSFIGURED_SOUL);
 
@@ -126,7 +127,7 @@ public class SoulDecimation extends Ability implements IToggled, IAttack {
             int required = Math.round((victimStrength / attackerStrength) * 2);
 
             if (victim instanceof TransfiguredSoulEntity || amplifier >= required) {
-                victim.hurt(JJKDamageSources.soulAttack(attacker), victim.getMaxHealth());
+                EntityUtil.hurt(victim, JJKDamageSources.soulAttack(attacker), victim.getMaxHealth());
             }
         }
     }

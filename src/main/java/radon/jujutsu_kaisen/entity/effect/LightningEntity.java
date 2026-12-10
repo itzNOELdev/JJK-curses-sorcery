@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.effect;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -32,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class LightningEntity extends JujutsuProjectile {
+public class LightningEntity extends JujutsuProjectile implements IUnculledEntity {
     public static final float SCALE = 1.0F;
     public static final double RANGE = 20;
     private static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(LightningEntity.class, EntityDataSerializers.FLOAT);
@@ -47,7 +48,6 @@ public class LightningEntity extends JujutsuProjectile {
     public LightningEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
         this.life = 4;
     }
 
@@ -99,11 +99,11 @@ public class LightningEntity extends JujutsuProjectile {
                 List<Entity> entities = this.checkCollisions(new Vec3(this.getX(), this.getY(), this.getZ()),
                         new Vec3(this.endPosX, this.endPosY, this.endPosZ));
 
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     for (Entity entity : entities) {
                         this.playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 2.0F, 0.5F + this.random.nextFloat() * 0.2F);
 
-                        entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.LIGHTNING.get()),
+                        EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, JJKAbilities.LIGHTNING.get()),
                                 this.getDamage() * this.getPower());
                     }
 

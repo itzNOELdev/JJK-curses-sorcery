@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.data.sorcerer;
 
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.entity.Entity;
@@ -13,12 +14,12 @@ public class SummonData {
 
     public SummonData(Entity entity) {
         this.identifier = entity.getUUID();
-        this.chunkPos = entity.chunkPosition().toLong();
+        this.chunkPos = entity.chunkPosition().pack();
     }
 
     public SummonData(CompoundTag nbt) {
-        this.identifier = nbt.getUUID("identifier");
-        this.chunkPos = nbt.getLong("chunk_pos");
+        this.identifier = nbt.read("identifier", UUIDUtil.CODEC).orElseThrow();
+        this.chunkPos = nbt.getLongOr("chunk_pos", 0L);
     }
 
     public UUID getIdentifier() {
@@ -35,7 +36,7 @@ public class SummonData {
 
     public CompoundTag serializeNBT() {
         CompoundTag nbt = new CompoundTag();
-        nbt.putUUID("identifier", this.identifier);
+        nbt.store("identifier", UUIDUtil.CODEC, this.identifier);
         nbt.putLong("chunk_pos", this.chunkPos);
         return nbt;
     }

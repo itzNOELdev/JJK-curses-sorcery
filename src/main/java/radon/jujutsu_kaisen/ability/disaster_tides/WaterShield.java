@@ -54,7 +54,7 @@ public class WaterShield extends Ability implements IChanneled, IDurationable {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         for (double phi = 0.0D; phi < Math.PI * 2; phi += X_STEP) {
             for (int i = 0; i < RADIUS; i++) {
@@ -82,7 +82,7 @@ public class WaterShield extends Ability implements IChanneled, IDurationable {
 
         for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, bounds)) {
             entity.setDeltaMovement(entity.position().subtract(owner.position()).normalize());
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
 
@@ -93,14 +93,14 @@ public class WaterShield extends Ability implements IChanneled, IDurationable {
 
     @Override
     public void onStop(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION, owner.getX(), owner.getY(), owner.getZ(), 0, 1.0D, 0.0D, 0.0D, 1.0D);
             ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION_EMITTER, owner.getX(), owner.getY(), owner.getZ(), 0, 1.0D, 0.0D, 0.0D, 1.0D);
             owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS,
                     4.0F, (1.0F + (HelperMethods.RANDOM.nextFloat() - HelperMethods.RANDOM.nextFloat()) * 0.2F) * 0.7F);
 
             for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, AABB.ofSize(owner.position(), RADIUS * 2, RADIUS * 2, RADIUS * 2))) {
-                entity.hurt(JJKDamageSources.jujutsuAttack(owner, JJKAbilities.WATER_SHIELD.get()), DAMAGE * this.getOutput(owner));
+                EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, JJKAbilities.WATER_SHIELD.get()), DAMAGE * this.getOutput(owner));
             }
         }
     }

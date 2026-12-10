@@ -16,8 +16,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
@@ -100,14 +103,20 @@ public class ClientAbilityHandler {
 
     @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID, value = Dist.CLIENT)
     public static class ForgeEvents {
-        // TODO: Move to client visuals
+        private static final ContextKey<Boolean> HIDDEN = new ContextKey<>(
+                Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "hidden_heavenly_restriction"));
+
         @SubscribeEvent
-        public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
+        public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?, ?> event) {
+            if (Boolean.TRUE.equals(event.getRenderState().getRenderData(HIDDEN))) {
+                event.setCanceled(true);
+            }
+        }
+
+        public static void extractVisibility(LivingEntity target, LivingEntityRenderState state) {
             Minecraft mc = Minecraft.getInstance();
 
             if (mc.player == null) return;
-
-            LivingEntity target = event.getEntity();
 
             ClientVisualHandler.ClientData client = ClientVisualHandler.get(target);
 
@@ -140,7 +149,7 @@ public class ClientAbilityHandler {
                 }
 
                 if (angle > threshold) {
-                    event.setCanceled(true);
+                    state.setRenderData(HIDDEN, true);
                 }
             }
         }
@@ -170,12 +179,12 @@ public class ClientAbilityHandler {
 
                 if (isHeld) {
                     if (!isChanneling) {
-                        PacketDistributor.sendToServer(new TriggerAbilityC2SPacket(channeled));
+                        ClientPacketDistributor.sendToServer(new TriggerAbilityC2SPacket(channeled));
                     }
                     isChanneling = true;
                 } else if (isChanneling) {
                     AbilityHandler.untrigger(mc.player, channeled);
-                    PacketDistributor.sendToServer(new UntriggerAbilityC2SPacket(channeled));
+                    ClientPacketDistributor.sendToServer(new UntriggerAbilityC2SPacket(channeled));
 
                     channel(null, null);
                 }
@@ -184,12 +193,12 @@ public class ClientAbilityHandler {
             if (mc.player.getVehicle() instanceof IRightClickInputListener listener) {
                 if (!isRightDown && mc.mouseHandler.isRightPressed()) {
                     listener.setDown(true);
-                    PacketDistributor.sendToServer(new RightClickInputListenerC2SPacket(true));
+                    ClientPacketDistributor.sendToServer(new RightClickInputListenerC2SPacket(true));
 
                     isRightDown = true;
                 } else if (isRightDown && !mc.mouseHandler.isRightPressed()) {
                     listener.setDown(false);
-                    PacketDistributor.sendToServer(new RightClickInputListenerC2SPacket(false));
+                    ClientPacketDistributor.sendToServer(new RightClickInputListenerC2SPacket(false));
 
                     isRightDown = false;
                 }
@@ -202,21 +211,21 @@ public class ClientAbilityHandler {
             ISorcererData data = cap.getSorcererData();
 
             if (JJKKeys.OPEN_JUJUTSU_MENU.consumeClick()) {
-                mc.setScreen(new JujutsuScreen());
+                mc.gui.setScreen(new JujutsuScreen());
             }
 
             if (JJKKeys.SHOW_ABILITY_MENU.consumeClick()) {
-                mc.setScreen(new AbilityScreen());
+                mc.gui.setScreen(new AbilityScreen());
             }
 
             if (JJKKeys.SHOW_DOMAIN_MENU.consumeClick()) {
-                mc.setScreen(new DomainScreen());
+                mc.gui.setScreen(new DomainScreen());
             }
 
             switch (ConfigHolder.CLIENT.meleeMenuType.get()) {
                 case TOGGLE -> {
                     if (JJKKeys.ACTIVATE_MELEE_MENU.consumeClick()) {
-                        mc.setScreen(new MeleeScreen());
+                        mc.gui.setScreen(new MeleeScreen());
                     }
                 }
                 case SCROLL -> {
@@ -230,12 +239,12 @@ public class ClientAbilityHandler {
             }
 
             if (JJKKeys.INCREASE_OUTPUT.consumeClick()) {
-                PacketDistributor.sendToServer(new ChangeOutputC2SPacket(ChangeOutputC2SPacket.INCREASE));
+                ClientPacketDistributor.sendToServer(new ChangeOutputC2SPacket(ChangeOutputC2SPacket.INCREASE));
                 data.increaseOutput();
             }
 
             if (JJKKeys.DECREASE_OUTPUT.consumeClick()) {
-                PacketDistributor.sendToServer(new ChangeOutputC2SPacket(ChangeOutputC2SPacket.DECREASE));
+                ClientPacketDistributor.sendToServer(new ChangeOutputC2SPacket(ChangeOutputC2SPacket.DECREASE));
                 data.decreaseOutput();
             }
 
@@ -248,7 +257,7 @@ public class ClientAbilityHandler {
                             channel(ability, JJKKeys.ACTIVATE_ABILITY);
                         }
                     } else if (JJKKeys.ACTIVATE_ABILITY.consumeClick()){
-                        PacketDistributor.sendToServer(new TriggerAbilityC2SPacket(ability));
+                        ClientPacketDistributor.sendToServer(new TriggerAbilityC2SPacket(ability));
                     }
                 }
             }
@@ -273,7 +282,7 @@ public class ClientAbilityHandler {
             }
 
             if (JJKKeys.DASH.consumeClick()) {
-                PacketDistributor.sendToServer(new TriggerAbilityC2SPacket(JJKAbilities.DASH.get()));
+                ClientPacketDistributor.sendToServer(new TriggerAbilityC2SPacket(JJKAbilities.DASH.get()));
             }
         }
 
@@ -291,13 +300,13 @@ public class ClientAbilityHandler {
 
             if (event.getAction() == InputConstants.PRESS && event.getButton() == InputConstants.MOUSE_BUTTON_RIGHT) {
                 if (RotationUtil.getLookAtHit(mc.player, 64.0D, target -> target instanceof NyoiStaffEntity) instanceof EntityHitResult hit) {
-                    PacketDistributor.sendToServer(new NyoiStaffSummonLightningC2SPacket(hit.getEntity().getUUID()));
+                    ClientPacketDistributor.sendToServer(new NyoiStaffSummonLightningC2SPacket(hit.getEntity().getUUID()));
                 } else {
                     for (Ability ability : data.getToggled()) {
                         if (!(ability instanceof ITransformation transformation)) continue;
 
                         transformation.onRightClick(mc.player);
-                        PacketDistributor.sendToServer(new TransformationRightClickC2SPacket(ability));
+                        ClientPacketDistributor.sendToServer(new TransformationRightClickC2SPacket(ability));
                     }
                 }
             }

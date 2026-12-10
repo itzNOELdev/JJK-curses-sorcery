@@ -14,6 +14,7 @@ import radon.jujutsu_kaisen.entity.projectile.FishShikigamiProjectile;
 import radon.jujutsu_kaisen.entity.projectile.PiranhaShikigamiProjectile;
 import radon.jujutsu_kaisen.entity.projectile.SharkShikigamiProjectile;
 import radon.jujutsu_kaisen.util.HelperMethods;
+import radon.jujutsu_kaisen.util.EntityUtil;
 
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class HorizonOfTheCaptivatingSkandha extends DomainExpansion implements I
         if (instant || owner.level().getGameTime() % 20 == 0) {
             float power = this.getOutput(owner) * (instant ? 0.5F : 1.0F);
 
-            entity.hurt(JJKDamageSources.indirectJujutsuAttack(domain, owner, this),
+            EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(domain, owner, this),
                     DAMAGE * power);
 
             if (owner.hasLineOfSight(entity)) {

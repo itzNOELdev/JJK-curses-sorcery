@@ -1,9 +1,11 @@
 package radon.jujutsu_kaisen.client.particle;
 
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.*;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +17,7 @@ import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 
-public class ProjectionParticle extends TextureSheetParticle {
+public class ProjectionParticle extends GeometryParticle {
     private final int entityId;
 
     private final float yaw;
@@ -43,7 +45,6 @@ public class ProjectionParticle extends TextureSheetParticle {
 
             this.renderer = new FakeEntityRenderer(this.entity);
             this.renderer.setFullRotation(this.yaw, 0.0F);
-            this.renderer.setAlpha(0.25F);
         } else {
             IJujutsuCapability cap = this.entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -58,15 +59,13 @@ public class ProjectionParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(@NotNull VertexConsumer pBuffer, @NotNull Camera pRenderInfo, float pPartialTicks) {
-        if (this.renderer == null) return;
-
-        this.renderer.render(this.getPos(), pPartialTicks);
-    }
-
-    @Override
-    public @NotNull ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
+    protected ParticleGroupRenderState extract(Camera camera, float partialTick) {
+        if (this.renderer == null) return null;
+        var snapshot = this.renderer.extract(partialTick);
+        var position = this.getPos();
+        float opacity = 0.25F;
+        return (collector, cameraState) -> snapshot.submitFaded(new PoseStack(), collector, cameraState,
+                position.x, position.y, position.z, opacity);
     }
 
     public static class Provider implements ParticleProvider<ProjectionParticleOptions> {
@@ -74,7 +73,7 @@ public class ProjectionParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(@NotNull ProjectionParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
-                                       double pXSpeed, double pYSpeed, double pZSpeed) {
+                                       double pXSpeed, double pYSpeed, double pZSpeed, RandomSource random) {
             return new ProjectionParticle(pLevel, pX, pY, pZ, pType);
         }
     }

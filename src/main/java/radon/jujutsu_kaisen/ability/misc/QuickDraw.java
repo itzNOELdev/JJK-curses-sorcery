@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.misc;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +15,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,7 +38,7 @@ import radon.jujutsu_kaisen.util.RotationUtil;
 
 public class QuickDraw extends Ability implements IToggled {
     private static void attack(LivingEntity owner, LivingEntity entity) {
-        if (entity.invulnerableTime > 0) return;
+        if (entity.getInvulnerableTime() > 0) return;
 
         owner.lookAt(EntityAnchorArgument.Anchor.EYES, entity.position().add(0.0D, entity.getBbHeight() / 2, 0.0D));
 
@@ -51,13 +52,13 @@ public class QuickDraw extends Ability implements IToggled {
             boolean last = i == Barrage.DURATION - 1;
 
             data.delayTickEvent(() -> {
-                owner.swing(InteractionHand.MAIN_HAND, true);
+                owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
                 Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
 
                 for (int j = 0; j < 4; j++) {
                     Vec3 pos = owner.getEyePosition().add(look.scale(owner.distanceTo(entity)));
-                    ((ServerLevel) owner.level()).sendParticles(owner.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof SwordItem ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD,
+                    ((ServerLevel) owner.level()).sendParticles(owner.getItemInHand(InteractionHand.MAIN_HAND).is(ItemTags.SWORDS) ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD,
                             pos.x + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
                             pos.y + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
                             pos.z + (HelperMethods.RANDOM.nextDouble() - 0.5D) * 2.5D,
@@ -77,12 +78,12 @@ public class QuickDraw extends Ability implements IToggled {
 
                 if (owner instanceof Player player) {
                     player.attack(entity);
-                } else {
-                    owner.doHurtTarget(entity);
+                } else if (owner.level() instanceof ServerLevel level) {
+                    owner.doHurtTarget(level, entity);
                 }
 
                 if (!last) {
-                    entity.invulnerableTime = 0;
+                    entity.setInvulnerableTime(0);
                 }
             }, i * 2);
         }
@@ -112,7 +113,7 @@ public class QuickDraw extends Ability implements IToggled {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         owner.addEffect(new MobEffectInstance(JJKEffects.STUN, 2, 0, false, false, false));
 
@@ -185,7 +186,7 @@ public class QuickDraw extends Ability implements IToggled {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability cap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -200,7 +201,7 @@ public class QuickDraw extends Ability implements IToggled {
 
             ItemStack stack = victim.getItemInHand(InteractionHand.MAIN_HAND);
 
-            if (!(stack.getItem() instanceof SwordItem)) return;
+            if (!(stack.is(ItemTags.SWORDS))) return;
 
             int amount = Math.round(event.getAmount());
             int remaining = stack.getMaxDamage() - stack.getDamageValue();
@@ -213,7 +214,7 @@ public class QuickDraw extends Ability implements IToggled {
 
             victim.lookAt(EntityAnchorArgument.Anchor.EYES, projectile.position().add(0.0D, projectile.getBbHeight() / 2, 0.0D));
 
-            victim.swing(InteractionHand.MAIN_HAND, true);
+            victim.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
             stack.hurtAndBreak(blocked, victim, EquipmentSlot.MAINHAND);
 
@@ -224,7 +225,7 @@ public class QuickDraw extends Ability implements IToggled {
         public static void onLivingHurt(JJKDamageEvent.BeforeArmor event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability cap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -239,7 +240,7 @@ public class QuickDraw extends Ability implements IToggled {
 
             ItemStack stack = victim.getItemInHand(InteractionHand.MAIN_HAND);
 
-            if (!(stack.getItem() instanceof SwordItem)) return;
+            if (!(stack.is(ItemTags.SWORDS))) return;
 
             int amount = Math.round(event.getAmount());
             int remaining = stack.getMaxDamage() - stack.getDamageValue();
@@ -248,7 +249,7 @@ public class QuickDraw extends Ability implements IToggled {
 
             victim.lookAt(EntityAnchorArgument.Anchor.EYES, projectile.position().add(0.0D, projectile.getBbHeight() / 2, 0.0D));
 
-            victim.swing(InteractionHand.MAIN_HAND, true);
+            victim.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
             stack.hurtAndBreak(blocked, victim, EquipmentSlot.MAINHAND);
 

@@ -6,10 +6,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.apache.commons.lang3.tuple.Pair;
 import org.joml.Matrix4f;
-import radon.jujutsu_kaisen.client.JJKRenderTypes;
 
 import java.util.*;
 
@@ -22,11 +22,10 @@ public class BoltRenderer {
     private final Map<Object, BoltOwnerData> boltOwners = new Object2ObjectOpenHashMap<>();
     private Timestamp refreshTimestamp = new Timestamp();
 
-    public void render(float partialTicks, PoseStack pose, MultiBufferSource buffer) {
-        if (this.minecraft.level == null) return;
+    public Snapshot extract(Object owner, float partialTicks) {
+        if (this.minecraft.level == null) return new Snapshot(List.of(), new Timestamp());
 
-        VertexConsumer consumer = buffer.getBuffer(JJKRenderTypes.lightning());
-        Matrix4f matrix4f = pose.last().pose();
+        List<BoltInstance> visible = new ArrayList<>();
         Timestamp timestamp = new Timestamp(this.minecraft.level.getGameTime(), partialTicks);
         boolean refresh = timestamp.isPassed(this.refreshTimestamp, (1.0F / REFRESH_TIME));
 
@@ -43,11 +42,21 @@ public class BoltRenderer {
             if (data.bolts.isEmpty() && data.lastBolt != null && data.lastBolt.getSpawnFunction().isConsecutive()) {
                 data.addBolt(new BoltInstance(data.lastBolt, timestamp), timestamp);
             }
-            data.bolts.forEach(bolt -> bolt.render(matrix4f, consumer, timestamp));
+            if (Objects.equals(entry.getKey(), owner)) visible.addAll(data.bolts);
 
             if (data.bolts.isEmpty() && timestamp.isPassed(data.lastUpdateTimestamp, MAX_OWNER_TRACK_TIME)) {
                 iter.remove();
             }
+        }
+        return new Snapshot(List.copyOf(visible), timestamp);
+    }
+
+    public record Snapshot(List<BoltInstance> bolts, Timestamp timestamp) {
+        public void submit(PoseStack pose, SubmitNodeCollector collector) {
+            if (this.bolts.isEmpty()) return;
+
+            collector.submitCustomGeometry(pose, RenderTypes.lightning(),
+                    (transformed, vertices) -> this.bolts.forEach(bolt -> bolt.render(transformed.pose(), vertices, this.timestamp)));
         }
     }
 

@@ -7,7 +7,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import radon.jujutsu_kaisen.event.JJKDamageEvent;
@@ -85,7 +85,7 @@ public class ImbuementHandler {
 
                 if (held.isEmpty()) return;
 
-                if (!(held.getItem() instanceof SwordItem)) return;
+                if (!(held.is(ItemTags.SWORDS))) return;
 
                 increaseImbuementAmount(held, ability, amount);
             }
@@ -105,7 +105,7 @@ public class ImbuementHandler {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             List<ItemStack> stacks = new ArrayList<>();
 

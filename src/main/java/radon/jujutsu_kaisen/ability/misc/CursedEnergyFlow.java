@@ -1,6 +1,6 @@
 package radon.jujutsu_kaisen.ability.misc;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +45,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
 
 public class CursedEnergyFlow extends Ability implements IToggled {
-    private static final ResourceLocation MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_flow/movement_speed");
+    private static final Identifier MOVEMENT_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_flow/movement_speed");
 
     private static final double SPEED = 0.02D;
     private static final double MAX_SPEED = 0.5D;
@@ -53,7 +53,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
     public static void attack(JJKDamageEvent.BeforeArmor event) {
         LivingEntity victim = event.getEntity();
 
-        if (victim.level().isClientSide) return;
+        if (victim.level().isClientSide()) return;
 
         DamageSource source = event.getSource();
 
@@ -96,16 +96,16 @@ public class CursedEnergyFlow extends Ability implements IToggled {
                 Vec3 look = RotationUtil.getTargetAdjustedLookAngle(attacker);
 
                 abilityData.delayTickEvent(() -> {
-                    victim.invulnerableTime = 0;
+                    victim.setInvulnerableTime(0);
 
                     Vec3 pos = victim.position().add(0.0D, victim.getBbHeight() / 2, 0.0D);
 
-                    if (victim.hurt(JJKDamageSources.jujutsuAttack(attacker, null), amount)) {
+                    if (EntityUtil.hurt(victim, JJKDamageSources.jujutsuAttack(attacker, null), amount)) {
                         ((ServerLevel) victim.level()).sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 0, 1.0D, 0.0D, 0.0D, 1.0D);
                         victim.level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.MASTER, 1.0F, 1.0F);
 
                         victim.setDeltaMovement(look.scale(1.0F + (sorcererData.getAbilityOutput() * 0.1F)));
-                        victim.hurtMarked = true;
+                        victim.syncVelocity = true;
                     }
                 }, 5);
             }
@@ -128,7 +128,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
     public static void shield(JJKDamageEvent.BeforeArmor event) {
         LivingEntity victim = event.getEntity();
 
-        if (victim.level().isClientSide) return;
+        if (victim.level().isClientSide()) return;
 
         DamageSource source = event.getSource();
 
@@ -155,7 +155,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
         if (DamageUtil.isMelee(source)) {
             if (sorcererData.getNature() == CursedEnergyNature.ROUGH) {
                 if (victim.getRandom().nextFloat() < 0.15F * 3) {
-                    attacker.hurt(JJKDamageSources.jujutsuAttack(victim, null), 1 + victim.getRandom().nextInt(4));
+                    EntityUtil.hurt(attacker, JJKDamageSources.jujutsuAttack(victim, null), 1 + victim.getRandom().nextInt(4));
                 }
             }
         }
@@ -194,7 +194,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
             owner.setOnGround(true);
         }
 
-        if (owner instanceof Player player) {
+        if (owner.level().isClientSide() && owner instanceof net.minecraft.client.entity.ClientAvatarEntity avatar) {
             float f;
 
             if (owner.onGround() && !owner.isDeadOrDying() && !owner.isSwimming()) {
@@ -202,7 +202,7 @@ public class CursedEnergyFlow extends Ability implements IToggled {
             } else {
                 f = 0.0F;
             }
-            player.bob += (f - player.bob) * 0.4F;
+            avatar.avatarState().updateBob(f);
         }
 
         if (!(owner.level() instanceof ServerLevel level)) return;

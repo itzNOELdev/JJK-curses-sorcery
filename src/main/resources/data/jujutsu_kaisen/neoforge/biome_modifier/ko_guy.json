@@ -6,8 +6,7 @@
     {
       "type": "jujutsu_kaisen:ko_guy",
       "weight": 50,
-      "minCount": 1,
-      "maxCount": 1
+      "count": 1
     }
   ]
 }

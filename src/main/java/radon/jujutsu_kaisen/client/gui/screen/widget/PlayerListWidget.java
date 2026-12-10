@@ -1,8 +1,9 @@
 package radon.jujutsu_kaisen.client.gui.screen.widget;
 
 
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.locale.Language;
@@ -34,14 +35,14 @@ public class PlayerListWidget extends JJKSelectionList<PlayerInfo, PlayerListWid
         }
 
         @Override
-        public void render(GuiGraphics pGuiGraphics, int pIndex, int pTop, int pLeft, int pWidth, int pHeight, int pMouseX, int pMouseY, boolean pHovering, float pPartialTick) {
-            pGuiGraphics.drawString(PlayerListWidget.this.minecraft.font, Language.getInstance().getVisualOrder(FormattedText
-                            .composite(PlayerListWidget.this.minecraft.font.substrByWidth(Component.literal(this.player.getProfile().getName()), PlayerListWidget.this.width))),
-                    pLeft + 3, pTop + 2, 0xFFFFFF, false);
+        public void extractContent(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, boolean pHovering, float pPartialTick) {
+            pGuiGraphics.text(PlayerListWidget.this.minecraft.font, Language.getInstance().getVisualOrder(FormattedText
+                            .composite(PlayerListWidget.this.minecraft.font.substrByWidth(Component.literal(this.player.getProfile().name()), PlayerListWidget.this.width))),
+                    getX() + 3, getY() + 2, 0xFFFFFFFF, false);
         }
 
         @Override
-        public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             PlayerListWidget.this.callback.setSelected(this);
             PlayerListWidget.this.setSelected(this);
             return false;
@@ -49,7 +50,7 @@ public class PlayerListWidget extends JJKSelectionList<PlayerInfo, PlayerListWid
 
         @Override
         public @NotNull Component getNarration() {
-            return Component.literal(this.player.getProfile().getName());
+            return Component.literal(this.player.getProfile().name());
         }
     }
 }

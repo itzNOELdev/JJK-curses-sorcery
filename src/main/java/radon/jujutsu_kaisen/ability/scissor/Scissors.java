@@ -86,7 +86,7 @@ public class Scissors extends Ability {
 
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             for (ScissorEntity scissor : victim.level().getEntitiesOfClass(ScissorEntity.class, AABB.ofSize(victim.position(), 16.0D, 16.0D, 16.0D))) {
                 if (scissor.isActive()) continue;

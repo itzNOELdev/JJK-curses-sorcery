@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.limitless;
 
 
+import radon.jujutsu_kaisen.util.EntityUtil;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -61,16 +62,16 @@ public class BlueFists extends Ability implements IToggled, IAttack {
 
     @Override
     public boolean attack(DamageSource source, LivingEntity owner, LivingEntity target) {
-        if (owner.level().isClientSide) return false;
+        if (owner.level().isClientSide()) return false;
         if (!DamageUtil.isMelee(source)) return false;
 
         target.setDeltaMovement(owner.position().subtract(target.position()).normalize());
-        target.hurtMarked = true;
+        target.syncVelocity = true;
 
         owner.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.MASTER, 1.0F, 1.0F);
 
-        ((ServerLevel) owner.level()).getChunkSource().broadcastAndSend(owner, new ClientboundAnimatePacket(target, ClientboundAnimatePacket.CRITICAL_HIT));
+        ((ServerLevel) owner.level()).getChunkSource().sendToTrackingPlayersAndSelf(owner, new ClientboundAnimatePacket(target, ClientboundAnimatePacket.CRITICAL_HIT));
 
-        return target.hurt(JJKDamageSources.jujutsuAttack(owner, JJKAbilities.BLUE_FISTS.get()), DAMAGE * this.getOutput(owner));
+        return EntityUtil.hurt(target, JJKDamageSources.jujutsuAttack(owner, JJKAbilities.BLUE_FISTS.get()), DAMAGE * this.getOutput(owner));
     }
 }

@@ -4,7 +4,7 @@ package radon.jujutsu_kaisen.network.packet.c2s;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
@@ -15,10 +15,10 @@ import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 
-public record UnlockAbilityC2SPacket(ResourceLocation key) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<UnlockAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "unlock_ability_serverbound"));
+public record UnlockAbilityC2SPacket(Identifier key) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<UnlockAbilityC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "unlock_ability_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, UnlockAbilityC2SPacket> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             UnlockAbilityC2SPacket::key,
             UnlockAbilityC2SPacket::new
     );

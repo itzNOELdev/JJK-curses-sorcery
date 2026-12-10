@@ -7,19 +7,18 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.block.JJKBlocks;
 import radon.jujutsu_kaisen.block.VeilRodBlock;
 
-public class HeadquartersProcessor extends StructureProcessor {
+public class HeadquartersProcessor implements StructureProcessor {
     public static final MapCodec<HeadquartersProcessor> CODEC = MapCodec.unit(HeadquartersProcessor::new);
 
     @Override
-    protected @NotNull StructureProcessorType<?> getType() {
-        return JJKProcessors.HEADQUARTERS_PROCESSOR.get();
+    public MapCodec<HeadquartersProcessor> codec() {
+        return CODEC;
     }
 
     @Nullable

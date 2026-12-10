@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -28,7 +30,7 @@ public class AbsorbedPlayerEntity extends CursedSpirit {
 
     @Override
     public @NotNull Component getName() {
-        return Component.literal(this.getPlayer().getName());
+        return Component.literal(this.getPlayer().name());
     }
 
     public GameProfile getPlayer() {
@@ -47,19 +49,17 @@ public class AbsorbedPlayerEntity extends CursedSpirit {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.put("player", ExtraCodecs.GAME_PROFILE.encode(this.getPlayer(),
-                this.registryAccess().createSerializationContext(NbtOps.INSTANCE), new CompoundTag()).getOrThrow());
+        output.store("player", ExtraCodecs.AUTHLIB_GAME_PROFILE, this.getPlayer());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setPlayer(ExtraCodecs.GAME_PROFILE.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE),
-                pCompound.getCompound("player")).getOrThrow());
+        this.setPlayer(input.read("player", ExtraCodecs.AUTHLIB_GAME_PROFILE).orElseThrow());
     }
 
     @Override

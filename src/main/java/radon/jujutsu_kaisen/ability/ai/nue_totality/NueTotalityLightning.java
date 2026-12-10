@@ -45,7 +45,7 @@ public class NueTotalityLightning extends Ability {
         JujutsuLightningEntity lightning = new JujutsuLightningEntity(owner, DAMAGE);
         BlockPos target = owner.blockPosition();
 
-        for (int i = 0; i < owner.level().getMaxBuildHeight() - owner.getY(); i++) {
+        for (int i = 0; i < owner.level().getMaxY() + 1 - owner.getY(); i++) {
             BlockState state = owner.level().getBlockState(target.below(i));
 
             if (state.canOcclude()) {
@@ -53,7 +53,7 @@ public class NueTotalityLightning extends Ability {
                 break;
             }
         }
-        Vec3 pos = target.getCenter().add((HelperMethods.RANDOM.nextDouble() - 0.5D) * 10.0D, 0.0D, (HelperMethods.RANDOM.nextDouble() - 0.5D) * 10.0D);
+        Vec3 pos = Vec3.atCenterOf(target).add((HelperMethods.RANDOM.nextDouble() - 0.5D) * 10.0D, 0.0D, (HelperMethods.RANDOM.nextDouble() - 0.5D) * 10.0D);
         lightning.setPos(pos);
         owner.level().addFreshEntity(lightning);
     }

@@ -20,10 +20,10 @@ import java.util.Optional;
 
 public record AbsorbedCurse(Component name, EntityType<?> type, CompoundTag data, Optional<GameProfile> profile) {
     public static Codec<AbsorbedCurse> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ComponentSerialization.FLAT_CODEC.fieldOf("name").forGetter(AbsorbedCurse::name),
+            ComponentSerialization.CODEC.fieldOf("name").forGetter(AbsorbedCurse::name),
             BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(AbsorbedCurse::type),
             CompoundTag.CODEC.fieldOf("data").forGetter(AbsorbedCurse::data),
-            ExtraCodecs.GAME_PROFILE.optionalFieldOf("profile").forGetter(AbsorbedCurse::profile)
+            ExtraCodecs.AUTHLIB_GAME_PROFILE.optionalFieldOf("profile").forGetter(AbsorbedCurse::profile)
     ).apply(instance, AbsorbedCurse::new));
     public static StreamCodec<RegistryFriendlyByteBuf, AbsorbedCurse> STREAM_CODEC = StreamCodec.composite(
             ComponentSerialization.STREAM_CODEC,

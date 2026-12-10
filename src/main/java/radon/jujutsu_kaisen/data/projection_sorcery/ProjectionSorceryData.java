@@ -1,7 +1,7 @@
 package radon.jujutsu_kaisen.data.projection_sorcery;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,9 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ProjectionSorceryData implements IProjectionSorceryData {
-    private static final ResourceLocation PROJECTION_SORCERY_MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/movement_speed");
-    private static final ResourceLocation PROJECTION_ATTACK_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/attack_speed");
-    private static final ResourceLocation PROJECTION_STEP_HEIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/step_height");
+    private static final Identifier PROJECTION_SORCERY_MOVEMENT_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/movement_speed");
+    private static final Identifier PROJECTION_ATTACK_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/attack_speed");
+    private static final Identifier PROJECTION_STEP_HEIGHT_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "projection_sorcery/step_height");
 
     private final List<AbstractMap.SimpleEntry<Vec3, Float>> frames;
     private final LivingEntity owner;
@@ -35,13 +35,13 @@ public class ProjectionSorceryData implements IProjectionSorceryData {
 
     @Override
     public void tick() {
-        if (!this.owner.level().isClientSide) {
+        if (!this.owner.level().isClientSide()) {
             if (this.speedStacks > 0) {
                 EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, PROJECTION_SORCERY_MOVEMENT_SPEED_MODIFIER, this.speedStacks * 2.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 EntityUtil.applyModifier(this.owner, Attributes.ATTACK_SPEED, PROJECTION_ATTACK_SPEED_MODIFIER, this.speedStacks, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 EntityUtil.applyModifier(this.owner, Attributes.STEP_HEIGHT, PROJECTION_STEP_HEIGHT_MODIFIER, 2.0F, AttributeModifier.Operation.ADD_VALUE);
 
-                if (this.owner.walkDist == this.owner.walkDistO) {
+                if (((radon.jujutsu_kaisen.entity.IWalkDistance) this.owner).jjk$walkDistanceThisTick() == 0.0F) {
                     this.noMotionTime++;
                 } else if (this.noMotionTime == 1) {
                     this.noMotionTime = 0;

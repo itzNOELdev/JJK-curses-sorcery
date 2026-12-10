@@ -1,14 +1,15 @@
 package radon.jujutsu_kaisen.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.*;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
+import radon.jujutsu_kaisen.client.event.TransformationHandler;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,7 +25,7 @@ import java.util.Iterator;
 import java.util.List;
 
 // https://github.com/Alcatergit/Hbm-s-Nuclear-Tech-GIT/blob/Custom-1.12.2/src/main/java/com/hbm/render/util/ModelRendererUtil.java
-public class SlicedEntityParticle extends TextureSheetParticle {
+public class SlicedEntityParticle extends GeometryParticle {
     private final int entityId;
     private final Vector3f plane;
     private final float distance;
@@ -41,15 +42,15 @@ public class SlicedEntityParticle extends TextureSheetParticle {
         super(pLevel, pX, pY, pZ);
 
         this.entityId = options.entityId();
-        this.plane = options.plane();
+        this.plane = new Vector3f(options.plane());
         this.distance = options.distance();
 
         this.lifetime = 60 * 20;
     }
 
     @Override
-    public @NotNull AABB getRenderBoundingBox(float partialTicks) {
-        return AABB.INFINITE;
+    protected boolean isVisible(Frustum frustum) {
+        return true;
     }
 
     @Override
@@ -108,59 +109,35 @@ public class SlicedEntityParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(@NotNull VertexConsumer pBuffer, @NotNull Camera pRenderInfo, float pPartialTicks) {
-
-    }
-
-    public void actuallyRender(float partialTicks) {
-        if (this.entity == null || this.renderer == null) return;
+    protected ParticleGroupRenderState extract(Camera camera, float partialTick) {
+        if (this.renderer == null) return null;
 
         if (this.parts.isEmpty()) {
-            this.renderer.setup(() -> {
-                List<RigidBody.CutModelData> top = new ArrayList<>();
-                List<RigidBody.CutModelData> bottom = new ArrayList<>();
+            var snapshot = this.renderer.extract(partialTick);
+            List<RigidBody.CutModelData> top = new ArrayList<>();
+            List<RigidBody.CutModelData> bottom = new ArrayList<>();
+            CutModelUtil.collect(snapshot, TransformationHandler.cameraState(), this.plane, this.distance, top, bottom);
+            List<List<RigidBody.CutModelData>> chunks = new ArrayList<>();
+            generateChunks(chunks, top);
+            generateChunks(chunks, bottom);
 
-                CutModelUtil.collect(this.renderer, this.plane, this.distance, partialTicks, top, bottom);
-
-                List<List<RigidBody.CutModelData>> chunks = new ArrayList<>();
-                generateChunks(chunks, top);
-                generateChunks(chunks, bottom);
-
-                double d0 = Mth.lerp(partialTicks, this.xo, this.x);
-                double d1 = Mth.lerp(partialTicks, this.yo, this.y);
-                double d2 = Mth.lerp(partialTicks, this.zo, this.z);
-
-                for (List<RigidBody.CutModelData> chunk : chunks) {
-                    RigidBody part = new RigidBody(this.level, d0, d1, d2);
-                    part.addChunk(chunk);
-
-                    float direction = chunk.getFirst().flip ? -1.0F : 1.0F;
-                    part.impulseVelocityDirect(new Vec3(this.plane.x * direction,
-                            this.plane.y * direction,
-                            this.plane.z * direction), part.globalCentroid);
-
-                    this.parts.add(part);
-                }
-
-                for (RigidBody part : this.parts) {
-                    part.addParts(this.parts);
-                }
-            });
+            double x = Mth.lerp(partialTick, this.xo, this.x);
+            double y = Mth.lerp(partialTick, this.yo, this.y);
+            double z = Mth.lerp(partialTick, this.zo, this.z);
+            for (List<RigidBody.CutModelData> chunk : chunks) {
+                RigidBody part = new RigidBody(this.level, x, y, z);
+                part.addChunk(chunk);
+                float direction = chunk.getFirst().flip ? -1.0F : 1.0F;
+                part.impulseVelocityDirect(new Vec3(this.plane.x * direction, this.plane.y * direction, this.plane.z * direction),
+                        part.globalCentroid);
+                this.parts.add(part);
+            }
+            for (RigidBody part : this.parts) part.addParts(this.parts);
         }
-
-        if (this.parts.isEmpty()) return;
-
-        Minecraft mc = Minecraft.getInstance();
-        EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
-
-        int packedLight = dispatcher.getPackedLightCoords(this.entity, partialTicks);
-
-        for (RigidBody part : this.parts) part.render(packedLight, partialTicks);
-    }
-
-    @Override
-    public @NotNull ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
+        if (this.parts.isEmpty()) return null;
+        int light = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(this.entity, partialTick);
+        var states = this.parts.stream().map(part -> part.extract(light, partialTick)).toList();
+        return (collector, cameraState) -> states.forEach(state -> state.submit(collector, cameraState));
     }
 
     public static class Provider implements ParticleProvider<SlicedEntityParticleOptions> {
@@ -168,7 +145,7 @@ public class SlicedEntityParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(@NotNull SlicedEntityParticleOptions pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ,
-                                       double pXSpeed, double pYSpeed, double pZSpeed) {
+                                       double pXSpeed, double pYSpeed, double pZSpeed, RandomSource random) {
             return new SlicedEntityParticle(pLevel, pX, pY, pZ, pType);
         }
     }

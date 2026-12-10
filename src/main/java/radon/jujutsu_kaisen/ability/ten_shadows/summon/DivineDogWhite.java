@@ -95,7 +95,7 @@ public class DivineDogWhite extends Summon<DivineDogWhiteEntity> {
 
     @Override
     public void onDisabled(LivingEntity owner) {
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;

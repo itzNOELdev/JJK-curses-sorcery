@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_plants;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -33,9 +34,9 @@ public class ForestWave extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -64,7 +65,7 @@ public class ForestWave extends Ability {
                     Vec3 offset = spawn
                             .add(side.scale(-forest.getBbWidth() * 2.0F))
                             .add(look.scale((current + j) * forest.getBbWidth()));
-                    forest.moveTo(offset.x, offset.y, offset.z, yRot, xRot);
+                    forest.snapTo(offset.x, offset.y, offset.z, yRot, xRot);
                     owner.level().addFreshEntity(forest);
                 }
             }, i + 3);
@@ -87,7 +88,7 @@ public class ForestWave extends Ability {
                     Vec3 offset = spawn
                             .add(side.scale(forest.getBbWidth() * 2.0F))
                             .add(look.scale((current + j) * forest.getBbWidth()));
-                    forest.moveTo(offset.x, offset.y, offset.z, yRot, xRot);
+                    forest.snapTo(offset.x, offset.y, offset.z, yRot, xRot);
                     owner.level().addFreshEntity(forest);
                 }
             }, i + 3);

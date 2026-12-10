@@ -12,6 +12,7 @@ import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.contract.IContractData;
 import radon.jujutsu_kaisen.pact.JJKPacts;
+import radon.jujutsu_kaisen.util.EntityUtil;
 
 public class PactEventHandler {
     @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
@@ -20,7 +21,7 @@ public class PactEventHandler {
         public static void onLivingDamage(JJKDamageEvent.BeforeHealth event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 
@@ -35,7 +36,7 @@ public class PactEventHandler {
                 IContractData data = cap.getContractData();
 
                 if (data.hasBindingVow(JJKBindingVows.RECOIL.get())) {
-                    attacker.hurt(JJKDamageSources.self(victim), event.getAmount() * 0.25F);
+                    EntityUtil.hurt(attacker, JJKDamageSources.self(victim), event.getAmount() * 0.25F);
                     event.setAmount(event.getAmount() * 1.25F);
                 }
             }
@@ -45,7 +46,7 @@ public class PactEventHandler {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 

@@ -1,7 +1,7 @@
 package radon.jujutsu_kaisen.config;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
@@ -198,18 +198,18 @@ public class ServerConfig {
                 .defineInRange("maximumCopiedTechniques", 6, 1, 10000);
         this.unlockableTechniques = builder.comment("Techniques that are unlockable by default")
                 .defineList("unlockableTechniques", () -> List.of(
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.CURSE_MANIPULATION.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.LIMITLESS.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.SHRINE.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.CURSED_SPEECH.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.MIMICRY.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.DISASTER_FLAMES.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.DISASTER_TIDES.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.DISASTER_PLANTS.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.IDLE_TRANSFIGURATION.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.TEN_SHADOWS.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.BOOGIE_WOOGIE.get()).toString(),
-                                JJKCursedTechniques.getKey(JJKCursedTechniques.PROJECTION_SORCERY.get()).toString()
+                                JJKCursedTechniques.CURSE_MANIPULATION.getId().toString(),
+                                JJKCursedTechniques.LIMITLESS.getId().toString(),
+                                JJKCursedTechniques.SHRINE.getId().toString(),
+                                JJKCursedTechniques.CURSED_SPEECH.getId().toString(),
+                                JJKCursedTechniques.MIMICRY.getId().toString(),
+                                JJKCursedTechniques.DISASTER_FLAMES.getId().toString(),
+                                JJKCursedTechniques.DISASTER_TIDES.getId().toString(),
+                                JJKCursedTechniques.DISASTER_PLANTS.getId().toString(),
+                                JJKCursedTechniques.IDLE_TRANSFIGURATION.getId().toString(),
+                                JJKCursedTechniques.TEN_SHADOWS.getId().toString(),
+                                JJKCursedTechniques.BOOGIE_WOOGIE.getId().toString(),
+                                JJKCursedTechniques.PROJECTION_SORCERY.getId().toString()
                         ),
                         ignored -> true
                 );
@@ -240,7 +240,7 @@ public class ServerConfig {
 
     public List<CursedTechnique> getUnlockableTechniques() {
         return this.unlockableTechniques.get().stream()
-                .map(key -> JJKCursedTechniques.getValue(ResourceLocation.parse(key)))
+                .map(key -> JJKCursedTechniques.getValue(Identifier.parse(key)))
                 .collect(Collectors.toList());
     }
 }

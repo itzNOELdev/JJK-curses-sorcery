@@ -1,6 +1,11 @@
 package radon.jujutsu_kaisen.entity.ten_shadows;
 
 
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -110,7 +115,7 @@ public abstract class TenShadowsSummon extends SummonEntity implements ICommanda
             this.targetSelector.addGoal(target, new OwnerHurtTargetGoal(this));
         } else {
             this.targetSelector.addGoal(target, new NearestAttackableTargetGoal<>(this, LivingEntity.class, false,
-                    entity -> this.participants.contains(entity.getUUID())));
+                    (entity, level) -> this.participants.contains(entity.getUUID())));
         }
         this.goalSelector.addGoal(goal, new RandomLookAroundGoal(this));
     }
@@ -194,7 +199,7 @@ public abstract class TenShadowsSummon extends SummonEntity implements ICommanda
     public void die(@NotNull DamageSource pCause) {
         super.die(pCause);
 
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         if (this.isClone()) return;
 
@@ -261,7 +266,7 @@ public abstract class TenShadowsSummon extends SummonEntity implements ICommanda
     public void tick() {
         LivingEntity owner = this.getOwner();
 
-        if (!this.level().isClientSide && owner != null && this.isClone()) {
+        if (!this.level().isClientSide() && owner != null && this.isClone()) {
             IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
             if (cap == null) return;
@@ -274,12 +279,12 @@ public abstract class TenShadowsSummon extends SummonEntity implements ICommanda
             }
         }
 
-        if (this.isTame() && !this.level().isClientSide && (owner == null || !owner.isAlive() || this.shouldDespawn())) {
+        if (this.isTame() && !this.level().isClientSide() && (owner == null || !owner.isAlive() || this.shouldDespawn())) {
             this.discard();
         } else {
             super.tick();
 
-            if (this.level().isClientSide) return;
+            if (this.level().isClientSide()) return;
 
             if (!this.isTame()) {
                 this.checkParticipants();
@@ -297,27 +302,27 @@ public abstract class TenShadowsSummon extends SummonEntity implements ICommanda
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
         ListTag participantsTag = new ListTag();
 
         for (UUID identifier : this.participants) {
-            participantsTag.add(NbtUtils.createUUID(identifier));
+            participantsTag.add(new IntArrayTag(UUIDUtil.uuidToIntArray(identifier)));
         }
-        pCompound.put("participants", participantsTag);
+        output.store("participants", ExtraCodecs.NBT, participantsTag);
 
-        pCompound.putBoolean("clone", this.entityData.get(DATA_CLONE));
+        output.putBoolean("clone", this.entityData.get(DATA_CLONE));
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        for (Tag key : pCompound.getList("participants", Tag.TAG_INT_ARRAY)) {
-            this.participants.add(NbtUtils.loadUUID(key));
+        for (Tag key : input.read("participants", ExtraCodecs.NBT).flatMap(Tag::asList).orElseGet(ListTag::new)) {
+            this.participants.add(UUIDUtil.uuidFromIntArray(key.asIntArray().orElseThrow()));
         }
-        this.entityData.set(DATA_CLONE, pCompound.getBoolean("clone"));
+        this.entityData.set(DATA_CLONE, input.getBooleanOr("clone", false));
     }
 
     @Override

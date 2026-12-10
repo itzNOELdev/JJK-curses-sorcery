@@ -135,7 +135,7 @@ public class ServerChantHandler {
 
         @SubscribeEvent
         public static void onAbilityTrigger(AbilityTriggerEvent.Post event) {
-            if (event.getEntity().level().isClientSide) return;
+            if (event.getEntity().level().isClientSide()) return;
 
             if (ChantHandler.isChanted(event.getEntity(), event.getAbility())) {
                 LivingEntity owner = event.getEntity();

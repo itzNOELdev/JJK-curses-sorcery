@@ -5,7 +5,11 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "entity": {
-          "type": "jujutsu_kaisen:jogo"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "jujutsu_kaisen:jogo"
+          }
         }
       }
     },
@@ -13,7 +17,11 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "entity": {
-          "type": "jujutsu_kaisen:hanami"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "jujutsu_kaisen:hanami"
+          }
         }
       }
     },
@@ -21,7 +29,11 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "entity": {
-          "type": "jujutsu_kaisen:dagon"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "jujutsu_kaisen:dagon"
+          }
         }
       }
     }

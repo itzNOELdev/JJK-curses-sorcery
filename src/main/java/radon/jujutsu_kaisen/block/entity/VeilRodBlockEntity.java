@@ -1,6 +1,10 @@
 package radon.jujutsu_kaisen.block.entity;
 
 
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -56,30 +60,27 @@ public class VeilRodBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(pTag, pRegistries);
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
 
         if (this.ownerUUID != null) {
-            pTag.putUUID("owner", this.ownerUUID);
+            output.store("owner", UUIDUtil.CODEC, this.ownerUUID);
         }
-        pTag.putInt("size", this.radius);
+        output.putInt("size", this.radius);
 
         if (this.modifiers != null) {
-            pTag.put("modifiers", ModifierUtils.serialize(this.modifiers));
+            output.store("modifiers", ExtraCodecs.NBT, ModifierUtils.serialize(this.modifiers));
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        if (pTag.contains("owner")) {
-            this.ownerUUID = pTag.getUUID("owner");
-        }
-        this.radius = pTag.getInt("size");
+        input.read("owner", UUIDUtil.CODEC).ifPresent(id -> this.ownerUUID = id);
+        this.radius = input.getIntOr("size", 0);
 
-        if (pTag.contains("modifiers")) {
-            this.modifiers = ModifierUtils.deserialize(pTag.getList("modifiers", Tag.TAG_COMPOUND));
-        }
+        input.read("modifiers", ExtraCodecs.NBT).flatMap(Tag::asList)
+                .ifPresent(tag -> this.modifiers = ModifierUtils.deserialize(tag));
     }
 }

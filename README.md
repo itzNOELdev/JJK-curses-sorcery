@@ -1,26 +1,30 @@
 ### Development
 
-Jujutsu Kaisen targets Minecraft 1.21.1 with NeoForge 21.1.268. Install a
-Java 21 JDK and set `JAVA_HOME` to it. Use the checked-in Gradle 8.14.8
-wrapper (`gradlew.bat` on Windows). Gradle resolves NeoForge, GeckoLib
-4.9.6 and Curios 9.6.1 for the development runs.
+Jujutsu Kaisen targets Minecraft 26.3 with NeoForge 26.3.0.119. Install a
+Java 25 JDK and set `JAVA_HOME` to it. Use the checked-in Gradle 9.2.1
+wrapper (`gradlew.bat` on Windows). ModDevGradle configures the 26.3
+development environment with GeckoLib 5.5.7 and Curios 17.0.2+26.3.
 
 - `./gradlew build` compiles the mod and writes the distributable JAR to
   `build/libs/`.
-- `./gradlew runClient` starts a development client in `run/client/`.
-- `./gradlew runServer` starts a dedicated development server in
-  `run/server/`. Read the Minecraft EULA before accepting it there.
+- `./gradlew runClient` starts the development client in `run/26.3/client/`.
+- `./gradlew runServer` starts the dedicated development server in
+  `run/26.3/server/`.
 - `./gradlew runGameTestServer` runs JJK's in-world regression tests.
-- `./gradlew runData` runs the NeoForge data launcher. JJK's datapack
+- `./gradlew runData` runs NeoForge's data launcher. JJK's datapack
   resources are maintained in `src/main/resources/data/`.
 
-Install the built JAR with the matching 1.21.1 versions of GeckoLib and
-Curios on both the client and server. Back up existing worlds before
-opening them in Minecraft 1.21.1. Custom datapacks that reference JJK
-should use Minecraft's 1.21 singular registry and tag directories.
-Registry identifiers keep their existing names. The JJK menu now defaults
-to **J** so **P** can open Minecraft's Social Interactions screen. If an
-existing profile still binds both to **P**, change one in Controls.
+Install the built JAR with the 26.3 versions of GeckoLib and Curios on both
+the client and server. Back up existing worlds before opening them in
+Minecraft 26.3. JJK keeps its registry IDs. Custom datapacks that reference
+JJK must use the 26.3 schemas for Minecraft and NeoForge resources.
+
+JJK still reads `config/jujutsu_kaisen-server.toml` for instance defaults. On
+first load, JJK copies a world's override from `serverconfig/` to `syncedconfig/`
+if the world has no override there yet.
+
+The JJK menu defaults to **J**. JJK Dash and Minecraft's Quick Actions both
+default to **G**. Rebind either action in Controls if you use both.
 
 ### Contributing
 1. Fork it

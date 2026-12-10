@@ -1,7 +1,7 @@
 package radon.jujutsu_kaisen.ability.idle_transfiguration;
 
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.util.HelperMethods;
 
 
 public class ArmBlade extends Transformation {
-    private static final ResourceLocation ATTACK_DAMAGE_MODIFIER = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "arm_blade/attack_damage");
+    private static final Identifier ATTACK_DAMAGE_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "arm_blade/attack_damage");
 
     @Override
     public boolean isScalable(LivingEntity owner) {

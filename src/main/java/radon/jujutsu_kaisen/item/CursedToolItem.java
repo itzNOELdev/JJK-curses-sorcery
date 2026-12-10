@@ -1,12 +1,13 @@
 package radon.jujutsu_kaisen.item;
 
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.JujutsuKaisen;
@@ -15,9 +16,9 @@ import radon.jujutsu_kaisen.item.cursed_tool.ICursedTool;
 
 import java.util.List;
 
-public abstract class CursedToolItem extends SwordItem implements ICursedTool {
-    public CursedToolItem(Tier pTier, Properties pProperties) {
-        super(pTier, pProperties);
+public abstract class CursedToolItem extends Item implements ICursedTool {
+    public CursedToolItem(Properties pProperties) {
+        super(pProperties);
     }
 
     public abstract SorcererGrade getGrade();
@@ -29,11 +30,11 @@ public abstract class CursedToolItem extends SwordItem implements ICursedTool {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, @NotNull List<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
-        super.appendHoverText(pStack, pContext, pTooltipComponents, pIsAdvanced);
+    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, TooltipDisplay display, @NotNull Consumer<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
+        super.appendHoverText(pStack, pContext, display, pTooltipComponents, pIsAdvanced);
 
-        pTooltipComponents.add(Component.translatable(String.format("%s.desc", this.getDescriptionId())));
-        pTooltipComponents.add(Component.translatable(String.format("item.%s.grade", JujutsuKaisen.MOD_ID),
+        pTooltipComponents.accept(Component.translatable(String.format("%s.desc", this.getDescriptionId())));
+        pTooltipComponents.accept(Component.translatable(String.format("item.%s.grade", JujutsuKaisen.MOD_ID),
                 this.getGrade().getName().copy().withStyle(ChatFormatting.DARK_RED)));
     }
 }

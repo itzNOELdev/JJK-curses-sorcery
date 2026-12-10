@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.ability.shrine;
 
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -53,9 +55,9 @@ public class Dismantle extends Ability implements IChanneled, IDurationable, IDo
     @Override
     public void run(LivingEntity owner) {
         if (this.getCharge(owner) % 2 == 0) {
-            owner.swing(InteractionHand.MAIN_HAND);
+            owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
-            if (owner.level().isClientSide) return;
+            if (owner.level().isClientSide()) return;
 
             DismantleProjectile dismantle = new DismantleProjectile(owner, this.getOutput(owner),
                     (owner.isShiftKeyDown() ? 90.0F : 0.0F) + (HelperMethods.RANDOM.nextFloat() - 0.5F) * 60.0F);
@@ -73,7 +75,7 @@ public class Dismantle extends Ability implements IChanneled, IDurationable, IDo
         int length = HelperMethods.RANDOM.nextInt(DismantleProjectile.MIN_LENGTH, DismantleProjectile.MAX_LENGTH + 1);
 
         DismantleProjectile dismantle = new DismantleProjectile(owner, power,
-                (HelperMethods.RANDOM.nextFloat() - 0.5F) * 360.0F, pos.getCenter(),
+                (HelperMethods.RANDOM.nextFloat() - 0.5F) * 360.0F, Vec3.atCenterOf(pos),
                 length,
                 true,
                 true
@@ -81,7 +83,7 @@ public class Dismantle extends Ability implements IChanneled, IDurationable, IDo
         dismantle.setDomain(true);
         owner.level().addFreshEntity(dismantle);
 
-        if (!owner.level().isClientSide) {
+        if (!owner.level().isClientSide()) {
             owner.level().playSound(null, pos.getX(), pos.getY(), pos.getZ(), JJKSounds.SLASH.get(), SoundSource.MASTER, 1.0F, 1.0F);
         }
     }

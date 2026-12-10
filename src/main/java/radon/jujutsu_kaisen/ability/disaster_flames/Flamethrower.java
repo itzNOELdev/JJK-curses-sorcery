@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_flames;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -53,7 +54,7 @@ public class Flamethrower extends Ability implements IChanneled, IDurationable {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         Vec3 look = RotationUtil.getTargetAdjustedLookAngle(owner);
 
@@ -80,7 +81,7 @@ public class Flamethrower extends Ability implements IChanneled, IDurationable {
             AABB bounds = AABB.ofSize(end, 1.0D, 1.0D, 1.0D).inflate(1.0D);
 
             for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, bounds)) {
-                if (!entity.hurt(JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
+                if (!EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) continue;
 
                 entity.setRemainingFireTicks(5 * 20);
             }

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.limitless;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,7 +31,7 @@ public class BlueStill extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        owner.swing(InteractionHand.MAIN_HAND);
+        owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         BlueProjectile blue = new BlueProjectile(owner, this.getOutput(owner), false);
         owner.level().addFreshEntity(blue);

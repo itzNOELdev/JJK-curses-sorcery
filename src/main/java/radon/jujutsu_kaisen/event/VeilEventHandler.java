@@ -12,6 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.VeilHandler;
@@ -33,11 +34,11 @@ public class VeilEventHandler {
 
             if (exploder == null) return;
 
-            Iterator<BlockPos> iter = explosion.getToBlow().iterator();
+            Iterator<BlockPos> iter = event.getAffectedBlocks().iterator();
 
             while (iter.hasNext()) {
                 BlockPos pos = iter.next();
-                Vec3 center = pos.getCenter();
+                Vec3 center = Vec3.atCenterOf(pos);
 
                 if (!VeilHandler.canDestroy(exploder, level, center.x, center.y, center.z)) {
                     iter.remove();
@@ -50,7 +51,7 @@ public class VeilEventHandler {
             if (!(event.getLevel() instanceof ServerLevel level)) return;
 
             Entity entity = event.getEntity();
-            Vec3 center = event.getPos().getCenter();
+            Vec3 center = Vec3.atCenterOf(event.getPos());
 
             if (!VeilHandler.canDestroy(entity, level, center.x, center.y, center.z)) {
                 event.setCanceled(true);
@@ -63,7 +64,7 @@ public class VeilEventHandler {
 
             if (!(entity.level() instanceof ServerLevel level)) return;
 
-            Vec3 center = event.getPos().getCenter();
+            Vec3 center = Vec3.atCenterOf(event.getPos());
 
             if (!VeilHandler.canDestroy(entity, level, center.x, center.y, center.z)) {
                 event.setCanceled(true);
@@ -71,12 +72,12 @@ public class VeilEventHandler {
         }
 
         @SubscribeEvent
-        public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        public static void onBlockBreak(BreakBlockEvent event) {
             Player player = event.getPlayer();
 
             if (!(player.level() instanceof ServerLevel level)) return;
 
-            Vec3 center = event.getPos().getCenter();
+            Vec3 center = Vec3.atCenterOf(event.getPos());
 
             if (!VeilHandler.canDestroy(player, level, center.x, center.y, center.z)) {
                 event.setCanceled(true);
@@ -87,7 +88,7 @@ public class VeilEventHandler {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             DamageSource source = event.getSource();
 

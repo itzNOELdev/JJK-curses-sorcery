@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.client.gui.screen.widget;
 
 
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.gui.widget.ExtendedSlider;
@@ -26,17 +27,17 @@ public class ScrollableSlider extends ExtendedSlider {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        super.onClick(mouseX, mouseY);
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        super.onClick(event, doubleClick);
 
-        this.setValueFromMouse(mouseX, mouseY);
+        this.setValueFromMouse(event.x(), event.y());
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        super.onDrag(mouseX, mouseY, dragX, dragY);
+    protected void onDrag(MouseButtonEvent event, double dragX, double dragY) {
+        super.onDrag(event, dragX, dragY);
 
-        this.setValueFromMouse(mouseX, mouseY);
+        this.setValueFromMouse(event.x(), event.y());
     }
 
 

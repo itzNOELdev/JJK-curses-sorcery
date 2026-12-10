@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.cursed_speech;
 
 
+import radon.jujutsu_kaisen.util.EntityUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -36,10 +37,10 @@ public class BlastAway extends CursedSpeech {
     public void run(LivingEntity owner) {
         super.run(owner);
 
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         CursedSpeechUtil.attack(owner, entity -> {
-            if (entity.hurt(JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) {
+            if (EntityUtil.hurt(entity, JJKDamageSources.jujutsuAttack(owner, this), DAMAGE * this.getOutput(owner))) {
                 Vec3 center = entity.position().add(0.0D, entity.getBbHeight() / 2, 0.0D);
                 ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 0, 1.0D, 0.0D, 0.0D, 1.0D);
                 ((ServerLevel) owner.level()).sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 0, 1.0D, 0.0D, 0.0D, 1.0D);
@@ -50,7 +51,7 @@ public class BlastAway extends CursedSpeech {
 
                 double power = LAUNCH_POWER * this.getOutput(owner);
                 entity.setDeltaMovement(look.scale(power).multiply(1.0D, 0.25D, 1.0D));
-                entity.hurtMarked = true;
+                entity.syncVelocity = true;
             }
 
             if (entity instanceof Player player) {

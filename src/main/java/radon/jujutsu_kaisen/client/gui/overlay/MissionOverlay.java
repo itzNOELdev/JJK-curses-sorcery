@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.client.gui.overlay;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.network.chat.Component;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -14,10 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MissionOverlay {
-    public static LayeredDraw.Layer OVERLAY = (pGuiGraphics, pPartialTick) -> {
+    public static GuiLayer OVERLAY = (pGuiGraphics, pPartialTick) -> {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return;
 
         if (mc.player == null) return;
 
@@ -51,7 +51,7 @@ public class MissionOverlay {
         int y = 20;
 
         for (Component line : lines) {
-            pGuiGraphics.drawString(mc.font, line, x, y, 16777215);
+            pGuiGraphics.text(mc.font, line, x, y, 0xFFFFFFFF);
             y += mc.font.lineHeight;
         }
     };

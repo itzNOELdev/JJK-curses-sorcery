@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.item;
 
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -19,12 +21,12 @@ public class CursedEnergyFleshItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, List<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
+    public void appendHoverText(@NotNull ItemStack pStack, @NotNull TooltipContext pContext, TooltipDisplay display, Consumer<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
         SorcererGrade grade = pStack.get(JJKDataComponentTypes.SORCERER_GRADE);
 
         if (grade == null) return;
 
-        pTooltipComponents.add(Component.translatable(String.format("item.%s.grade", JujutsuKaisen.MOD_ID),
+        pTooltipComponents.accept(Component.translatable(String.format("item.%s.grade", JujutsuKaisen.MOD_ID),
                 grade.getName().copy().withStyle(ChatFormatting.DARK_RED)));
     }
 }

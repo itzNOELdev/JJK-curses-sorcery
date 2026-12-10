@@ -16,6 +16,7 @@ import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.entity.effect.WoodShieldEntity;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
+import radon.jujutsu_kaisen.util.EntityUtil;
 import java.util.List;
 
 public class WoodShield extends Summon<WoodShieldEntity> {
@@ -74,7 +75,7 @@ public class WoodShield extends Summon<WoodShieldEntity> {
         public static void onLivingAttack(JJKDamageEvent.Attack event) {
             LivingEntity victim = event.getEntity();
 
-            if (victim.level().isClientSide) return;
+            if (victim.level().isClientSide()) return;
 
             IJujutsuCapability cap = victim.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -88,7 +89,7 @@ public class WoodShield extends Summon<WoodShieldEntity> {
             WoodShieldEntity shield = sorcererData.getSummonByClass(WoodShieldEntity.class);
 
             if (shield != null) {
-                shield.hurt(event.getSource(), event.getAmount());
+                EntityUtil.hurt(shield, event.getSource(), event.getAmount());
                 event.setCanceled(true);
             }
         }

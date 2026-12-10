@@ -1,14 +1,15 @@
 package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 
+import net.minecraft.util.ARGB;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.gui.widget.ExtendedSlider;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Vector3f;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.client.gui.screen.JujutsuScreen;
@@ -27,7 +28,7 @@ public class CursedEnergyColorTab extends JJKTab {
     private float oldR, oldG, oldB;
 
     public CursedEnergyColorTab(Minecraft minecraft, JujutsuScreen screen, JJKTabType type, int index, int page) {
-        super(minecraft, screen, type, index, page, Items.RED_DYE.getDefaultInstance(), TITLE, false);
+        super(minecraft, screen, type, index, page, Items.DYE.red().getDefaultInstance(), TITLE, false);
     }
 
     @Override
@@ -38,7 +39,7 @@ public class CursedEnergyColorTab extends JJKTab {
 
         if (r != this.oldR || g != this.oldG || b != this.oldB) {
             if (this.minecraft != null && this.minecraft.player != null) {
-                int color = FastColor.ARGB32.color(255, Math.round(r), Math.round(g), Math.round(b));
+                int color = ARGB.color(255, Math.round(r), Math.round(g), Math.round(b));
 
                 IJujutsuCapability cap = this.minecraft.player.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -46,7 +47,7 @@ public class CursedEnergyColorTab extends JJKTab {
 
                 ISorcererData data = cap.getSorcererData();
 
-                PacketDistributor.sendToServer(new SetCursedEnergyColorC2SPacket(color));
+                ClientPacketDistributor.sendToServer(new SetCursedEnergyColorC2SPacket(color));
                 data.setCursedEnergyColor(color);
             }
             this.oldR = r;
@@ -56,7 +57,7 @@ public class CursedEnergyColorTab extends JJKTab {
     }
 
     @Override
-    public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void drawContents(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         super.drawContents(pGuiGraphics, pX, pY);
 
         int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
@@ -64,11 +65,11 @@ public class CursedEnergyColorTab extends JJKTab {
 
         int centerY = j + (JujutsuScreen.WINDOW_HEIGHT / 2);
 
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.cursed_energy_color.red", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.cursed_energy_color.red", JujutsuKaisen.MOD_ID)),
                 i + ((JujutsuScreen.WINDOW_WIDTH - 110) / 2), centerY - 32 - this.minecraft.font.lineHeight - 2, 16777215, true);
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.cursed_energy_color.green", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.cursed_energy_color.green", JujutsuKaisen.MOD_ID)),
                 i + ((JujutsuScreen.WINDOW_WIDTH - 110) / 2), centerY - this.minecraft.font.lineHeight - 2, 16777215, true);
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.cursed_energy_color.blue", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.cursed_energy_color.blue", JujutsuKaisen.MOD_ID)),
                 i + ((JujutsuScreen.WINDOW_WIDTH - 110) / 2), centerY + 32 - this.minecraft.font.lineHeight - 2, 16777215, true);
     }
 
@@ -83,7 +84,7 @@ public class CursedEnergyColorTab extends JJKTab {
         ISorcererData data = cap.getSorcererData();
 
 
-        Vector3f color = Vec3.fromRGB24(data.getCursedEnergyColor()).toVector3f();
+        Vector3f color = ARGB.vector3fFromRGB24(data.getCursedEnergyColor());
 
         int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
         int j = (this.screen.height - JujutsuScreen.WINDOW_HEIGHT) / 2;

@@ -4,15 +4,14 @@ package radon.jujutsu_kaisen.client.render.entity.projectile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,17 +28,17 @@ import radon.jujutsu_kaisen.entity.projectile.ThrownChainProjectile;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.RotationUtil;
 
-public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainProjectile> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/chain_link.png");
+public class ThrownChainProjectileRenderer extends EffectRenderer<ThrownChainProjectile> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/entity/chain_link.png");
 
     private static final float SCALE = 0.75F;
 
-    private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemRenderer;
 
     public ThrownChainProjectileRenderer(EntityRendererProvider.Context pContext) {
         super(pContext);
 
-        this.itemRenderer = pContext.getItemRenderer();
+        this.itemRenderer = pContext.getItemModelResolver();
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f matrix4f, PoseStack.Pose pose, float x, float y, float z, int r, int g, int b, float u, float v, int packedLight) {
@@ -52,8 +51,8 @@ public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainPro
     }
 
     @Override
-    public void render(@NotNull ThrownChainProjectile pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int pPackedLight) {
-        if (!(pEntity.getOwner() instanceof LivingEntity owner)) return;
+    protected Effect extractEffect(ThrownChainProjectile pEntity, State state, float pPartialTick) {
+        if (!(pEntity.getOwner() instanceof LivingEntity owner)) return null;
 
         Vec3 ownerPos = BlueFistsVisual.getArmPos(owner, HumanoidArm.RIGHT)
                 // This is to position the chain on the model
@@ -61,26 +60,13 @@ public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainPro
                 // This is to center the chain texture thingy
                 .add(RotationUtil.calculateViewVector(0.0F, owner.yBodyRot - 90.0F).scale(0.0625D / 2.0F));
 
-        if (!pEntity.isReleased()) {
-            Vec3 displacement = ownerPos
-                    .subtract(0.0D, pEntity.getBbHeight() / 2, 0.0D)
-                    .subtract(EntityUtil.getPosition(pEntity, pPartialTick));
-            pPoseStack.translate(displacement.x, displacement.y, displacement.z);
-        }
-
         Vec3 relative = pEntity.calculateOffset(pEntity.getTime() + pPartialTick);
         Vec3 offset = relative
                 .xRot(90.0F * (Mth.PI / 180.0F))
                 .yRot(-(float) Mth.lerp(pPartialTick, owner.yBodyRotO, owner.yBodyRot) * (Mth.PI / 180.0F));
 
-        pPoseStack.pushPose();
 
-        if (!pEntity.isReleased()) {
-            pPoseStack.translate(-offset.x, -offset.y, -offset.z);
-        }
 
-        pPoseStack.translate(0.0F, pEntity.getBbHeight() / 2 * (1.0F / SCALE), 0.0F);
-        pPoseStack.scale(SCALE, SCALE, SCALE);
 
         float yaw;
         float pitch;
@@ -93,18 +79,6 @@ public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainPro
             pitch = 360.0F - ((float) Math.atan2(relative.z, relative.x) * (180.0F / Mth.PI));
         }
 
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(yaw + 90.0F));
-        pPoseStack.mulPose(Axis.ZP.rotationDegrees(135.0F - pitch));
-
-        ItemStack stack = pEntity.getStack();
-
-        BakedModel model = this.itemRenderer.getModel(stack, null, null, pEntity.getId());
-        this.itemRenderer.render(stack, ItemDisplayContext.GUI, false, pPoseStack, pBuffer, pPackedLight, OverlayTexture.NO_OVERLAY, model);
-        pPoseStack.popPose();
-
-        pPoseStack.pushPose();
-        pPoseStack.translate(0.0D, pEntity.getBbHeight() / 2 * (1.0F / SCALE), 0.0F);
-
         Vec3 projectilePos = pEntity.isReleased() ? EntityUtil.getPosition(pEntity, pEntity.getBbHeight() / 2, pPartialTick) : ownerPos.add(offset);
 
         Vec3 direction = ownerPos.subtract(projectilePos);
@@ -112,8 +86,41 @@ public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainPro
         direction = direction.normalize();
 
         Quaternionf rotation = new Quaternionf().rotateTo(new Vector3f(0, 1, 0), direction.toVector3f());
-        pPoseStack.mulPose(rotation);
+        boolean released = pEntity.isReleased();
+        float height = pEntity.getBbHeight();
+        Vec3 displacement = ownerPos.subtract(0.0, height / 2, 0.0)
+                .subtract(EntityUtil.getPosition(pEntity, pPartialTick));
+        ItemStackRenderState item = new ItemStackRenderState();
+        this.itemRenderer.updateForNonLiving(item, pEntity.getStack(), ItemDisplayContext.GUI, pEntity);
+        int light = state.lightCoords;
+        int outline = state.outlineColor;
 
+        return (poses, collector, camera) -> {
+            poses.pushPose();
+            if (!released) {
+                poses.translate(displacement.x, displacement.y, displacement.z);
+            }
+
+            poses.pushPose();
+            if (!released) {
+                poses.translate(-offset.x, -offset.y, -offset.z);
+            }
+            poses.translate(0.0F, height / 2 * (1.0F / SCALE), 0.0F);
+            poses.scale(SCALE, SCALE, SCALE);
+            poses.rotate(Axis.YP.rotationDegrees(yaw + 90.0F));
+            poses.rotate(Axis.ZP.rotationDegrees(135.0F - pitch));
+            item.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, outline);
+            poses.popPose();
+
+            poses.translate(0.0, height / 2 * (1.0F / SCALE), 0.0);
+            poses.rotate(rotation);
+            collector.submitCustomGeometry(poses, RenderTypes.entityCutout(TEXTURE),
+                    (pose, consumer) -> drawChain(pose, consumer, f0, light));
+            poses.popPose();
+        };
+    }
+
+    private static void drawChain(PoseStack.Pose pose, VertexConsumer consumer, float f0, int pPackedLight) {
         float f3 = -1.0F;
         int j = 255;
         int k = 255;
@@ -131,8 +138,6 @@ public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainPro
         float f14 = 0.75F;
         float f15 = f0 + f14;
 
-        VertexConsumer consumer = pBuffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        PoseStack.Pose pose = pPoseStack.last();
         Matrix4f matrix4f = pose.pose();
         vertex(consumer, matrix4f, pose, f4, f0, f5, j, k, l, 0.4999F, f13, pPackedLight);
         vertex(consumer, matrix4f, pose, f4, 0.0F, f5, j, k, l, 0.4999F, f12, pPackedLight);
@@ -143,11 +148,5 @@ public class ThrownChainProjectileRenderer extends EntityRenderer<ThrownChainPro
         vertex(consumer, matrix4f, pose, f8, 0.0F, f9, j, k, l, 0.4999F, f14, pPackedLight);
         vertex(consumer, matrix4f, pose, f10, 0.0F, f11, j, k, l, 0.0F, f14, pPackedLight);
         vertex(consumer, matrix4f, pose, f10, f0, f11, j, k, l, 0.0F, f15, pPackedLight);
-        pPoseStack.popPose();
-    }
-
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull ThrownChainProjectile pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
     }
 }

@@ -57,7 +57,7 @@ public class AuthenticMutualLove extends DomainExpansion implements IClosedDomai
         return List.of(
                 Blocks.NETHERRACK,
                 Blocks.STRIPPED_MANGROVE_WOOD,
-                Blocks.PINK_TERRACOTTA
+                Blocks.DYED_TERRACOTTA.pink()
         );
     }
 

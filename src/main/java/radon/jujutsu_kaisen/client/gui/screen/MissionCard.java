@@ -1,12 +1,12 @@
 package radon.jujutsu_kaisen.client.gui.screen;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import radon.jujutsu_kaisen.JujutsuKaisen;
@@ -25,9 +25,9 @@ public class MissionCard {
     public static final int WINDOW_INSIDE_HEIGHT = 101;
     public static final int TITLE_X = 8;
     public static final int TITLE_Y = 6;
-    private static final ResourceLocation MISSION_CARD = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_card.png");
-    private static final ResourceLocation OUTLINE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/outline.png");
-    private static final ResourceLocation BACKGROUND = ResourceLocation.parse("textures/gui/advancements/backgrounds/stone.png");
+    private static final Identifier MISSION_CARD = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/mission_card.png");
+    private static final Identifier OUTLINE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/missions/outline.png");
+    private static final Identifier BACKGROUND = Identifier.parse("textures/gui/advancements/backgrounds/stone.png");
     private static final int BACKGROUND_TILE_WIDTH = 16;
     private static final int BACKGROUND_TILE_HEIGHT = 16;
 
@@ -56,35 +56,34 @@ public class MissionCard {
         }
     }
 
-    public void drawTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    public void drawTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int width = WINDOW_WIDTH - TITLE_X * 2;
 
         if (this.minecraft.font.width(this.mission.getType().getTitle()) <= width) return;
 
-        graphics.renderTooltip(this.minecraft.font, this.mission.getType().getTitle(), mouseX, mouseY);
+        graphics.setTooltipForNextFrame(this.minecraft.font, this.mission.getType().getTitle(), mouseX, mouseY);
     }
 
-    public void drawInside(GuiGraphics graphics, int offsetX, int offsetY) {
+    public void drawInside(GuiGraphicsExtractor graphics, int offsetX, int offsetY) {
         graphics.enableScissor(offsetX, offsetY, offsetX + WINDOW_INSIDE_WIDTH, offsetY + WINDOW_INSIDE_HEIGHT);
-        graphics.pose().pushPose();
-        graphics.pose().translate((float) offsetX, (float) offsetY, 0.0F);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate((float) offsetX, (float) offsetY);
 
         for (int i1 = -1; i1 <= WINDOW_INSIDE_WIDTH / BACKGROUND_TILE_WIDTH; ++i1) {
             for (int j1 = -1; j1 <= WINDOW_INSIDE_HEIGHT / BACKGROUND_TILE_HEIGHT; ++j1) {
-                graphics.blit(BACKGROUND, BACKGROUND_TILE_WIDTH * i1, BACKGROUND_TILE_HEIGHT * j1, 0.0F, 0.0F,
+                graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, BACKGROUND_TILE_WIDTH * i1, BACKGROUND_TILE_HEIGHT * j1, 0.0F, 0.0F,
                         BACKGROUND_TILE_WIDTH, BACKGROUND_TILE_HEIGHT, BACKGROUND_TILE_WIDTH, BACKGROUND_TILE_HEIGHT);
             }
         }
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
         graphics.disableScissor();
     }
 
-    public void drawWindow(GuiGraphics graphics, int offsetX, int offsetY, boolean selected) {
-        RenderSystem.enableBlend();
-        graphics.blit(MISSION_CARD, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    public void drawWindow(GuiGraphicsExtractor graphics, int offsetX, int offsetY, boolean selected) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, MISSION_CARD, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, 256, 256);
 
         if (selected) {
-            graphics.blit(OUTLINE, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, OUTLINE, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, 256, 256);
         }
 
         int width = WINDOW_WIDTH - TITLE_X * 2;
@@ -99,18 +98,17 @@ public class MissionCard {
             String text = this.minecraft.font.substrByWidth(formatted, width).getString();
             formatted = FormattedText.of(String.format("%s...", text.substring(0, text.length() - 3)));
         }
-        graphics.drawString(this.minecraft.font, formatted.getString(), offsetX + TITLE_X, offsetY + TITLE_Y, 0x404040, false);
+        graphics.text(this.minecraft.font, formatted.getString(), offsetX + TITLE_X, offsetY + TITLE_Y, 0xFF404040, false);
 
         graphics.enableScissor(offsetX + WINDOW_INSIDE_X, offsetY + WINDOW_INSIDE_Y,
                 offsetX + WINDOW_INSIDE_X + INNER_PADDING + WINDOW_INSIDE_WIDTH - INNER_PADDING, offsetY + WINDOW_INSIDE_Y + INNER_PADDING + WINDOW_INSIDE_HEIGHT - INNER_PADDING);
-        graphics.pose().pushPose();
-        graphics.pose().translate(0.0F, this.scroll, 0.0F);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0.0F, (float) this.scroll);
 
         for (FormattedCharSequence line : this.description) {
-            graphics.drawString(this.minecraft.font, line,
+            graphics.text(this.minecraft.font, line,
                     offsetX + WINDOW_INSIDE_X + INNER_PADDING,
-                    offsetY + WINDOW_INSIDE_Y + INNER_PADDING,
-                    0xffffff, true);
+                    offsetY + WINDOW_INSIDE_Y + INNER_PADDING, 0xFFFFFFFF, true);
             offsetY += this.minecraft.font.lineHeight + 2;
         }
 
@@ -120,13 +118,12 @@ public class MissionCard {
 
         for (FormattedCharSequence line : this.minecraft.font.split(FormattedText.of(String.format("XYZ: %d, %d, %d", pos.getX(), pos.getY(), pos.getZ())),
                 WINDOW_INSIDE_WIDTH - (INNER_PADDING * 2))) {
-            graphics.drawString(this.minecraft.font, line,
+            graphics.text(this.minecraft.font, line,
                     offsetX + WINDOW_INSIDE_X + INNER_PADDING,
-                    offsetY + WINDOW_INSIDE_Y + INNER_PADDING,
-                    0xededed, true);
+                    offsetY + WINDOW_INSIDE_Y + INNER_PADDING, 0xFFEDEDED, true);
             offsetY += this.minecraft.font.lineHeight + 2;
         }
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
         graphics.disableScissor();
     }
 }

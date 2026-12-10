@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -85,19 +87,19 @@ public class WorldSlashProjectile extends JujutsuProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putFloat("roll", this.getRoll());
-        pCompound.putInt("length", this.getLength());
+        output.putFloat("roll", this.getRoll());
+        output.putInt("length", this.getLength());
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.entityData.set(DATE_ROLL, pCompound.getFloat("roll"));
-        this.entityData.set(DATA_LENGTH, pCompound.getInt("length"));
+        this.entityData.set(DATE_ROLL, input.getFloatOr("roll", 0.0F));
+        this.entityData.set(DATA_LENGTH, input.getIntOr("length", 0));
     }
 
     @Override
@@ -134,7 +136,7 @@ public class WorldSlashProjectile extends JujutsuProjectile {
             for (int x = 0; x < length; x++) {
                 BlockPos current = BlockPos.containing(start.add(end.subtract(start).scale((1.0D / length) * x).add(forward.scale(z))));
 
-                AABB bounds = AABB.ofSize(current.getCenter(), 1.0D, 1.0D, 1.0D);
+                AABB bounds = AABB.ofSize(Vec3.atCenterOf(current), 1.0D, 1.0D, 1.0D);
 
                 hits.addAll(this.level().getEntities(this, bounds));
 
@@ -143,7 +145,7 @@ public class WorldSlashProjectile extends JujutsuProjectile {
                 this.level().setBlockAndUpdate(current, Blocks.AIR.defaultBlockState());
 
                 if (!state.isAir()) {
-                    ((ServerLevel) this.level()).sendParticles(ParticleTypes.EXPLOSION, current.getCenter().x, current.getCenter().y, current.getCenter().z,
+                    ((ServerLevel) this.level()).sendParticles(ParticleTypes.EXPLOSION, Vec3.atCenterOf(current).x, Vec3.atCenterOf(current).y, Vec3.atCenterOf(current).z,
                             0, 1.0D, 0.0D, 0.0D, 1.0D);
                 }
             }
@@ -155,7 +157,7 @@ public class WorldSlashProjectile extends JujutsuProjectile {
     public void tick() {
         super.tick();
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (Entity entity : this.getHits()) {
                 if (!(entity instanceof LivingEntity living)) {
                     entity.discard();
@@ -173,7 +175,7 @@ public class WorldSlashProjectile extends JujutsuProjectile {
                     distance = 0.0F;
                 }
                 float strength = 1.0F - (Math.min(living.getBbHeight(), distance) / living.getBbHeight());
-                living.hurt(JJKDamageSources.worldSlash(this, owner), living.getMaxHealth() * strength);
+                EntityUtil.hurt(living, JJKDamageSources.worldSlash(this, owner), living.getMaxHealth() * strength);
             }
         }
 

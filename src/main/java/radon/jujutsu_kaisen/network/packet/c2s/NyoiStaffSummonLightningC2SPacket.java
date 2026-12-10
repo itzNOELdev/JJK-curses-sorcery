@@ -5,7 +5,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
@@ -19,7 +19,7 @@ import radon.jujutsu_kaisen.entity.NyoiStaffEntity;
 import java.util.UUID;
 
 public record NyoiStaffSummonLightningC2SPacket(UUID identifier) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<NyoiStaffSummonLightningC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "nyoi_staff_summon_lightning_serverbound"));
+    public static final CustomPacketPayload.Type<NyoiStaffSummonLightningC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "nyoi_staff_summon_lightning_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, NyoiStaffSummonLightningC2SPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             NyoiStaffSummonLightningC2SPacket::identifier,
@@ -30,7 +30,7 @@ public record NyoiStaffSummonLightningC2SPacket(UUID identifier) implements Cust
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sender)) return;
 
-            if (!(sender.serverLevel().getEntity(this.identifier) instanceof NyoiStaffEntity staff)) return;
+            if (!(sender.level().getEntity(this.identifier) instanceof NyoiStaffEntity staff)) return;
             if (!staff.isCharged() || staff.getOwner() != sender) return;
 
             IJujutsuCapability cap = sender.getCapability(JujutsuCapabilityHandler.INSTANCE);

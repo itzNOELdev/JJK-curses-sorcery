@@ -20,7 +20,7 @@ public class CameraShakeHandler {
     public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         if (current == null) return;
 
-        float time = (float) (event.getCamera().getEntity().tickCount + event.getPartialTick());
+        float time = (float) (event.getCamera().entity().tickCount + event.getPartialTick());
         float shakeX = Mth.cos(time * current.speed) * current.intensity;
         float shakeY = Mth.sin(time * current.speed) * current.intensity;
         event.setPitch(event.getPitch() + shakeX);

@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.effect.base;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -32,7 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class BeamEntity extends JujutsuProjectile {
+public abstract class BeamEntity extends JujutsuProjectile implements IUnculledEntity {
     private static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(BeamEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_PITCH = SynchedEntityData.defineId(BeamEntity.class, EntityDataSerializers.FLOAT);
     public double endPosX, endPosY, endPosZ;
@@ -50,7 +52,6 @@ public abstract class BeamEntity extends JujutsuProjectile {
     protected BeamEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     protected BeamEntity(EntityType<? extends Projectile> pType, LivingEntity owner, float power) {
@@ -128,7 +129,7 @@ public abstract class BeamEntity extends JujutsuProjectile {
 
         if (this.shouldSwing()) {
             if (this.getTime() % 5 == 0) {
-                owner.swing(InteractionHand.MAIN_HAND);
+                owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             }
         }
 
@@ -158,7 +159,7 @@ public abstract class BeamEntity extends JujutsuProjectile {
 
             for (Entity entity : entities) {
                 if (entity == owner) continue;
-                if (!entity.hurt(JJKDamageSources.indirectJujutsuAttack(this, owner, this.getSource()), this.getDamage() * this.getPower()))
+                if (!EntityUtil.hurt(entity, JJKDamageSources.indirectJujutsuAttack(this, owner, this.getSource()), this.getDamage() * this.getPower()))
                     continue;
 
                 if (this.causesFire()) {
@@ -166,7 +167,7 @@ public abstract class BeamEntity extends JujutsuProjectile {
                 }
             }
 
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 double radius = this.getScale() * 2.0F;
 
                 AABB bounds = new AABB(this.collidePosX - radius, this.collidePosY - radius, this.collidePosZ - radius,
@@ -194,7 +195,7 @@ public abstract class BeamEntity extends JujutsuProjectile {
                             if (!this.causesFire()) continue;
 
                             if (this.random.nextInt(3) == 0 && this.level().getBlockState(pos).isAir() &&
-                                    this.level().getBlockState(pos.below()).isSolidRender(this.level(), pos.below())) {
+                                    this.level().getBlockState(pos.below()).isSolidRender()) {
                                 this.level().setBlockAndUpdate(pos, BaseFireBlock.getState(this.level(), pos));
                             }
                         }
@@ -233,7 +234,7 @@ public abstract class BeamEntity extends JujutsuProjectile {
     }
 
     private void calculateEndPos() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.endPosX = this.getX() + this.getRange() * Math.cos(this.renderYaw) * Math.cos(this.renderPitch);
             this.endPosZ = this.getZ() + this.getRange() * Math.sin(this.renderYaw) * Math.cos(this.renderPitch);
             this.endPosY = this.getY() + this.getRange() * Math.sin(this.renderPitch);

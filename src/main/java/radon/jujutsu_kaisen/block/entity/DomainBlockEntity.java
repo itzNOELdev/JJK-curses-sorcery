@@ -1,6 +1,9 @@
 package radon.jujutsu_kaisen.block.entity;
 
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -55,26 +58,26 @@ public class DomainBlockEntity extends TemporaryBlockEntity {
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(pTag, pRegistries);
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
 
-        pTag.putBoolean("initialized", this.initialized);
+        output.putBoolean("initialized", this.initialized);
 
         if (this.initialized) {
-            pTag.putUUID("identifier", this.identifier);
-            pTag.putInt("death", this.death);
+            output.store("identifier", UUIDUtil.CODEC, this.identifier);
+            output.putInt("death", this.death);
         }
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
 
-        this.initialized = pTag.getBoolean("initialized");
+        this.initialized = input.getBooleanOr("initialized", false);
 
         if (this.initialized) {
-            this.identifier = pTag.getUUID("identifier");
-            this.death = pTag.getInt("death");
+            this.identifier = input.read("identifier", UUIDUtil.CODEC).orElseThrow();
+            this.death = input.getIntOr("death", 0);
         }
     }
 }

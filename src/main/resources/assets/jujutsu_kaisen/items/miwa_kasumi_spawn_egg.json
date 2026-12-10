@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jujutsu_kaisen:item/miwa_kasumi_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 3225680
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 8762830
+      }
+    ]
+  }
+}

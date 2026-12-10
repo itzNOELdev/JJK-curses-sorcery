@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "jujutsu_kaisen:item/wings",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,230 +1,80 @@
 package radon.jujutsu_kaisen.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.Vec3;
 
 public class FakeEntityRenderer {
-    public static boolean isFakeRender;
-    public static boolean isCustomWalkAnimation;
-    public static float walkAnimationPosition;
-    public static float walkAnimationSpeed;
-
     private final Entity entity;
-
-    private final int tickCount;
-    private final boolean sneak;
-    public float yBodyRot;
-    private float yRot;
-    private float xRot;
-    private float yHeadRot;
-    private float attackAnim;
-
-    private float position = 0.0F;
-    private float speed = 0.0F;
-
-    private boolean baby;
-
-    private float alpha = 1.0F;
+    private final EntityRenderState frozen;
+    private Float yaw;
+    private float pitch;
 
     public FakeEntityRenderer(Entity entity) {
         this.entity = entity;
-
-        this.tickCount = entity.tickCount;
-
-        this.yRot = entity.getYRot();
-        this.xRot = entity.getXRot();
-
-        this.sneak = entity.isShiftKeyDown();
-
-        if (entity instanceof LivingEntity living) {
-            this.yHeadRot = living.yHeadRot;
-            this.yBodyRot = living.yBodyRot;
-
-            this.attackAnim = living.attackAnim;
-
-            this.position = living.walkAnimation.position();
-            this.speed = living.walkAnimation.speed();
-        }
-
-        if (entity instanceof Mob mob) {
-            this.baby = mob.isBaby();
-        }
+        this.frozen = dispatcher().extractEntity(entity, 1.0F);
     }
 
     public void setFullRotation(float yaw, float pitch) {
-        this.yRot = yaw;
-        this.xRot = pitch;
-        this.yHeadRot = yaw;
-        this.yBodyRot = yaw;
+        this.yaw = yaw;
+        this.pitch = pitch;
     }
 
-    public void setAlpha(float alpha) {
-        this.alpha = alpha;
+    private static EntityRenderDispatcher dispatcher() {
+        return Minecraft.getInstance().getEntityRenderDispatcher();
     }
 
-    public void translate(PoseStack poseStack, float partialTicks) {
-        Minecraft mc = Minecraft.getInstance();
-
-        EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
-        EntityRenderer<? super Entity> renderer = dispatcher.getRenderer(this.entity);
-
-        Vec3 offset = renderer.getRenderOffset(this.entity, partialTicks);
-
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
-
-        poseStack.translate(-camera.x + offset.x, -camera.y + offset.y, -camera.z + offset.z);
+    public Snapshot extract(float partialTick) {
+        EntityRenderDispatcher dispatcher = dispatcher();
+        EntityRenderState state = dispatcher.extractEntity(this.entity, partialTick);
+        state.ageInTicks = (int) this.frozen.ageInTicks + partialTick;
+        state.isInvisible = false;
+        state.outlineColor = 0;
+        state.nameTag = null;
+        state.shadowPieces.clear();
+        state.displayFireAnimation = false;
+        if (state instanceof LivingEntityRenderState current && this.frozen instanceof LivingEntityRenderState original) {
+            current.isInvisibleToPlayer = false;
+            current.hasRedOverlay = false;
+            current.deathTime = 0;
+            current.bodyRot = this.yaw != null ? this.yaw : original.bodyRot;
+            current.yRot = this.yaw != null ? 0.0F : original.yRot;
+            current.xRot = this.yaw != null ? this.pitch : original.xRot;
+            current.isBaby = original.isBaby;
+            current.ageScale = original.ageScale;
+            current.walkAnimationPos = original.walkAnimationPos;
+            current.walkAnimationSpeed = Mth.clamp(original.walkAnimationSpeed, 0.0F, 1.0F);
+            if (current instanceof ArmedEntityRenderState armed && original instanceof ArmedEntityRenderState originalArmed) {
+                armed.swingAnimation = originalArmed.swingAnimation;
+                armed.currentSwing = originalArmed.currentSwing;
+            }
+            if (current instanceof HumanoidRenderState humanoid && original instanceof HumanoidRenderState originalHumanoid) {
+                humanoid.isCrouching = originalHumanoid.isCrouching;
+            }
+        }
+        return new Snapshot(dispatcher, state);
     }
 
-    public void render(Vec3 pos, float partialTicks) {
-        PoseStack poseStack = new PoseStack();
-        poseStack.translate(pos.x, pos.y, pos.z);
-        this.translate(poseStack, partialTicks);
-        this.render(poseStack, partialTicks);
-    }
-
-    public void setup(Runnable runnable) {
-        boolean invisible = this.entity.isInvisible();
-
-        this.entity.setInvisible(false);
-
-        int tickCount = this.entity.tickCount;
-
-        this.entity.tickCount = this.tickCount;
-
-        float yRot = this.entity.getYRot();
-        float yRotO = this.entity.yRotO;
-
-        float xRot = this.entity.getXRot();
-        float xRotO = this.entity.xRotO;
-
-        this.entity.setYRot(this.yRot);
-        this.entity.yRotO = this.yRot;
-
-        this.entity.setXRot(this.xRot);
-        this.entity.xRotO = this.xRot;
-
-        boolean sneak = this.entity.isShiftKeyDown();
-
-        this.entity.setShiftKeyDown(this.sneak);
-
-        int hurtTime = 0;
-        int deathTime = 0;
-
-        float yHeadRot = 0.0F;
-        float yHeadRotO = 0.0F;
-
-        float yBodyRot = 0.0F;
-        float yBodyRotO = 0.0F;
-
-        float attackAnim = 0.0F;
-        float oAttackAnim = 0.0F;
-
-        if (this.entity instanceof LivingEntity living) {
-            hurtTime = living.hurtTime;
-
-            living.hurtTime = 0;
-
-            deathTime = living.deathTime;
-
-            living.deathTime = 0;
-
-            yHeadRot = living.yHeadRot;
-            yHeadRotO = living.yHeadRotO;
-
-            living.yHeadRot = this.yHeadRot;
-            living.yHeadRotO = this.yHeadRot;
-
-            yBodyRot = living.yBodyRot;
-            yBodyRotO = living.yBodyRotO;
-
-            living.yBodyRot = this.yBodyRot;
-            living.yBodyRotO = this.yBodyRot;
-
-            attackAnim = living.attackAnim;
-            oAttackAnim = living.oAttackAnim;
-
-            living.attackAnim = this.attackAnim;
-            living.oAttackAnim = this.attackAnim;
-
-            isCustomWalkAnimation = true;
-            walkAnimationPosition = this.position;
-            walkAnimationSpeed = this.speed;
+    public record Snapshot(EntityRenderDispatcher dispatcher, EntityRenderState state) {
+        public void submit(PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+            this.dispatcher.getRenderer(this.state).submit(this.state, poses, collector, camera);
         }
 
-        boolean baby = false;
-
-        if (this.entity instanceof Mob mob) {
-            baby = mob.isBaby();
-
-            mob.setBaby(this.baby);
+        public void submitFaded(PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera, double x, double y, double z, float alpha) {
+            poses.pushPose();
+            var offset = this.dispatcher.getRenderer(this.state).getRenderOffset(this.state);
+            poses.translate(x - camera.pos.x + offset.x, y - camera.pos.y + offset.y, z - camera.pos.z + offset.z);
+            EntityGeometry.submitFaded(this, poses, collector, camera, alpha);
+            poses.popPose();
         }
 
-        runnable.run();
-
-        if (this.entity instanceof Mob mob) {
-            mob.setBaby(baby);
-        }
-
-        if (this.entity instanceof LivingEntity living) {
-            isCustomWalkAnimation = false;
-
-            living.oAttackAnim = oAttackAnim;
-            living.attackAnim = attackAnim;
-
-            living.yBodyRotO = yBodyRotO;
-            living.yBodyRot = yBodyRot;
-
-            living.yHeadRotO = yHeadRotO;
-            living.yHeadRot = yHeadRot;
-
-            living.hurtTime = hurtTime;
-
-            living.deathTime = deathTime;
-        }
-
-        this.entity.setShiftKeyDown(sneak);
-
-        this.entity.xRotO = xRotO;
-        this.entity.setXRot(xRot);
-
-        this.entity.yRotO = yRotO;
-        this.entity.setYRot(yRot);
-
-        this.entity.tickCount = tickCount;
-
-        this.entity.setInvisible(invisible);
-    }
-
-    public void render(PoseStack poseStack, float partialTicks) {
-        this.setup(() -> MultiBufferSourceSingleton.use(buffer -> {
-            Minecraft mc = Minecraft.getInstance();
-
-            EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
-            EntityRenderer<? super Entity> renderer = dispatcher.getRenderer(this.entity);
-
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
-
-            isFakeRender = true;
-
-            renderer.render(this.entity, this.entity.getYRot(), partialTicks, poseStack, buffer,
-                    dispatcher.getPackedLightCoords(this.entity, partialTicks));
-
-            isFakeRender = false;
-
-            // For some reason this makes transparency work
-            if (this.alpha < 1.0F) buffer.getBuffer(RenderType.translucent());
-
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }));
     }
 }

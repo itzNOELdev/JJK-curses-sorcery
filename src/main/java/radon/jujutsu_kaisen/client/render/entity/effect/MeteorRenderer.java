@@ -1,92 +1,56 @@
 package radon.jujutsu_kaisen.client.render.entity.effect;
 
-
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.util.LightCoordsUtil;
 import radon.jujutsu_kaisen.block.JJKBlocks;
+import radon.jujutsu_kaisen.client.render.entity.EffectRenderer;
 import radon.jujutsu_kaisen.entity.effect.MeteorEntity;
 
-public class MeteorRenderer extends EntityRenderer<MeteorEntity> {
-    public MeteorRenderer(EntityRendererProvider.Context pContext) {
-        super(pContext);
+public class MeteorRenderer extends EffectRenderer<MeteorEntity> {
+    private static final BlockDisplayContext BLOCK_DISPLAY = BlockDisplayContext.create();
+    private final BlockModelResolver blocks;
+
+    public MeteorRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.blocks = context.getBlockModelResolver();
     }
 
     @Override
-    public void render(@NotNull MeteorEntity pEntity, float pEntityYaw, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBuffer, int packedLight) {
-        Minecraft mc = Minecraft.getInstance();
+    protected Effect extractEffect(MeteorEntity entity, State state, float partialTick) {
+        int size = entity.getSize();
+        int innerSquared = (size - 1) * (size - 1);
+        int outerSquared = size * size;
+        float height = entity.getBbHeight();
+        float angle = entity.getExplosionTime() < 10 ? (entity.getTime() + partialTick) * 15.0F : 0.0F;
+        BlockModelRenderState block = new BlockModelRenderState();
+        this.blocks.update(block, JJKBlocks.METEOR.get().defaultBlockState(), BLOCK_DISPLAY);
 
-        int size = pEntity.getSize();
-        BlockPos center = pEntity.blockPosition();
+        return (poses, collector, camera) -> {
+            poses.pushPose();
+            poses.translate(0.0, height / 2, 0.0);
+            poses.rotate(Axis.ZP.rotationDegrees(angle));
+            poses.rotate(Axis.YP.rotationDegrees(angle));
+            poses.translate(-0.5, -0.5, -0.5);
 
-        BlockRenderDispatcher renderer = mc.getBlockRenderer();
+            for (int x = -size; x <= size; x++) {
+                for (int y = -size; y <= size; y++) {
+                    for (int z = -size; z <= size; z++) {
+                        int distanceSquared = x * x + y * y + z * z;
+                        if (distanceSquared < innerSquared || distanceSquared >= outerSquared) continue;
 
-        pPoseStack.pushPose();
-        pPoseStack.translate(0.0D, pEntity.getBbHeight() / 2, 0.0D);
-
-        if (pEntity.getExplosionTime() < 10) {
-            float time = (pEntity.getTime() + pPartialTick) * 10.0F;
-            pPoseStack.mulPose(Axis.ZP.rotationDegrees(time * 1.5F));
-            pPoseStack.mulPose(Axis.YP.rotationDegrees(time * 1.5F));
-        }
-        pPoseStack.translate(-0.5D, -0.5D, -0.5D);
-
-        ModelBlockRenderer.enableCaching();
-
-        for (int x = -size; x <= size; x++) {
-            for (int y = -size; y <= size; y++) {
-                for (int z = -size; z <= size; z++) {
-                    double distance = Math.sqrt(x * x + y * y + z * z);
-
-                    if (distance < size && distance >= size - 1) {
-                        BlockPos pos = center.offset(x, y, z);
-
-                        BlockState state = JJKBlocks.METEOR.get().defaultBlockState();
-                        BakedModel model = renderer.getBlockModel(state);
-                        RandomSource rand = RandomSource.create();
-                        rand.setSeed(state.getSeed(pos));
-
-                        pPoseStack.pushPose();
-                        pPoseStack.translate(x, y, z);
-
-                        for (RenderType type : model.getRenderTypes(state, rand, ModelData.EMPTY)) {
-                            renderer.renderSingleBlock(state,
-                                    pPoseStack,
-                                    pBuffer,
-                                    LightTexture.FULL_BRIGHT,
-                                    OverlayTexture.NO_OVERLAY,
-                                    ModelData.EMPTY,
-                                    type);
-                        }
-                        pPoseStack.popPose();
+                        poses.pushPose();
+                        poses.translate(x, y, z);
+                        block.submit(poses, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+                        poses.popPose();
                     }
                 }
             }
-        }
-
-        ModelBlockRenderer.clearCache();
-
-        pPoseStack.popPose();
-    }
-
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull MeteorEntity pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+            poses.popPose();
+        };
     }
 }

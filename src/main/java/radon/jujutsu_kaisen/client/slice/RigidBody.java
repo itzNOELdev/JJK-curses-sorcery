@@ -1,13 +1,13 @@
 package radon.jujutsu_kaisen.client.slice;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -15,9 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.joml.*;
-import org.lwjgl.opengl.*;
 import radon.jujutsu_kaisen.JujutsuKaisen;
-import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.util.MathUtil;
 
 import java.lang.Math;
@@ -102,7 +100,7 @@ public class RigidBody {
         DUMMY.globalCentroid = Vec3.ZERO;
     }
 
-    private static final ResourceLocation BLOOD = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/misc/blood.png");
+    private static final Identifier BLOOD = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/misc/blood.png");
 
     private final List<CutModelData> chunk = new ArrayList<>();
 
@@ -390,49 +388,27 @@ public class RigidBody {
         this.bounds = new AABB(tMinX, tMinY, tMinZ, tMaxX, tMaxY, tMaxZ);
     }
 
-    public void render(int packedLight, float partialTicks) {
-        Minecraft mc = Minecraft.getInstance();
+    public ParticleGroupRenderState extract(int light, float partialTicks) {
+        Vec3 origin = this.prevPosition.lerp(this.position, partialTicks);
+        Quaternionf orientation = new Quaternionf();
+        MathUtil.quatFromMat(orientation, this.rotation);
+        orientation.slerp(this.prevRotation, 1.0F - partialTicks).normalize();
 
-        PoseStack poseStack = new PoseStack();
-
-        double d0 = Mth.lerp(partialTicks, this.prevPosition.x, this.position.x);
-        double d1 = Mth.lerp(partialTicks, this.prevPosition.y, this.position.y);
-        double d2 = Mth.lerp(partialTicks, this.prevPosition.z, this.position.z);
-
-        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
-        poseStack.translate(d0 - cam.x, d1 - cam.y, d2 - cam.z);
-
-        Quaternionf quaternionf = new Quaternionf();
-        MathUtil.quatFromMat(quaternionf, this.rotation);
-        quaternionf.slerp(this.prevRotation, 1.0F - partialTicks);
-        quaternionf.normalize();
-
-        poseStack.mulPose(quaternionf);
-
-        Matrix4f matrix4f = poseStack.last().pose();
-
-        Tesselator tesselator = Tesselator.getInstance();
-
-        for (RigidBody.CutModelData data : this.chunk) {
-            BufferBuilder builder = tesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.NEW_ENTITY);
-            data.data.tessellate(builder, matrix4f, packedLight);
-            MeshData mesh = builder.build();
-            if (mesh != null) {
-                data.type.draw(mesh);
+        return (collector, camera) -> {
+            PoseStack poses = new PoseStack();
+            poses.translate(origin.x - camera.pos.x, origin.y - camera.pos.y, origin.z - camera.pos.z);
+            poses.rotate(orientation);
+            for (CutModelData data : this.chunk) {
+                submitTriangles(collector, poses, data.type, data.data, light);
             }
-        }
-
-        for (RigidBody.CutModelData data : this.chunk) {
-            if (data.cap == null) continue;
-
-            RenderType type = RenderType.entityCutoutNoCull(BLOOD);
-            BufferBuilder builder = tesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.NEW_ENTITY);
-            data.cap.tessellate(builder, matrix4f, packedLight);
-            MeshData mesh = builder.build();
-            if (mesh != null) {
-                type.draw(mesh);
+            for (CutModelData data : this.chunk) {
+                if (data.cap != null) submitTriangles(collector, poses, RenderTypes.entityCutout(BLOOD), data.cap, light);
             }
-        }
+        };
+    }
+
+    private static void submitTriangles(SubmitNodeCollector collector, PoseStack poses, RenderType type, VertexData data, int light) {
+        collector.submitCustomGeometry(poses, type, (pose, vertices) -> data.tessellate(vertices, pose, light));
     }
 
     public static class CutModelData {
@@ -457,50 +433,28 @@ public class RigidBody {
         public float[] uv;
         public int[] color;
 
-        public void tessellate(BufferBuilder builder, Matrix4f matrix4f, int packedLight) {
-            this.tessellate(builder, matrix4f, false, packedLight);
-        }
-
-        public void tessellate(BufferBuilder builder, Matrix4f matrix4f, boolean flip, int packedLight) {
+        public void tessellate(VertexConsumer vertices, PoseStack.Pose pose, int light) {
             if (this.indices == null) return;
-
             for (int i = 0; i < this.indices.length; i += 3) {
                 Vec3 a = this.positions[this.indices[i]];
                 Vec3 b = this.positions[this.indices[i + 1]];
                 Vec3 c = this.positions[this.indices[i + 2]];
-
-                int tOB = 1;
-                int tOC = 2;
-
-                if (flip) {
-                    Vec3 tmp = b;
-                    b = c;
-                    c = tmp;
-                    tOB = 2;
-                    tOC = 1;
-                }
-
-                Vec3 normalized = b.subtract(a).cross(c.subtract(a)).normalize();
-
-                builder.addVertex(matrix4f, (float) a.x, (float) a.y, (float) a.z)
-                        .setColor(this.color[i])
-                        .setUv(this.uv[i * 2], this.uv[i * 2 + 1])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal((float) normalized.x, (float) normalized.y, (float) normalized.z);
-                builder.addVertex(matrix4f, (float) b.x, (float) b.y, (float) b.z)
-                        .setColor(this.color[i + tOB])
-                        .setUv(this.uv[(i + tOB) * 2], this.uv[(i + tOB) * 2 + 1])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal((float) normalized.x, (float) normalized.y, (float) normalized.z);
-                builder.addVertex(matrix4f, (float) c.x, (float) c.y, (float) c.z)
-                        .setColor(this.color[i + tOC])
-                        .setUv(this.uv[(i + tOC) * 2], this.uv[(i + tOC) * 2 + 1])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal((float) normalized.x, (float) normalized.y, (float) normalized.z);
+                Vec3 normal = b.subtract(a).cross(c.subtract(a)).normalize();
+                this.writeVertex(vertices, pose, a, normal, i, light);
+                this.writeVertex(vertices, pose, b, normal, i + 1, light);
+                this.writeVertex(vertices, pose, c, normal, i + 2, light);
+                // Entity pipelines use quads, so the fourth vertex makes the second triangle degenerate.
+                this.writeVertex(vertices, pose, c, normal, i + 2, light);
             }
+        }
+
+        private void writeVertex(VertexConsumer vertices, PoseStack.Pose pose, Vec3 point, Vec3 normal, int index, int light) {
+            vertices.addVertex(pose, (float) point.x, (float) point.y, (float) point.z)
+                    .setColor(this.color[index])
+                    .setUv(this.uv[index * 2], this.uv[index * 2 + 1])
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light)
+                    .setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
         }
 
         public float[] vertices() {

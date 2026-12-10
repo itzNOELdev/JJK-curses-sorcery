@@ -1,17 +1,19 @@
 package radon.jujutsu_kaisen.client.gui.screen;
 
 
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.client.gui.screen.tab.*;
 
@@ -26,7 +28,7 @@ public class JujutsuScreen extends Screen {
     public static final int WINDOW_INSIDE_HEIGHT = 113;
     public static final int BACKGROUND_TILE_WIDTH = 16;
     public static final int BACKGROUND_TILE_HEIGHT = 16;
-    private static final ResourceLocation WINDOW = ResourceLocation.parse("textures/gui/advancements/window.png");
+    private static final Identifier WINDOW = Identifier.parse("textures/gui/advancements/window.png");
     private static final int WINDOW_INSIDE_X = 9;
     private static final int WINDOW_INSIDE_Y = 18;
     private static int tabPage, maxPages;
@@ -40,7 +42,7 @@ public class JujutsuScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
 
     }
 
@@ -111,14 +113,17 @@ public class JujutsuScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double pMouseX = event.x();
+        double pMouseY = event.y();
+        int pButton = event.button();
         if (this.selectedTab != null) {
             int i = (this.width - WINDOW_WIDTH) / 2;
             int j = (this.height - WINDOW_HEIGHT) / 2;
             this.selectedTab.mouseClicked(pMouseX - i - WINDOW_INSIDE_X, pMouseY - j - WINDOW_INSIDE_Y, pButton);
         }
 
-        if (pButton == 0) {
+        if (pButton == InputConstants.MOUSE_BUTTON_LEFT) {
             int i = (this.width - WINDOW_WIDTH) / 2;
             int j = (this.height - WINDOW_HEIGHT) / 2;
 
@@ -129,52 +134,54 @@ public class JujutsuScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(pMouseX, pMouseY, pButton);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double pMouseX = event.x();
+        double pMouseY = event.y();
+        int pButton = event.button();
         if (this.selectedTab != null) {
             int i = (this.width - WINDOW_WIDTH) / 2;
             int j = (this.height - WINDOW_HEIGHT) / 2;
             this.selectedTab.mouseReleased(pMouseX - i - 9, pMouseY - j - 18, pButton);
         }
-        return super.mouseReleased(pMouseX, pMouseY, pButton);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+    public boolean keyPressed(KeyEvent event) {
         if (this.selectedTab != null) {
-            this.selectedTab.keyPressed(pKeyCode, pScanCode, pModifiers);
+            this.selectedTab.keyPressed(event);
         }
-        return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         int i = (this.width - WINDOW_WIDTH) / 2;
         int j = (this.height - WINDOW_HEIGHT) / 2;
 
         if (maxPages != 0) {
             Component page = Component.literal(String.format("%d / %d", tabPage + 1, maxPages + 1));
             int width = this.font.width(page);
-            pGuiGraphics.drawString(this.font, page.getVisualOrderText(), i + (WINDOW_WIDTH / 2) - (width / 2), j - 44, -1);
+            pGuiGraphics.text(this.font, page.getVisualOrderText(), i + (WINDOW_WIDTH / 2) - (width / 2), j - 44, -1);
         }
         this.renderInside(pGuiGraphics, i, j);
         this.renderWindow(pGuiGraphics, i, j);
         this.renderTooltips(pGuiGraphics, pMouseX, pMouseY, i, j);
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
-    private void renderInside(GuiGraphics graphics, int offsetX, int offsetY) {
+    private void renderInside(GuiGraphicsExtractor graphics, int offsetX, int offsetY) {
         if (this.selectedTab != null) {
             this.selectedTab.drawContents(graphics, offsetX + WINDOW_INSIDE_X, offsetY + WINDOW_INSIDE_Y);
         }
     }
 
-    public void renderWindow(GuiGraphics graphics, int offsetX, int offsetY) {
-        RenderSystem.enableBlend();
-        graphics.blit(WINDOW, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    public void renderWindow(GuiGraphicsExtractor graphics, int offsetX, int offsetY) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WINDOW, offsetX, offsetY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, 256, 256);
 
         for (JJKTab tab : this.tabs) {
             if (tab.getPage() == tabPage) {
@@ -189,20 +196,21 @@ public class JujutsuScreen extends Screen {
         }
     }
 
-    private void renderTooltips(GuiGraphics graphics, int mouseX, int mouseY, int offsetX, int offsetY) {
+    private void renderTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int offsetX, int offsetY) {
         if (this.selectedTab != null) {
             this.selectedTab.drawTooltips(graphics, mouseX, mouseY, offsetX, offsetY);
         }
 
         for (JJKTab JJKTab : this.tabs) {
             if (JJKTab.getPage() == tabPage && JJKTab.isMouseOver(offsetX, offsetY, mouseX, mouseY)) {
-                graphics.renderTooltip(this.font, JJKTab.getTitle(), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(this.font, JJKTab.getTitle(), mouseX, mouseY);
             }
         }
     }
 
     @Override
-    public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double pDragX, double pDragY) {
+        int pButton = event.button();
         if (pButton != InputConstants.MOUSE_BUTTON_LEFT) {
             this.isScrolling = false;
             return false;

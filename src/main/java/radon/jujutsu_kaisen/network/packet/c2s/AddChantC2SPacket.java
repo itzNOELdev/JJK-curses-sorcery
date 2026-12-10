@@ -5,7 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import radon.jujutsu_kaisen.JujutsuKaisen;
@@ -18,7 +18,7 @@ import radon.jujutsu_kaisen.data.chant.IChantData;
 import radon.jujutsu_kaisen.util.HelperMethods;
 
 public record AddChantC2SPacket(Ability ability, String chant) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<AddChantC2SPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "add_chant_serverbound"));
+    public static final CustomPacketPayload.Type<AddChantC2SPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "add_chant_serverbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, AddChantC2SPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY),
             AddChantC2SPacket::ability,

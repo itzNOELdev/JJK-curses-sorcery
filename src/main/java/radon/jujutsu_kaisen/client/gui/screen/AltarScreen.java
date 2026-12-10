@@ -1,12 +1,13 @@
 package radon.jujutsu_kaisen.client.gui.screen;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.input.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
@@ -15,37 +16,31 @@ import radon.jujutsu_kaisen.item.registry.JJKItems;
 import radon.jujutsu_kaisen.menu.AltarMenu;
 
 public class AltarScreen extends ItemCombinerScreen<AltarMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/container/altar.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/gui/container/altar.png");
 
     public AltarScreen(AltarMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle, TEXTURE);
     }
 
-    private void renderPlaceholderSlot(GuiGraphics graphics, Slot slot) {
+    private void renderPlaceholderSlot(GuiGraphicsExtractor graphics, Slot slot) {
         int i = slot.x;
         int j = slot.y;
         String s = null;
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(0.0F, 0.0F, 100.0F);
-
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        graphics.pose().pushMatrix();
+        graphics.nextStratum();
 
         if (this.minecraft != null && this.minecraft.player != null) {
-            graphics.renderFakeItem(JJKItems.VEIL_ROD.get().getDefaultInstance(), i, j);
-            graphics.renderItemDecorations(this.font, JJKItems.VEIL_ROD.get().getDefaultInstance(), i, j, s);
+            graphics.fakeItem(JJKItems.VEIL_ROD.get().getDefaultInstance(), i, j);
+            graphics.itemDecorations(this.font, JJKItems.VEIL_ROD.get().getDefaultInstance(), i, j, s);
         }
 
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     @Override
-    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
 
         Slot slot = this.menu.slots.get(4);
 
@@ -53,32 +48,32 @@ public class AltarScreen extends ItemCombinerScreen<AltarMenu> {
             int i = this.leftPos;
             int j = this.topPos;
 
-            pGuiGraphics.pose().pushPose();
-            pGuiGraphics.pose().translate((float) i, (float) j, 0.0F);
+            pGuiGraphics.pose().pushMatrix();
+            pGuiGraphics.pose().translate((float) i, (float) j);
 
             this.renderPlaceholderSlot(pGuiGraphics, slot);
 
-            pGuiGraphics.pose().popPose();
+            pGuiGraphics.pose().popMatrix();
         }
     }
 
     @Override
-    protected void renderErrorIcon(@NotNull GuiGraphics pGuiGraphics, int pX, int pY) {
+    protected void extractErrorIcon(@NotNull GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
 
     }
 
     @Override
-    public void resize(@NotNull Minecraft pMinecraft, int pWidth, int pHeight) {
-        this.init(pMinecraft, pWidth, pHeight);
+    public void resize(int pWidth, int pHeight) {
+        this.init(pWidth, pHeight);
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == 256) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.minecraft.player.closeContainer();
             }
         }
-        return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        return super.keyPressed(event);
     }
 }

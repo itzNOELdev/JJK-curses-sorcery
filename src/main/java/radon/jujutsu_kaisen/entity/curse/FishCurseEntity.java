@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -15,7 +17,8 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class FishCurseEntity extends PackCursedSpirit {
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("move.swim");
@@ -29,7 +32,7 @@ public class FishCurseEntity extends PackCursedSpirit {
 
         this.setLeader(leader);
 
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl<>(this, 20, true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -93,7 +96,7 @@ public class FishCurseEntity extends PackCursedSpirit {
         FlyingPathNavigation navigation = new FlyingPathNavigation(this, pLevel);
         navigation.setCanOpenDoors(false);
         navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
+        navigation.getNodeEvaluator().setCanPassDoors(true);
         return navigation;
     }
 
@@ -108,7 +111,7 @@ public class FishCurseEntity extends PackCursedSpirit {
         return null;
     }
 
-    private PlayState swimPredicate(AnimationState<FishCurseEntity> animationState) {
+    private PlayState swimPredicate(AnimationTest<FishCurseEntity> animationState) {
         if (animationState.isMoving()) {
             return animationState.setAndContinue(SWIM);
         }
@@ -117,6 +120,6 @@ public class FishCurseEntity extends PackCursedSpirit {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Swim", this::swimPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swim", this::swimPredicate));
     }
 }

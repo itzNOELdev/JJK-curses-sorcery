@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import radon.jujutsu_kaisen.entity.IUnculledEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,13 +23,12 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 import radon.jujutsu_kaisen.util.SorcererUtil;
 
-public class MiniUzumakiProjectile extends BeamEntity {
+public class MiniUzumakiProjectile extends BeamEntity implements IUnculledEntity {
     public static final double RANGE = 16.0D;
 
     public MiniUzumakiProjectile(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.noCulling = true;
     }
 
     public MiniUzumakiProjectile(LivingEntity owner, float power) {

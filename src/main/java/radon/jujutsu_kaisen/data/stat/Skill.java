@@ -2,7 +2,7 @@ package radon.jujutsu_kaisen.data.stat;
 
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -50,7 +50,7 @@ public enum Skill {
         return Component.translatable(String.format("skill.%s.%s.description", JujutsuKaisen.MOD_ID, this.name().toLowerCase()));
     }
 
-    public ResourceLocation getIcon() {
-        return ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/skill/%s.png", this.name().toLowerCase()));
+    public Identifier getIcon() {
+        return Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, String.format("textures/skill/%s.png", this.name().toLowerCase()));
     }
 }

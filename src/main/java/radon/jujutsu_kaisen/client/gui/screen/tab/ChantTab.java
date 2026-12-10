@@ -1,15 +1,16 @@
 package radon.jujutsu_kaisen.client.gui.screen.tab;
 
 
+import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
@@ -79,7 +80,7 @@ public class ChantTab extends JJKTab {
     }
 
     @Override
-    public void drawContents(GuiGraphics pGuiGraphics, int pX, int pY) {
+    public void drawContents(GuiGraphicsExtractor pGuiGraphics, int pX, int pY) {
         super.drawContents(pGuiGraphics, pX, pY);
 
         int i = (this.screen.width - JujutsuScreen.WINDOW_WIDTH) / 2;
@@ -88,11 +89,11 @@ public class ChantTab extends JJKTab {
         int xOffset = i + (JujutsuScreen.WINDOW_WIDTH - JujutsuScreen.WINDOW_INSIDE_WIDTH);
         int yOffset = j + (JujutsuScreen.WINDOW_HEIGHT - JujutsuScreen.WINDOW_INSIDE_HEIGHT);
 
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.chant.techniques", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.chant.techniques", JujutsuKaisen.MOD_ID)),
                 xOffset, yOffset, 16777215, true);
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.chant.chants", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.chant.chants", JujutsuKaisen.MOD_ID)),
                 xOffset + 77, yOffset, 16777215, true);
-        pGuiGraphics.drawString(this.minecraft.font, Component.translatable(String.format("gui.%s.chant.chant", JujutsuKaisen.MOD_ID)),
+        pGuiGraphics.text(this.minecraft.font, Component.translatable(String.format("gui.%s.chant.chant", JujutsuKaisen.MOD_ID)),
                 xOffset + 154, yOffset, 16777215, true);
     }
 
@@ -157,7 +158,7 @@ public class ChantTab extends JJKTab {
 
             IChantData data = cap.getChantData();
 
-            PacketDistributor.sendToServer(new AddChantC2SPacket(this.ability.get(), text));
+            ClientPacketDistributor.sendToServer(new AddChantC2SPacket(this.ability.get(), text));
             data.addChant(this.ability.get(), text);
 
             this.chants.refreshList();
@@ -173,7 +174,7 @@ public class ChantTab extends JJKTab {
 
             IChantData data = cap.getChantData();
 
-            PacketDistributor.sendToServer(new RemoveChantC2SPacket(this.ability.get(), this.chant.get()));
+            ClientPacketDistributor.sendToServer(new RemoveChantC2SPacket(this.ability.get(), this.chant.get()));
             data.removeChant(this.ability.get(), this.chant.get());
 
             this.chants.refreshList();
@@ -182,11 +183,11 @@ public class ChantTab extends JJKTab {
     }
 
     @Override
-    public void keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (this.add.active && pKeyCode == InputConstants.KEY_RETURN) {
-            this.add.onPress();
-        } else if (this.remove.active && pKeyCode == InputConstants.KEY_DELETE) {
-            this.remove.onPress();
+    public void keyPressed(KeyEvent event) {
+        if (this.add.active && event.key() == InputConstants.KEY_RETURN) {
+            this.add.onPress(event);
+        } else if (this.remove.active && event.key() == InputConstants.KEY_DELETE) {
+            this.remove.onPress(event);
         }
     }
 }

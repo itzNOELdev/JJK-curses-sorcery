@@ -51,7 +51,7 @@ public class ReleaseCurses extends Ability {
 
     @Override
     public void run(LivingEntity owner) {
-        if (owner.level().isClientSide) return;
+        if (owner.level().isClientSide()) return;
 
         IJujutsuCapability ownerCap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -84,7 +84,7 @@ public class ReleaseCurses extends Ability {
                 PacketDistributor.sendToPlayer(player, new SyncCurseManipulationDataS2CPacket(ownerCurseManipulationData.serializeNBT(player.registryAccess())));
             }
 
-            if (!owner.level().isClientSide) {
+            if (!owner.level().isClientSide()) {
                 makePoofParticles(curse);
             }
             curse.discard();

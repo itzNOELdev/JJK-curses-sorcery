@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity.curse;
 
 
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -19,8 +20,9 @@ import radon.jujutsu_kaisen.cursed_technique.CursedTechnique;
 import radon.jujutsu_kaisen.data.sorcerer.SorcererGrade;
 import radon.jujutsu_kaisen.entity.IControllableFlyingRide;
 import radon.jujutsu_kaisen.entity.sorcerer.SorcererEntity;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
 
 public class BirdCurseEntity extends CursedSpirit implements PlayerRideable, IControllableFlyingRide {
     private static final RawAnimation FLY = RawAnimation.begin().thenLoop("move.fly");
@@ -31,7 +33,7 @@ public class BirdCurseEntity extends CursedSpirit implements PlayerRideable, ICo
     public BirdCurseEntity(EntityType<? extends TamableAnimal> pType, Level pLevel) {
         super(pType, pLevel);
 
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl<>(this, 20, true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -79,7 +81,7 @@ public class BirdCurseEntity extends CursedSpirit implements PlayerRideable, ICo
         FlyingPathNavigation navigation = new FlyingPathNavigation(this, pLevel);
         navigation.setCanOpenDoors(false);
         navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
+        navigation.getNodeEvaluator().setCanPassDoors(true);
         return navigation;
     }
 
@@ -94,25 +96,24 @@ public class BirdCurseEntity extends CursedSpirit implements PlayerRideable, ICo
         return null;
     }
 
-    private PlayState flyPredicate(AnimationState<BirdCurseEntity> animationState) {
+    private PlayState flyPredicate(AnimationTest<BirdCurseEntity> animationState) {
         if (!this.onGround() || animationState.isMoving()) {
             return animationState.setAndContinue(FLY);
         }
         return PlayState.STOP;
     }
 
-    private PlayState swingPredicate(AnimationState<BirdCurseEntity> animationState) {
-        if (this.swinging) {
+    private PlayState swingPredicate(AnimationTest<BirdCurseEntity> animationState) {
+        if (this.isSwinging()) {
             return animationState.setAndContinue(SWING);
         }
-        animationState.getController().forceAnimationReset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "Fly", 5, this::flyPredicate));
-        controllerRegistrar.add(new AnimationController<>(this, "Swing", 2, this::swingPredicate));
+        controllerRegistrar.add(new AnimationController<>("Fly", 5, this::flyPredicate));
+        controllerRegistrar.add(new AnimationController<>("Swing", 2, this::swingPredicate));
     }
 
     @Override

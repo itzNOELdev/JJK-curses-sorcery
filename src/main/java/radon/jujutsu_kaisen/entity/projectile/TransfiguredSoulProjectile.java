@@ -1,6 +1,8 @@
 package radon.jujutsu_kaisen.entity.projectile;
 
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -62,17 +64,17 @@ public class TransfiguredSoulProjectile extends Projectile {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.addAdditionalSaveData(pCompound);
+    public void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        pCompound.putInt("time", this.getTime());
+        output.putInt("time", this.getTime());
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
-        super.readAdditionalSaveData(pCompound);
+    public void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        this.setTime(pCompound.getInt("time"));
+        this.setTime(input.getIntOr("time", 0));
     }
 
     @Override
@@ -91,7 +93,7 @@ public class TransfiguredSoulProjectile extends Projectile {
 
         Entity owner = this.getOwner();
 
-        if (!this.level().isClientSide && (owner == null || !owner.isAlive())) {
+        if (!this.level().isClientSide() && (owner == null || !owner.isAlive())) {
             this.discard();
         } else {
             super.tick();
@@ -102,7 +104,7 @@ public class TransfiguredSoulProjectile extends Projectile {
                 this.onHit(hit);
             }
 
-            this.checkInsideBlocks();
+            this.applyEffectsFromBlocks(this.position(), this.position());
 
             Vec3 movement = this.getDeltaMovement();
             double d0 = this.getX() + movement.x;
@@ -139,8 +141,8 @@ public class TransfiguredSoulProjectile extends Projectile {
     public void recreateFromPacket(@NotNull ClientboundAddEntityPacket pPacket) {
         super.recreateFromPacket(pPacket);
 
-        this.moveTo(pPacket.getX(), pPacket.getY(), pPacket.getZ(), pPacket.getYRot(), pPacket.getXRot());
-        this.setDeltaMovement(pPacket.getXa(), pPacket.getYa(), pPacket.getZa());
+        this.snapTo(pPacket.getX(), pPacket.getY(), pPacket.getZ(), pPacket.getYRot(), pPacket.getXRot());
+        this.setDeltaMovement(pPacket.getMovement());
     }
 
     @Override
@@ -153,7 +155,7 @@ public class TransfiguredSoulProjectile extends Projectile {
 
         if (entity == owner) return;
 
-        entity.hurt(this.damageSources().thrown(this, owner), DAMAGE);
+        EntityUtil.hurt(entity, this.damageSources().thrown(this, owner), DAMAGE);
 
         this.discard();
     }

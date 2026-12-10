@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.ability.disaster_flames;
 
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -63,7 +64,7 @@ public class MaximumMeteor extends Ability {
     @Override
     public void run(LivingEntity owner) {
         if (canSpawn(owner, this.getOutput(owner))) {
-            owner.swing(InteractionHand.MAIN_HAND);
+            owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
             MeteorEntity meteor = new MeteorEntity(owner, this.getOutput(owner));
             owner.level().addFreshEntity(meteor);

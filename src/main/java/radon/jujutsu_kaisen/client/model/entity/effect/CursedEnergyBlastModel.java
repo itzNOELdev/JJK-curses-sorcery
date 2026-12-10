@@ -1,20 +1,19 @@
 package radon.jujutsu_kaisen.client.model.entity.effect;
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
+import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.JujutsuKaisen;
 import radon.jujutsu_kaisen.entity.effect.CursedEnergyBlastEntity;
 
-public class CursedEnergyBlastModel extends EntityModel<CursedEnergyBlastEntity> {
-    public static final ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_blast"), "main");
+public class CursedEnergyBlastModel extends Model<Float> {
+    public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "cursed_energy_blast"), "main");
 
     private final ModelPart body1;
     private final ModelPart body2;
@@ -22,6 +21,7 @@ public class CursedEnergyBlastModel extends EntityModel<CursedEnergyBlastEntity>
     private final ModelPart body4;
 
     public CursedEnergyBlastModel(ModelPart root) {
+        super(root, JJKRenderTypes::energy);
         this.body1 = root.getChild("body1");
         this.body2 = root.getChild("body2");
         this.body3 = root.getChild("body3");
@@ -32,11 +32,7 @@ public class CursedEnergyBlastModel extends EntityModel<CursedEnergyBlastEntity>
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition part = mesh.getRoot();
 
-        part.addOrReplaceChild("body1", CubeListBuilder.create()
-                        .texOffs(0, 0)
-                        .addBox(-32.0F, -32.0F, -32.0F, 64, 64, 64, CubeDeformation.NONE),
-                PartPose.offset(0.0F, 16.0F, 0.0F));
-        part.addOrReplaceChild("body2", CubeListBuilder.create()
+        part.addOrReplaceChild("body4", CubeListBuilder.create()
                         .texOffs(0, 0)
                         .addBox(-32.0F, -32.0F, -32.0F, 64, 64, 64, CubeDeformation.NONE),
                 PartPose.offset(0.0F, 16.0F, 0.0F));
@@ -44,20 +40,16 @@ public class CursedEnergyBlastModel extends EntityModel<CursedEnergyBlastEntity>
                         .texOffs(0, 0)
                         .addBox(-32.0F, -32.0F, -32.0F, 64, 64, 64, CubeDeformation.NONE),
                 PartPose.offset(0.0F, 16.0F, 0.0F));
-        part.addOrReplaceChild("body4", CubeListBuilder.create()
+        part.addOrReplaceChild("body2", CubeListBuilder.create()
+                        .texOffs(0, 0)
+                        .addBox(-32.0F, -32.0F, -32.0F, 64, 64, 64, CubeDeformation.NONE),
+                PartPose.offset(0.0F, 16.0F, 0.0F));
+        part.addOrReplaceChild("body1", CubeListBuilder.create()
                         .texOffs(0, 0)
                         .addBox(-32.0F, -32.0F, -32.0F, 64, 64, 64, CubeDeformation.NONE),
                 PartPose.offset(0.0F, 16.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 64, 64);
-    }
-
-    @Override
-    public void renderToBuffer(@NotNull PoseStack pPoseStack, @NotNull VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, int color) {
-        this.body4.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
-        this.body3.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
-        this.body2.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
-        this.body1.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
     }
 
     private void setScale(ModelPart part, float xScale, float yScale, float zScale) {
@@ -67,7 +59,7 @@ public class CursedEnergyBlastModel extends EntityModel<CursedEnergyBlastEntity>
     }
 
     @Override
-    public void setupAnim(@NotNull CursedEnergyBlastEntity pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
+    public void setupAnim(Float pAgeInTicks) {
         float fraction = pAgeInTicks / CursedEnergyBlastEntity.DURATION;
         float scale = (float) (Math.pow(fraction, 0.5F) * 3 + 0.05F * Math.cos(pAgeInTicks * 3));
 

@@ -2,8 +2,8 @@ package radon.jujutsu_kaisen.client.gui.overlay;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.JujutsuKaisen;
@@ -24,10 +24,10 @@ import java.util.List;
 public class AbilityOverlay {
     private static int selected;
     private static List<Ability> abilities = new ArrayList<>();
-    public static LayeredDraw.Layer OVERLAY = (pGuiGraphics, pPartialTick) -> {
+    public static GuiLayer OVERLAY = (pGuiGraphics, pPartialTick) -> {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return;
 
         if (mc.player == null) return;
 
@@ -98,7 +98,7 @@ public class AbilityOverlay {
         return index;
     }
 
-    private static void renderScroll(GuiGraphics graphics, int index) {
+    private static void renderScroll(GuiGraphicsExtractor graphics, int index) {
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.player == null) return;
@@ -151,7 +151,7 @@ public class AbilityOverlay {
             if (i >= aboveStart && i <= aboveEnd || i >= belowStart && i <= belowEnd) {
                 color = (0x80 << 24) | color;
             }
-            graphics.drawString(mc.font, lines.get(i), x, y, color);
+            graphics.text(mc.font, lines.get(i), x, y, color);
             y += mc.font.lineHeight;
         }
     }
@@ -193,7 +193,7 @@ public class AbilityOverlay {
         }
     }
 
-    private static void renderToggle(GuiGraphics graphics, Ability ability) {
+    private static void renderToggle(GuiGraphicsExtractor graphics, Ability ability) {
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.player == null) return;
@@ -217,7 +217,7 @@ public class AbilityOverlay {
         int y = height - 20 - (lines.size() * mc.font.lineHeight + 2);
 
         for (Component line : lines) {
-            graphics.drawString(mc.font, line, x, y, 16777215);
+            graphics.text(mc.font, line, x, y, 0xFFFFFFFF);
             y += mc.font.lineHeight;
         }
     }
