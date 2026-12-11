@@ -44,7 +44,7 @@ public record RequestVisualDataC2SPacket(UUID src) implements CustomPacketPayloa
 
             ClientVisualHandler.ClientData client = new ClientVisualHandler.ClientData(abilityData.getToggled(), abilityData.getChanneled(), sorcererData.getTraits(),
                     sorcererData.getActiveTechniques(), sorcererData.getType(), sorcererData.getExperience(), sorcererData.getCursedEnergyColor());
-            PacketDistributor.sendToPlayer(sender, new ReceiveVisualDataS2CPacket(this.src, client.serializeNBT()));
+            PacketDistributor.sendToPlayer(sender, new ReceiveVisualDataS2CPacket(this.src, client));
         });
     }
 

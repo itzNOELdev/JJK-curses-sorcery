@@ -2,9 +2,7 @@ package radon.jujutsu_kaisen.network.packet.s2c;
 
 
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -15,18 +13,18 @@ import radon.jujutsu_kaisen.client.visual.ClientVisualHandler;
 
 import java.util.UUID;
 
-public record ReceiveVisualDataS2CPacket(UUID src, CompoundTag nbt) implements CustomPacketPayload {
+public record ReceiveVisualDataS2CPacket(UUID src, ClientVisualHandler.ClientData data) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ReceiveVisualDataS2CPacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "receive_visual_data_clientbound"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, ReceiveVisualDataS2CPacket> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             ReceiveVisualDataS2CPacket::src,
-            ByteBufCodecs.COMPOUND_TAG,
-            ReceiveVisualDataS2CPacket::nbt,
+            ClientVisualHandler.ClientData.STREAM_CODEC,
+            ReceiveVisualDataS2CPacket::data,
             ReceiveVisualDataS2CPacket::new
     );
 
     public void handle(IPayloadContext ctx) {
-        ctx.enqueueWork(() -> ClientVisualHandler.receive(this.src, this.nbt));
+        ctx.enqueueWork(() -> ClientVisualHandler.receive(this.src, this.data));
     }
 
     @Override

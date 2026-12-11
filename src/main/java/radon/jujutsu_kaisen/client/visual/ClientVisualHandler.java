@@ -2,8 +2,9 @@ package radon.jujutsu_kaisen.client.visual;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
@@ -34,16 +35,17 @@ import java.util.*;
 public class ClientVisualHandler {
     private static final Map<UUID, ClientData> synced = new HashMap<>();
 
-    public static void receive(UUID identifier, CompoundTag nbt) {
+    public static void receive(UUID identifier, ClientData incoming) {
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.player == null) return;
 
-        if (!synced.containsKey(identifier)) {
-            synced.put(identifier, new ClientData(nbt));
+        ClientData existing = synced.get(identifier);
+        if (existing == null) {
+            synced.put(identifier, incoming);
             return;
         }
-        synced.get(identifier).deserializeNBT(nbt);
+        existing.copyFrom(incoming);
     }
 
     @Nullable
@@ -116,6 +118,75 @@ public class ClientVisualHandler {
     }
 
     public static class ClientData {
+        private static final StreamCodec<RegistryFriendlyByteBuf, Ability> ABILITY_CODEC =
+                ByteBufCodecs.registry(JJKAbilities.ABILITY_KEY);
+        private static final StreamCodec<RegistryFriendlyByteBuf, CursedTechnique> TECHNIQUE_CODEC =
+                ByteBufCodecs.registry(JJKCursedTechniques.CURSED_TECHNIQUE_KEY);
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, ClientData> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public ClientData decode(RegistryFriendlyByteBuf buf) {
+                int toggledCount = buf.readVarInt();
+                Set<Ability> toggled = toggledCount == 0 ? new HashSet<>() : new HashSet<>(toggledCount);
+                for (int i = 0; i < toggledCount; i++) {
+                    toggled.add(ABILITY_CODEC.decode(buf));
+                }
+
+                Ability channeled = buf.readBoolean() ? ABILITY_CODEC.decode(buf) : null;
+
+                int traitMask = buf.readVarInt();
+                EnumSet<Trait> traits = EnumSet.noneOf(Trait.class);
+                Trait[] allTraits = Trait.values();
+                for (int i = 0; i < allTraits.length; i++) {
+                    if ((traitMask & (1 << i)) != 0) {
+                        traits.add(allTraits[i]);
+                    }
+                }
+
+                int techCount = buf.readVarInt();
+                Set<CursedTechnique> techniques = techCount == 0 ? new HashSet<>() : new HashSet<>(techCount);
+                for (int i = 0; i < techCount; i++) {
+                    techniques.add(TECHNIQUE_CODEC.decode(buf));
+                }
+
+                JujutsuType type = buf.readEnum(JujutsuType.class);
+                float experience = buf.readFloat();
+                int cursedEnergyColor = buf.readInt();
+
+                return new ClientData(toggled, channeled, traits, techniques, type, experience, cursedEnergyColor);
+            }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf buf, ClientData data) {
+                buf.writeVarInt(data.toggled.size());
+                for (Ability ability : data.toggled) {
+                    ABILITY_CODEC.encode(buf, ability);
+                }
+
+                if (data.channeled != null) {
+                    buf.writeBoolean(true);
+                    ABILITY_CODEC.encode(buf, data.channeled);
+                } else {
+                    buf.writeBoolean(false);
+                }
+
+                int traitMask = 0;
+                for (Trait trait : data.traits) {
+                    traitMask |= (1 << trait.ordinal());
+                }
+                buf.writeVarInt(traitMask);
+
+                buf.writeVarInt(data.techniques.size());
+                for (CursedTechnique technique : data.techniques) {
+                    TECHNIQUE_CODEC.encode(buf, technique);
+                }
+
+                buf.writeEnum(data.type);
+                buf.writeFloat(data.experience);
+                buf.writeInt(data.cursedEnergyColor);
+            }
+        };
+
         public Set<Ability> toggled;
         @Nullable
         public Ability channeled;
@@ -137,69 +208,17 @@ public class ClientVisualHandler {
             this.cursedEnergyColor = cursedEnergyColor;
         }
 
-        public ClientData(CompoundTag nbt) {
-            this.deserializeNBT(nbt);
-        }
-
-        public void deserializeNBT(CompoundTag nbt) {
-            this.channeled = nbt.contains("channeled") ? JJKAbilities.getValue(Identifier.parse(nbt.getStringOr("channeled", ""))) : null;
-
-            this.toggled = new HashSet<>();
-
-            for (Tag key : nbt.getListOrEmpty("toggled")) {
-                this.toggled.add(JJKAbilities.getValue(Identifier.parse(key.asString().orElseThrow())));
-            }
-
-            this.traits = new HashSet<>();
-
-            for (Tag tag : nbt.getListOrEmpty("traits")) {
-                this.traits.add(Trait.values()[((IntTag) tag).value()]);
-            }
-
-            this.techniques = new HashSet<>();
-
-            for (Tag key : nbt.getListOrEmpty("techniques")) {
-                this.techniques.add(JJKCursedTechniques.getValue(Identifier.parse(key.asString().orElseThrow())));
-            }
-
-            this.type = JujutsuType.values()[nbt.getIntOr("type", 0)];
-            this.experience = nbt.getFloatOr("experience", 0.0F);
-            this.cursedEnergyColor = nbt.getIntOr("cursed_energy_color", 0);
-        }
-
-        public CompoundTag serializeNBT() {
-            CompoundTag nbt = new CompoundTag();
-
-            ListTag toggledTag = new ListTag();
-
-            for (Ability ability : this.toggled) {
-                toggledTag.add(StringTag.valueOf(JJKAbilities.getKey(ability).toString()));
-            }
-            nbt.put("toggled", toggledTag);
-
-            if (this.channeled != null) {
-                nbt.putString("channeled", JJKAbilities.getKey(this.channeled).toString());
-            }
-
-            ListTag traitsTag = new ListTag();
-
-            for (Trait trait : this.traits) {
-                traitsTag.add(IntTag.valueOf(trait.ordinal()));
-            }
-            nbt.put("traits", traitsTag);
-
-            ListTag techniquesTag = new ListTag();
-
-            for (CursedTechnique technique : this.techniques) {
-                techniquesTag.add(StringTag.valueOf(JJKCursedTechniques.getKey(technique).toString()));
-            }
-            nbt.put("techniques", techniquesTag);
-
-            nbt.putInt("type", this.type.ordinal());
-            nbt.putFloat("experience", this.experience);
-            nbt.putInt("cursed_energy_color", this.cursedEnergyColor);
-
-            return nbt;
+        public void copyFrom(ClientData other) {
+            this.toggled.clear();
+            this.toggled.addAll(other.toggled);
+            this.channeled = other.channeled;
+            this.traits.clear();
+            this.traits.addAll(other.traits);
+            this.techniques.clear();
+            this.techniques.addAll(other.techniques);
+            this.type = other.type;
+            this.experience = other.experience;
+            this.cursedEnergyColor = other.cursedEnergyColor;
         }
     }
 }

@@ -23,6 +23,6 @@ public class ServerVisualHandler {
 
         ClientVisualHandler.ClientData client = new ClientVisualHandler.ClientData(abilityData.getToggled(), abilityData.getChanneled(), sorcererData.getTraits(),
                 sorcererData.getActiveTechniques(), sorcererData.getType(), sorcererData.getExperience(), sorcererData.getCursedEnergyColor());
-        PacketDistributor.sendToAllPlayers(new SyncVisualDataS2CPacket(entity.getUUID(), client.serializeNBT()));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new SyncVisualDataS2CPacket(entity.getUUID(), client));
     }
 }

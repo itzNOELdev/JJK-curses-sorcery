@@ -80,7 +80,7 @@ public class ServerChantHandler {
             }
 
             if (sorcererData.hasTrait(Trait.PERFECT_BODY)) {
-                PacketDistributor.sendToAllPlayers(new SyncMouthS2CPacket(owner.getUUID()));
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(owner, new SyncMouthS2CPacket(owner.getUUID()));
             }
         }
     }
