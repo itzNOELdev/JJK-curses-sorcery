@@ -72,6 +72,7 @@ public class SorcererData implements ISorcererData {
     private static final Identifier MOVEMENT_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/movement_speed");
     private static final Identifier HEALTH_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/health");
     private static final Identifier SCALE_MODIFIER = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "sorcerer/scale");
+    private static final int[] EMPTY_INT_ARRAY = new int[0];
     private final Set<Ability> unlocked;
     private final Set<CursedTechnique> additional;
     private final Set<Trait> traits;
@@ -104,7 +105,7 @@ public class SorcererData implements ISorcererData {
 
         this.unlocked = new HashSet<>();
         this.additional = new HashSet<>();
-        this.traits = new HashSet<>();
+        this.traits = EnumSet.noneOf(Trait.class);
         this.summons = new HashSet<>();
 
         this.nature = CursedEnergyNature.BASIC;
@@ -117,7 +118,7 @@ public class SorcererData implements ISorcererData {
     }
 
     private void updateSummons() {
-        if (!(this.owner.level() instanceof ServerLevel level)) return;
+        if (this.summons.isEmpty() || !(this.owner.level() instanceof ServerLevel level)) return;
 
         boolean dirty = false;
 
@@ -146,7 +147,7 @@ public class SorcererData implements ISorcererData {
     private void updateBrainDamage() {
         if (this.brainDamage == 0) return;
 
-        if (!this.owner.level().isClientSide()) {
+        if (!this.owner.level().isClientSide() && (this.brainDamageTimer % 20 == 0 || !this.owner.hasEffect(MobEffects.NAUSEA))) {
             this.owner.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 10 * 20, this.brainDamage - 1, false, false, false));
         }
 
@@ -161,14 +162,16 @@ public class SorcererData implements ISorcererData {
     }
 
     private void checkAdvancements(ServerPlayer player) {
-        if (this.traits.contains(Trait.SIX_EYES)) PlayerUtil.giveAdvancement(player, "six_eyes");
-        if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_BODY) || this.traits.contains(Trait.HEAVENLY_RESTRICTION_SORCERY))
-            PlayerUtil.giveAdvancement(player, "heavenly_restriction");
-        if (this.traits.contains(Trait.VESSEL)) PlayerUtil.giveAdvancement(player, "vessel");
+        if (!this.traits.isEmpty()) {
+            if (this.traits.contains(Trait.SIX_EYES)) PlayerUtil.giveAdvancement(player, "six_eyes");
+            if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_BODY) || this.traits.contains(Trait.HEAVENLY_RESTRICTION_SORCERY))
+                PlayerUtil.giveAdvancement(player, "heavenly_restriction");
+            if (this.traits.contains(Trait.VESSEL)) PlayerUtil.giveAdvancement(player, "vessel");
+            if (this.traits.contains(Trait.PERFECT_BODY))
+                PlayerUtil.giveAdvancement(player, "perfect_body");
+        }
         if (this.unlocked.contains(JJKAbilities.RCT1.get()))
             PlayerUtil.giveAdvancement(player, "reverse_cursed_technique");
-        if (this.traits.contains(Trait.PERFECT_BODY))
-            PlayerUtil.giveAdvancement(player, "perfect_body");
     }
 
     private void clearModifiers() {
@@ -189,43 +192,53 @@ public class SorcererData implements ISorcererData {
             if (!this.initialized) {
                 this.initialized = true;
                 this.generate(player);
+                this.checkAdvancements(player);
+            } else if (player.tickCount % 20 == 0) {
+                this.checkAdvancements(player);
             }
-            this.checkAdvancements(player);
         }
 
         if (this.burnout > 0) {
             this.burnout--;
         }
 
-        this.energy = Math.min(this.getMaxEnergy(), this.energy + (ConfigHolder.SERVER.cursedEnergyRegenerationAmount.get().floatValue() * (this.owner instanceof Player player ? (player.getFoodData().getFoodLevel() / 20.0F) : 1.0F)));
+        float regen = ConfigHolder.SERVER.cursedEnergyRegenerationAmount.get().floatValue();
+        if (regen > 0.0F) {
+            this.energy = Math.min(this.getMaxEnergy(), this.energy + (regen * (this.owner instanceof Player player ? (player.getFoodData().getFoodLevel() / 20.0F) : 1.0F)));
+        }
 
-        // Applying attribute modifiers
-        if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_BODY)) {
-            double damage = this.getBaseOutput() * 3.0D;
-            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER, damage, AttributeModifier.Operation.ADD_VALUE);
+        if (!this.traits.isEmpty()) {
+            // Applying attribute modifiers on server side (synced automatically by AttributeMap)
+            if (!this.owner.level().isClientSide()) {
+                if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_BODY)) {
+                    double damage = this.getBaseOutput() * 3.0D;
+                    EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER, damage, AttributeModifier.Operation.ADD_VALUE);
 
-            double speed = this.getBaseOutput();
-            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_SPEED, ATTACK_SPEED_MODIFIER, speed, AttributeModifier.Operation.ADD_VALUE);
+                    double speed = this.getBaseOutput();
+                    EntityUtil.applyModifier(this.owner, Attributes.ATTACK_SPEED, ATTACK_SPEED_MODIFIER, speed, AttributeModifier.Operation.ADD_VALUE);
 
-            double movement = this.getBaseOutput() * 0.05D;
-            EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, Math.min(this.owner.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 2, movement), AttributeModifier.Operation.ADD_VALUE);
+                    double movement = this.getBaseOutput() * 0.05D;
+                    EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, Math.min(this.owner.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 2, movement), AttributeModifier.Operation.ADD_VALUE);
 
-            if (this.owner.getHealth() < this.owner.getMaxHealth()) {
-                this.owner.heal(1.0F / 20);
+                    if (this.owner.getHealth() < this.owner.getMaxHealth()) {
+                        this.owner.heal(1.0F / 20);
+                    }
+                } else if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_SORCERY)) {
+                    EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER, 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                    EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                    EntityUtil.applyModifier(this.owner, Attributes.MAX_HEALTH, HEALTH_MODIFIER, -14, AttributeModifier.Operation.ADD_VALUE);
+                }
+
+                if (this.traits.contains(Trait.PERFECT_BODY)) {
+                    EntityUtil.applyModifier(this.owner, Attributes.SCALE, SCALE_MODIFIER, 0.25F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                }
             }
-        } else if (this.traits.contains(Trait.HEAVENLY_RESTRICTION_SORCERY)) {
-            EntityUtil.applyModifier(this.owner, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_MODIFIER, 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            EntityUtil.applyModifier(this.owner, Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED_MODIFIER, 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            EntityUtil.applyModifier(this.owner, Attributes.MAX_HEALTH, HEALTH_MODIFIER, -14, AttributeModifier.Operation.ADD_VALUE);
-        }
 
-        if (this.traits.contains(Trait.PERFECT_BODY)) {
-            EntityUtil.applyModifier(this.owner, Attributes.SCALE, SCALE_MODIFIER, 0.25F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        }
-
-        // Miscellaneous stuff
-        if (this.traits.contains(Trait.SIX_EYES) && !this.owner.getItemBySlot(EquipmentSlot.HEAD).is(JJKItems.BLINDFOLD.get())) {
-            this.owner.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, false, false, false));
+            if ((this.owner.tickCount % 20 == 0 || !this.owner.hasEffect(MobEffects.NIGHT_VISION))
+                    && this.traits.contains(Trait.SIX_EYES)
+                    && !this.owner.getItemBySlot(EquipmentSlot.HEAD).is(JJKItems.BLINDFOLD.get())) {
+                this.owner.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, false, false, false));
+            }
         }
 
         if (this.type == JujutsuType.CURSE) {
@@ -1023,10 +1036,21 @@ public class SorcererData implements ISorcererData {
                 players.loadPlayerData(new NameAndId(id, id.toString())).ifPresent(saved -> {
                     CompoundTag attachment = saved.getCompoundOrEmpty(AttachmentHolder.ATTACHMENTS_NBT_KEY);
                     attachment.getCompound(JujutsuKaisen.MOD_ID + ":sorcerer").ifPresent(tag -> {
-                        SorcererData data = new SorcererData(player);
-                        data.deserializeNBT(player.registryAccess(), tag);
-                        taken.addAll(data.getActiveTechniques());
-                        traits.addAll(data.getTraits());
+                        if (tag.contains("technique")) {
+                            CursedTechnique main = JJKCursedTechniques.getValue(Identifier.parse(tag.getStringOr("technique", "")));
+                            if (main != null) taken.add(main);
+                        }
+                        if (tag.contains("current_additional")) {
+                            CursedTechnique currentAdd = JJKCursedTechniques.getValue(Identifier.parse(tag.getStringOr("current_additional", "")));
+                            if (currentAdd != null) taken.add(currentAdd);
+                        }
+                        for (Tag entry : tag.getListOrEmpty("additional")) {
+                            CursedTechnique add = JJKCursedTechniques.getValue(Identifier.parse(entry.asString().orElseThrow()));
+                            if (add != null) taken.add(add);
+                        }
+                        for (int ordinal : tag.getIntArray("traits").orElse(EMPTY_INT_ARRAY)) {
+                            traits.add(Trait.values()[ordinal]);
+                        }
                     });
                 });
             }
@@ -1082,7 +1106,12 @@ public class SorcererData implements ISorcererData {
         }
         nbt.put("unlocked", unlockedTag);
 
-        nbt.putIntArray("traits", this.traits.stream().mapToInt(Trait::ordinal).toArray());
+        int[] traitOrdinals = new int[this.traits.size()];
+        int traitIdx = 0;
+        for (Trait trait : this.traits) {
+            traitOrdinals[traitIdx++] = trait.ordinal();
+        }
+        nbt.putIntArray("traits", traitOrdinals);
 
         ListTag summonsTag = new ListTag();
 
@@ -1136,7 +1165,7 @@ public class SorcererData implements ISorcererData {
 
         this.traits.clear();
 
-        for (int ordinal : nbt.getIntArray("traits").orElseGet(() -> new int[0])) {
+        for (int ordinal : nbt.getIntArray("traits").orElse(EMPTY_INT_ARRAY)) {
             this.traits.add(Trait.values()[ordinal]);
         }
 
