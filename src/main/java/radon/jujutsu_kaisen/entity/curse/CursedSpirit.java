@@ -46,8 +46,10 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
     private static final double HUNGRY_RANGE = 128.0D;
     private static final int HUNGRY_CHANCE = 50;
     private static final int UPDATE_INTERVAL = 5 * 20;
+    private static final TargetingConditions HUNGRY_TARGET_CONDITIONS = TargetingConditions.forCombat().range(HUNGRY_RANGE);
     private static final EntityDataAccessor<Boolean> DATA_HIDING = SynchedEntityData.defineId(CursedSpirit.class, EntityDataSerializers.BOOLEAN);
     private boolean hungry;
+    private boolean goalsCreated;
 
     protected CursedSpirit(EntityType<? extends TamableAnimal> pType, Level pLevel) {
         super(pType, pLevel);
@@ -228,25 +230,20 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
 
         if (!this.hungry) return;
 
-        TargetingConditions conditions = TargetingConditions.forCombat().range(HUNGRY_RANGE)
-                .selector((entity, level) -> {
-                    if (entity instanceof AbstractVillager) return true;
-
-                    IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
-
-                    if (cap == null) return false;
-
-                    ISorcererData data = cap.getSorcererData();
-
-                    return data.getType() == JujutsuType.SORCERER;
-                });
-
         AABB bounds = this.getBoundingBox().inflate(HUNGRY_RANGE, 4.0D, HUNGRY_RANGE);
 
         LivingEntity target = ((ServerLevel) this.level())
                 .getNearestEntity(
-                        this.level().getEntitiesOfClass(LivingEntity.class, bounds),
-                        conditions,
+                        this.level().getEntitiesOfClass(LivingEntity.class, bounds, entity -> {
+                            if (entity == this || entity.isRemoved() || !entity.isAlive()) return false;
+                            if (entity instanceof AbstractVillager) return true;
+
+                            IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
+                            if (cap == null) return false;
+
+                            return cap.getSorcererData().getType() == JujutsuType.SORCERER;
+                        }),
+                        HUNGRY_TARGET_CONDITIONS,
                         this,
                         this.getX(),
                         this.getEyeY(),
@@ -293,9 +290,11 @@ public abstract class CursedSpirit extends SummonEntity implements GeoEntity, IS
     public void onAddedToLevel() {
         super.onAddedToLevel();
 
-        if (!this.isCustom()) this.createGoals();
-
         if (!this.level().isClientSide()) {
+            if (!this.goalsCreated && !this.isCustom()) {
+                this.goalsCreated = true;
+                this.createGoals();
+            }
             this.update();
         }
     }

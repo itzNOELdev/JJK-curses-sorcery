@@ -66,6 +66,7 @@ public class NearestAttackableCurseGoal extends TargetGoal {
         if (!(this.mob.level() instanceof ServerLevel level)) return;
 
         this.target = level.getNearestEntity(this.mob.level().getEntitiesOfClass(LivingEntity.class, this.getTargetSearchArea(this.getFollowDistance()), entity -> {
+            if (entity == this.mob || entity.isRemoved() || !entity.isAlive()) return false;
             if (!(entity instanceof TamableAnimal tamable) || !tamable.isTame()) {
                 IJujutsuCapability cap = entity.getCapability(JujutsuCapabilityHandler.INSTANCE);
 

@@ -27,6 +27,7 @@ import java.util.Arrays;
 
 public abstract class SorcererEntity extends PathfinderMob implements GeoEntity, ISorcerer {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private boolean goalsCreated;
 
     protected SorcererEntity(EntityType<? extends PathfinderMob> pType, Level pLevel) {
         super(pType, pLevel);
@@ -140,7 +141,10 @@ public abstract class SorcererEntity extends PathfinderMob implements GeoEntity,
     public void onAddedToLevel() {
         super.onAddedToLevel();
 
-        if (!this.isCustom()) this.createGoals();
+        if (!this.level().isClientSide() && !this.goalsCreated && !this.isCustom()) {
+            this.goalsCreated = true;
+            this.createGoals();
+        }
 
         this.init();
     }
