@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -11,10 +12,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -188,6 +191,10 @@ public class DomainAmplification extends Ability implements IToggled {
             this.setDirty();
         }
 
+        public boolean isEmpty() {
+            return this.hits.isEmpty();
+        }
+
         public void tick(ServerLevel level) {
             Iterator<HitsNBT> iter = this.hits.values().iterator();
 
@@ -206,9 +213,7 @@ public class DomainAmplification extends Ability implements IToggled {
                 if (!(level.getEntity(nbt.victim()) instanceof LivingEntity victim) || victim.isRemoved() || victim.isDeadOrDying()) {
                     iter.remove();
                     this.setDirty();
-                    continue;
                 }
-                this.setDirty();
             }
         }
 
@@ -255,12 +260,36 @@ public class DomainAmplification extends Ability implements IToggled {
 
     @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
+        private static final Map<ResourceKey<Level>, DomainAmplificationData> ACTIVE_STORAGE = new HashMap<>();
+
+        @SubscribeEvent
+        public static void onLevelLoad(LevelEvent.Load event) {
+            if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+            DomainAmplificationData storage = level.getDataStorage().computeIfAbsent(DomainAmplificationData.TYPE);
+            if (!storage.isEmpty()) {
+                ACTIVE_STORAGE.put(level.dimension(), storage);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onLevelUnload(LevelEvent.Unload event) {
+            if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+            ACTIVE_STORAGE.remove(level.dimension());
+        }
+
         @SubscribeEvent
         public static void onLevelTickPre(LevelTickEvent.Pre event) {
             if (!(event.getLevel() instanceof ServerLevel level)) return;
 
-            DomainAmplificationData storage = level.getDataStorage().computeIfAbsent(DomainAmplificationData.TYPE);
+            DomainAmplificationData storage = ACTIVE_STORAGE.get(level.dimension());
+            if (storage == null) return;
+
             storage.tick(level);
+            if (storage.isEmpty()) {
+                ACTIVE_STORAGE.remove(level.dimension());
+            }
         }
 
         @SubscribeEvent
@@ -283,7 +312,8 @@ public class DomainAmplification extends Ability implements IToggled {
 
             if (!data.hasToggled(JJKAbilities.DOMAIN_AMPLIFICATION.get())) return;
 
-            DomainAmplificationData storage = ((ServerLevel) victim.level()).getDataStorage().computeIfAbsent(DomainAmplificationData.TYPE);
+            DomainAmplificationData storage = ACTIVE_STORAGE.computeIfAbsent(((ServerLevel) victim.level()).dimension(),
+                    dim -> ((ServerLevel) victim.level()).getDataStorage().computeIfAbsent(DomainAmplificationData.TYPE));
             storage.hit(attacker, victim);
         }
 

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.EntityHitResult;
@@ -20,6 +22,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import radon.jujutsu_kaisen.event.JJKDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -126,6 +129,10 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
             }
         }
 
+        public boolean isEmpty() {
+            return this.frozen.isEmpty();
+        }
+
         public void add(LivingEntity source, Entity target) {
             if (!this.frozen.containsKey(target.getUUID())) {
                 this.frozen.put(target.getUUID(), new FrozenProjectileNBT(source.getUUID(), target.getUUID(), target.getDeltaMovement()));
@@ -198,12 +205,41 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
 
     @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
     public static class ForgeEvents {
+        private static final Map<ResourceKey<Level>, FrozenProjectileData> ACTIVE_STORAGE = new HashMap<>();
+
+        private static FrozenProjectileData getStorage(ServerLevel level) {
+            return ACTIVE_STORAGE.computeIfAbsent(level.dimension(),
+                    dim -> level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE));
+        }
+
+        @SubscribeEvent
+        public static void onLevelLoad(LevelEvent.Load event) {
+            if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+            FrozenProjectileData data = level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE);
+            if (!data.isEmpty()) {
+                ACTIVE_STORAGE.put(level.dimension(), data);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onLevelUnload(LevelEvent.Unload event) {
+            if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+            ACTIVE_STORAGE.remove(level.dimension());
+        }
+
         @SubscribeEvent
         public static void onLevelTickPre(LevelTickEvent.Pre event) {
             if (!(event.getLevel() instanceof ServerLevel level)) return;
 
-            FrozenProjectileData data = level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE);
+            FrozenProjectileData data = ACTIVE_STORAGE.get(level.dimension());
+            if (data == null) return;
+
             data.tick(level);
+            if (data.isEmpty()) {
+                ACTIVE_STORAGE.remove(level.dimension());
+            }
         }
 
         @SubscribeEvent
@@ -224,7 +260,7 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
 
             if (!DamageUtil.isBlockable(owner, projectile)) return;
 
-            FrozenProjectileData storage = level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE);
+            FrozenProjectileData storage = getStorage(level);
 
             storage.add(owner, projectile);
 
@@ -245,12 +281,15 @@ public class Infinity extends Ability implements IToggled, IChanneled, IDuration
 
             if (!data.hasActive(JJKAbilities.INFINITY.get())) return;
 
-            FrozenProjectileData storage = level.getDataStorage().computeIfAbsent(FrozenProjectileData.TYPE);
+            FrozenProjectileData storage = null;
 
             for (Entity entity : EntityUtil.getTouchableEntities(Entity.class, owner.level(), owner, owner.getBoundingBox().inflate(RANGE))) {
                 if (entity.getDeltaMovement().lengthSqr() <= 1.0E-7D) continue;
                 if (entity instanceof Projectile projectile && !DamageUtil.isBlockable(owner, projectile)) continue;
 
+                if (storage == null) {
+                    storage = getStorage(level);
+                }
                 storage.add(owner, entity);
             }
         }
