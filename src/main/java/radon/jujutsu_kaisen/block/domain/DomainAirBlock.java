@@ -43,7 +43,7 @@ public class DomainAirBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pPos, @NotNull BlockState pState) {
-        return JJKBlockEntities.DOMAIN.get().create(pPos, pState);
+        return null;
     }
 
     @Override

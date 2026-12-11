@@ -2,8 +2,11 @@ package radon.jujutsu_kaisen.entity.domain;
 
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -59,6 +62,9 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
     private final Map<UUID, Vec3> positions = new HashMap<>();
     private final LongArrayList placedPositions = new LongArrayList();
+    private final LongArrayList placedAirPositions = new LongArrayList();
+    private final Long2ObjectOpenHashMap<BlockState> airStates = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectOpenHashMap<CompoundTag> airSavedNbt = new Long2ObjectOpenHashMap<>();
     @javax.annotation.Nullable
     private Int2ObjectOpenHashMap<LongArrayList> pendingBuild;
     private int buildCenterX;
@@ -119,6 +125,32 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
             this.positions.put(nbt.read("identifier", UUIDUtil.CODEC).orElseThrow(), new Vec3(nbt.getDoubleOr("x", 0.0D),
                     nbt.getDoubleOr("y", 0.0D), nbt.getDoubleOr("z", 0.0D)));
         }
+
+        input.read("air_backup", ExtraCodecs.NBT).flatMap(Tag::asCompound).ifPresent(backup -> {
+            long[] airPos = backup.getLongArray("air_pos").orElseGet(() -> new long[0]);
+            for (long p : airPos) {
+                this.placedAirPositions.add(p);
+            }
+            ListTag paletteTag = backup.getListOrEmpty("palette");
+            List<BlockState> palette = new ArrayList<>(paletteTag.size());
+            var blockLookup = this.level().holderLookup(Registries.BLOCK);
+            for (Tag t : paletteTag) {
+                palette.add(NbtUtils.readBlockState(blockLookup, (CompoundTag) t));
+            }
+            long[] statePos = backup.getLongArray("state_pos").orElseGet(() -> new long[0]);
+            int[] stateIdx = backup.getIntArray("state_idx").orElseGet(() -> new int[0]);
+            for (int i = 0; i < Math.min(statePos.length, stateIdx.length); i++) {
+                int idx = stateIdx[i];
+                if (idx >= 0 && idx < palette.size()) {
+                    this.airStates.put(statePos[i], palette.get(idx));
+                }
+            }
+            for (Tag t : backup.getListOrEmpty("saved")) {
+                CompoundTag entry = (CompoundTag) t;
+                long p = entry.getLongOr("pos", 0L);
+                entry.getCompound("data").ifPresent(c -> this.airSavedNbt.put(p, c));
+            }
+        });
     }
 
     @Override
@@ -141,6 +173,46 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
             positionsTag.add(nbt);
         }
         output.store("positions", ExtraCodecs.NBT, positionsTag);
+
+        if (!this.placedAirPositions.isEmpty()) {
+            CompoundTag backup = new CompoundTag();
+            backup.putLongArray("air_pos", this.placedAirPositions.toLongArray());
+
+            if (!this.airStates.isEmpty()) {
+                Map<BlockState, Integer> paletteIndex = new HashMap<>();
+                ListTag paletteTag = new ListTag();
+                long[] statePos = new long[this.airStates.size()];
+                int[] stateIdx = new int[this.airStates.size()];
+                int i = 0;
+                for (var entry : this.airStates.long2ObjectEntrySet()) {
+                    BlockState s = entry.getValue();
+                    int idx = paletteIndex.computeIfAbsent(s, k -> {
+                        int next = paletteTag.size();
+                        paletteTag.add(NbtUtils.writeBlockState(k));
+                        return next;
+                    });
+                    statePos[i] = entry.getLongKey();
+                    stateIdx[i] = idx;
+                    i++;
+                }
+                backup.put("palette", paletteTag);
+                backup.putLongArray("state_pos", statePos);
+                backup.putIntArray("state_idx", stateIdx);
+            }
+
+            if (!this.airSavedNbt.isEmpty()) {
+                ListTag savedList = new ListTag();
+                for (var entry : this.airSavedNbt.long2ObjectEntrySet()) {
+                    CompoundTag item = new CompoundTag();
+                    item.putLong("pos", entry.getLongKey());
+                    item.put("data", entry.getValue());
+                    savedList.add(item);
+                }
+                backup.put("saved", savedList);
+            }
+
+            output.store("air_backup", ExtraCodecs.NBT, backup);
+        }
     }
 
     public int getRadius() {
@@ -212,6 +284,27 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
         else if (distance >= radius - 2) block = JJKBlocks.DOMAIN_SKY.get();
         else if (pos.getY() < centerY) block = blocks.get(HelperMethods.RANDOM.nextInt(blocks.size()));
         else block = JJKBlocks.DOMAIN_AIR.get();
+
+        if (block == JJKBlocks.DOMAIN_AIR.get()) {
+            if (existing instanceof ITemporaryBlockEntity tmp) {
+                previous = tmp.getOriginal();
+                saved = tmp.getSaved();
+            }
+
+            boolean wasDomainAir = previous != null && previous.is(JJKBlocks.DOMAIN_AIR.get());
+            if (TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, block.defaultBlockState(),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE, existing) && !wasDomainAir) {
+                long posLong = pos.asLong();
+                this.placedAirPositions.add(posLong);
+                if (previous != null && !previous.isAir()) {
+                    this.airStates.put(posLong, previous);
+                }
+                if (saved != null) {
+                    this.airSavedNbt.put(posLong, saved);
+                }
+            }
+            return;
+        }
 
         if (TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, block.defaultBlockState(),
                 Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE, existing) && !alreadyOwned) {
@@ -478,9 +571,9 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
                         }
                     }
                 }
-                DomainTeardownScheduler.enqueue(serverLevel, this.uuid, fallback);
+                DomainTeardownScheduler.enqueueDomain(serverLevel, this.uuid, fallback, this.placedAirPositions, this.airStates, this.airSavedNbt);
             } else {
-                DomainTeardownScheduler.enqueue(serverLevel, this.uuid, this.placedPositions);
+                DomainTeardownScheduler.enqueueDomain(serverLevel, this.uuid, this.placedPositions, this.placedAirPositions, this.airStates, this.airSavedNbt);
             }
 
             Set<IDomain> domains = VeilHandler.getDomains(serverLevel, this.getBounds());
