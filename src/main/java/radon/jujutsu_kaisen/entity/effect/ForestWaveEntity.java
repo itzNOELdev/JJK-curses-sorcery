@@ -54,6 +54,11 @@ public class ForestWaveEntity extends JujutsuProjectile {
     }
 
     @Override
+    protected boolean isProjectile() {
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
 

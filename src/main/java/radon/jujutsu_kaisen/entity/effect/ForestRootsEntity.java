@@ -55,6 +55,11 @@ public class ForestRootsEntity extends JujutsuProjectile implements GeoEntity, I
     }
 
     @Override
+    protected boolean isProjectile() {
+        return false;
+    }
+
+    @Override
     public void tick() {
         Entity victim = this.getVictim();
 
