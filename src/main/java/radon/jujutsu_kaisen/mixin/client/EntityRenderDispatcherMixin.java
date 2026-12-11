@@ -25,6 +25,16 @@ public class EntityRenderDispatcherMixin<E extends Entity> {
         }
     }
 
+    // A part entity reports its parent's type, so submit would look up the parent's renderer. Tag the state with the part
+    // renderer here, for every renderer: GeckoLib renderers override createRenderState(Entity, float) without calling super.
+    @Inject(method = "extractEntity", at = @At("RETURN"))
+    private void jjk$rememberPartRenderer(Entity entity, float partialTicks, CallbackInfoReturnable<EntityRenderState> callback) {
+        if (entity instanceof JJKPartEntity<?>) {
+            callback.getReturnValue().setRenderData(JJKPartEntityRenderDispatcher.RENDERER_OVERRIDE,
+                    JJKPartEntityRenderDispatcher.lookup(entity.getType()));
+        }
+    }
+
     @Inject(method = "getRenderer(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;)Lnet/minecraft/client/renderer/entity/EntityRenderer;",
             at = @At("HEAD"), cancellable = true)
     private void jjk$getPartRenderer(EntityRenderState state, CallbackInfoReturnable<EntityRenderer<?, ?>> callback) {

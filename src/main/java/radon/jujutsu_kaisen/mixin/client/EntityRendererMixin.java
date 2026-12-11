@@ -4,7 +4,6 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import radon.jujutsu_kaisen.client.JJKPartEntityRenderDispatcher;
-import radon.jujutsu_kaisen.entity.JJKPartEntity;
 import radon.jujutsu_kaisen.client.render.entity.sorcerer.SkinRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +23,7 @@ public abstract class EntityRendererMixin {
     @Inject(method = "createRenderState(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;",
             at = @At("RETURN"))
     private void jjk$rememberRenderer(Entity entity, float partialTick, CallbackInfoReturnable<EntityRenderState> callback) {
-        if (entity instanceof JJKPartEntity<?> || (Object) this instanceof SkinRenderer<?, ?>) {
+        if ((Object) this instanceof SkinRenderer<?, ?>) {
             EntityRenderer<?, ?> renderer = (EntityRenderer<?, ?>) (Object) this;
             callback.getReturnValue().setRenderData(JJKPartEntityRenderDispatcher.RENDERER_OVERRIDE, renderer);
         }
