@@ -11,11 +11,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import radon.jujutsu_kaisen.block.JJKBlocks;
+import radon.jujutsu_kaisen.block.domain.DomainSkyBlock;
 import radon.jujutsu_kaisen.block.entity.DomainSkyBlockEntity;
 import radon.jujutsu_kaisen.client.JJKRenderTypes;
 import radon.jujutsu_kaisen.client.render.domain.DomainRenderDispatcher;
@@ -28,9 +29,23 @@ public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBloc
     private static final int FACE_DOWN = 1 << 4;
     private static final int FACE_UP = 1 << 5;
 
+    private @Nullable DomainSkyBlockEntity maskOwner;
+    private int mask;
+
     @Override
     public State createRenderState() {
         return new State();
+    }
+
+    // Most sky blocks in a domain shell have every camera-facing face covered by another sky block. Rejecting them here,
+    // before the dispatcher allocates and fills a render state, keeps tens of thousands of hidden blocks off each frame.
+    @Override
+    public boolean shouldRender(DomainSkyBlockEntity block, Vec3 camera) {
+        if (!BlockEntityRenderer.super.shouldRender(block, camera) || block.getDomain() == null) return false;
+
+        this.maskOwner = block;
+        this.mask = visibleFaces(block, camera);
+        return this.mask != 0;
     }
 
     @Override
@@ -38,35 +53,8 @@ public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBloc
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(block, state, partialTick, camera, breakProgress);
         Identifier domain = block.getDomain();
-        if (domain == null) {
-            state.texture = null;
-            state.faceMask = 0;
-            return;
-        }
-
-        BlockPos pos = block.getBlockPos();
-        Level level = block.getLevel();
-        BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
-        int mask = 0;
-
-        if (camera.z > pos.getZ() + 1.0D && shouldRenderFace(level, neighborPos.setWithOffset(pos, Direction.SOUTH))) {
-            mask |= FACE_SOUTH;
-        }
-        if (camera.z < pos.getZ() && shouldRenderFace(level, neighborPos.setWithOffset(pos, Direction.NORTH))) {
-            mask |= FACE_NORTH;
-        }
-        if (camera.x > pos.getX() + 1.0D && shouldRenderFace(level, neighborPos.setWithOffset(pos, Direction.EAST))) {
-            mask |= FACE_EAST;
-        }
-        if (camera.x < pos.getX() && shouldRenderFace(level, neighborPos.setWithOffset(pos, Direction.WEST))) {
-            mask |= FACE_WEST;
-        }
-        if (camera.y < pos.getY() && shouldRenderFace(level, neighborPos.setWithOffset(pos, Direction.DOWN))) {
-            mask |= FACE_DOWN;
-        }
-        if (camera.y > pos.getY() + 1.0D && shouldRenderFace(level, neighborPos.setWithOffset(pos, Direction.UP))) {
-            mask |= FACE_UP;
-        }
+        int mask = domain == null ? 0 : this.maskOwner == block ? this.mask : visibleFaces(block, camera);
+        this.maskOwner = null;
 
         if (mask == 0) {
             state.texture = null;
@@ -78,10 +66,40 @@ public class DomainSkyBlockRenderer implements BlockEntityRenderer<DomainSkyBloc
         state.texture = DomainRenderDispatcher.getTexture(domain);
     }
 
-    private static boolean shouldRenderFace(@Nullable Level level, BlockPos neighborPos) {
+    private static int visibleFaces(DomainSkyBlockEntity block, Vec3 camera) {
+        BlockPos pos = block.getBlockPos();
+        Level level = block.getLevel();
+        // Neighbours in the same chunk are read from it directly; this runs for every sky block in view, every frame.
+        LevelChunk chunk = level == null ? null : level.getChunkAt(pos);
+        BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+        int mask = 0;
+
+        if (camera.z > pos.getZ() + 1.0D && shouldRenderFace(level, chunk, pos, neighborPos.setWithOffset(pos, Direction.SOUTH))) {
+            mask |= FACE_SOUTH;
+        }
+        if (camera.z < pos.getZ() && shouldRenderFace(level, chunk, pos, neighborPos.setWithOffset(pos, Direction.NORTH))) {
+            mask |= FACE_NORTH;
+        }
+        if (camera.x > pos.getX() + 1.0D && shouldRenderFace(level, chunk, pos, neighborPos.setWithOffset(pos, Direction.EAST))) {
+            mask |= FACE_EAST;
+        }
+        if (camera.x < pos.getX() && shouldRenderFace(level, chunk, pos, neighborPos.setWithOffset(pos, Direction.WEST))) {
+            mask |= FACE_WEST;
+        }
+        if (camera.y < pos.getY() && shouldRenderFace(level, chunk, pos, neighborPos.setWithOffset(pos, Direction.DOWN))) {
+            mask |= FACE_DOWN;
+        }
+        if (camera.y > pos.getY() + 1.0D && shouldRenderFace(level, chunk, pos, neighborPos.setWithOffset(pos, Direction.UP))) {
+            mask |= FACE_UP;
+        }
+        return mask;
+    }
+
+    private static boolean shouldRenderFace(@Nullable Level level, @Nullable LevelChunk chunk, BlockPos pos, BlockPos neighborPos) {
         if (level == null) return true;
-        BlockState neighbor = level.getBlockState(neighborPos);
-        return !neighbor.is(JJKBlocks.DOMAIN_SKY.get()) && !neighbor.isSolidRender();
+        boolean sameChunk = chunk != null && (neighborPos.getX() >> 4) == (pos.getX() >> 4) && (neighborPos.getZ() >> 4) == (pos.getZ() >> 4);
+        BlockState neighbor = sameChunk ? chunk.getBlockState(neighborPos) : level.getBlockState(neighborPos);
+        return !(neighbor.getBlock() instanceof DomainSkyBlock) && !neighbor.isSolidRender();
     }
 
     @Override
