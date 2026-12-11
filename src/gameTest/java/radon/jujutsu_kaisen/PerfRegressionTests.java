@@ -62,10 +62,21 @@ public class PerfRegressionTests {
 
     @SubscribeEvent
     public static void registerTests(RegisterGameTestsEvent event) {
-        var environment = event.registerEnvironment(id("perf_regression"));
-        var data = new TestData<>(environment, id("migration_smoke"), 200, 0, true);
-        TESTS.forEach((name, test) -> event.registerTest(id(name), new FunctionGameTestInstance(
-                ResourceKey.create(Registries.TEST_FUNCTION, id(name)), data)));
+        var defaultEnv = event.registerEnvironment(id("perf_regression"));
+        TESTS.forEach((name, test) -> {
+            // Isolate spatial tests into distinct environments so overlapping domains,
+            // veils, and explosions do not interfere when GameTestRunner packs cells together.
+            var env = switch (name) {
+                case "closed_domain_restores_terrain_and_barrel" -> event.registerEnvironment(id("perf_regression_closed"));
+                case "open_domain_hits_domain_blocks_and_respects_veil" -> event.registerEnvironment(id("perf_regression_open"));
+                case "veil_completes_and_restores_blocks" -> event.registerEnvironment(id("perf_regression_veil"));
+                case "explosion_handler_destroys_uncovered_stone" -> event.registerEnvironment(id("perf_regression_explosion"));
+                default -> defaultEnv;
+            };
+            var data = new TestData<>(env, id("migration_smoke"), 200, 0, true);
+            event.registerTest(id(name), new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION, id(name)), data));
+        });
     }
 
     private static Identifier id(String path) {
