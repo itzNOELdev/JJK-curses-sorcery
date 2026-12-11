@@ -261,7 +261,9 @@ public class BlueProjectile extends JujutsuProjectile {
         if (this.getTime() >= DURATION) {
             this.discard();
         } else {
-            this.spawnParticles();
+            if (this.level().isClientSide()) {
+                this.spawnParticles();
+            }
 
             if (this.getOwner() instanceof LivingEntity owner) {
                 if (this.getTime() < DELAY) {

@@ -1,21 +1,22 @@
 package radon.jujutsu_kaisen.util;
 
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 
 public class ParticleUtil {
 
     private static void sendParticles(ServerLevel pLevel, ServerPlayer pPlayer, boolean pLongDistance, double pPosX, double pPosY, double pPosZ, Packet<?> pPacket) {
         if (pPlayer.level() == pLevel) {
-            BlockPos pos = pPlayer.blockPosition();
+            double maxDist = pLongDistance ? 512.0D : 32.0D;
+            double dx = (pPlayer.getBlockX() + 0.5D) - pPosX;
+            double dy = (pPlayer.getBlockY() + 0.5D) - pPosY;
+            double dz = (pPlayer.getBlockZ() + 0.5D) - pPosZ;
 
-            if (pos.closerToCenterThan(new Vec3(pPosX, pPosY, pPosZ), pLongDistance ? 512.0D : 32.0D)) {
+            if (dx * dx + dy * dy + dz * dz < maxDist * maxDist) {
                 pPlayer.connection.send(pPacket);
             }
         }

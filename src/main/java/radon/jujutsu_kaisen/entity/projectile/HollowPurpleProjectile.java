@@ -185,7 +185,9 @@ public class HollowPurpleProjectile extends JujutsuProjectile {
 
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
 
-        this.spawnParticles();
+        if (this.level().isClientSide()) {
+            this.spawnParticles();
+        }
 
         if (this.getTime() < DELAY) {
             if (!owner.isAlive()) {

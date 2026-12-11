@@ -355,7 +355,9 @@ public class MeteorEntity extends JujutsuProjectile implements IUnculledEntity {
             return;
         }
 
-        this.spawnParticles();
+        if (this.level().isClientSide()) {
+            this.spawnParticles();
+        }
 
         if (this.getOwner() instanceof LivingEntity owner) {
             if (this.getTime() >= DELAY && this.getExplosionTime() == 0) {
