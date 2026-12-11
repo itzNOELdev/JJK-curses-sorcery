@@ -19,8 +19,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ExplosionHandler;
+import radon.jujutsu_kaisen.ParticleAnimator;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
+import radon.jujutsu_kaisen.client.particle.ParticleColors;
 import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -106,9 +108,44 @@ public class RedProjectile extends JujutsuProjectile {
         this.discard();
     }
 
+    private void spawnParticles() {
+        float time = this.getTime();
+        Vec3 center = new Vec3(this.getX(), this.getY() + (this.getBbHeight() / 2), this.getZ());
+        float radius = 0.25F;
+        float factor = Math.min(1.0F, time / DELAY);
+        int count = Math.round(radius * factor * 64);
+
+        ParticleAnimator.sphere(this.level(), center, () -> 0.0F, () -> radius * factor,
+                () -> radius * factor * 0.25F, count, 1.0F, true, true, 5, ParticleColors.LIGHT_RED);
+
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, (time * 0.5F) % 360.0F,
+                90.0F, 0.0F, 45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.05F);
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, 180.0F + ((time * 0.5F) % 180.0F),
+                90.0F, 0.0F, -45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.05F);
+
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, 180.0F + ((time * 0.5F) % 180.0F),
+                0.0F, 0.0F, 45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.1F);
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, (time * 0.5F) % 360.0F,
+                0.0F, 0.0F, -45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.05F);
+
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, (time * 0.5F) % 360.0F,
+                90.0F, 90.0F, 45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.05F);
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, 180.0F + ((time * 0.5F) % 180.0F),
+                90.0F, 90.0F, -45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.05F);
+
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, 180.0F + ((time * 0.5F) % 180.0F),
+                0.0F, 90.0F, 45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.05F);
+        ParticleAnimator.ring(this.level(), center, count / 2, radius * 1.5F * factor, (time * 0.5F) % 360.0F,
+                0.0F, 90.0F, -45.0F, ParticleColors.LIGHT_RED, radius * 1.5F * factor * 0.05F);
+    }
+
     @Override
     public void tick() {
         super.tick();
+
+        if (this.level().isClientSide()) {
+            this.spawnParticles();
+        }
 
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
 
