@@ -136,8 +136,16 @@ public class SlicedEntityParticle extends GeometryParticle {
         }
         if (this.parts.isEmpty()) return null;
         int light = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(this.entity, partialTick);
-        var states = this.parts.stream().map(part -> part.extract(light, partialTick)).toList();
-        return (collector, cameraState) -> states.forEach(state -> state.submit(collector, cameraState));
+        int count = this.parts.size();
+        ParticleGroupRenderState[] states = new ParticleGroupRenderState[count];
+        for (int i = 0; i < count; i++) {
+            states[i] = this.parts.get(i).extract(light, partialTick);
+        }
+        return (collector, cameraState) -> {
+            for (ParticleGroupRenderState state : states) {
+                state.submit(collector, cameraState);
+            }
+        };
     }
 
     public static class Provider implements ParticleProvider<SlicedEntityParticleOptions> {

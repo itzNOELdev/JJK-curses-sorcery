@@ -101,6 +101,7 @@ public class RigidBody {
     }
 
     private static final Identifier BLOOD = Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "textures/misc/blood.png");
+    private static final RenderType BLOOD_RENDER_TYPE = RenderTypes.entityCutout(BLOOD);
 
     private final List<CutModelData> chunk = new ArrayList<>();
 
@@ -215,14 +216,14 @@ public class RigidBody {
         for (VoxelShape shape : this.level.getBlockCollisions(null, this.bounds)) {
             if (shape.isEmpty()) continue;
 
-            for (int i = 0; i < this.colliders.size(); i++) {
-                Collider a = this.colliders.get(i);
-
-                if (!this.colliderBoundingBoxes.get(i).intersects(shape.bounds())) {
+            AABB shapeBounds = shape.bounds();
+            for (int i = 0, colliderCount = this.colliders.size(); i < colliderCount; i++) {
+                if (!this.colliderBoundingBoxes.get(i).intersects(shapeBounds)) {
                     continue;
                 }
 
-                Collider b = new AABBCollider(shape.bounds());
+                Collider a = this.colliders.get(i);
+                Collider b = new AABBCollider(shapeBounds);
                 GJK.GJKInfo info = GJK.colliding(this, null, a, b);
 
                 if (info.result == GJK.Result.COLLIDING) {
@@ -231,14 +232,16 @@ public class RigidBody {
             }
         }
 
-        for (RigidBody part : this.parts) {
-            if (part == this) continue;
+        for (int p = 0, partCount = this.parts.size(); p < partCount; p++) {
+            RigidBody part = this.parts.get(p);
+            if (part == this || !this.bounds.intersects(part.bounds)) continue;
 
-            for (int i = 0; i < this.colliders.size(); i++) {
+            for (int i = 0, colliderCount = this.colliders.size(); i < colliderCount; i++) {
+                AABB aBounds = this.colliderBoundingBoxes.get(i);
                 Collider a = this.colliders.get(i);
 
-                for (int j = 0; j < part.colliders.size(); j++) {
-                    if (!this.colliderBoundingBoxes.get(i).intersects(part.colliderBoundingBoxes.get(j))) {
+                for (int j = 0, otherCount = part.colliders.size(); j < otherCount; j++) {
+                    if (!aBounds.intersects(part.colliderBoundingBoxes.get(j))) {
                         continue;
                     }
 
@@ -398,11 +401,14 @@ public class RigidBody {
             PoseStack poses = new PoseStack();
             poses.translate(origin.x - camera.pos.x, origin.y - camera.pos.y, origin.z - camera.pos.z);
             poses.rotate(orientation);
-            for (CutModelData data : this.chunk) {
+            int size = this.chunk.size();
+            for (int i = 0; i < size; i++) {
+                CutModelData data = this.chunk.get(i);
                 submitTriangles(collector, poses, data.type, data.data, light);
             }
-            for (CutModelData data : this.chunk) {
-                if (data.cap != null) submitTriangles(collector, poses, RenderTypes.entityCutout(BLOOD), data.cap, light);
+            for (int i = 0; i < size; i++) {
+                CutModelData data = this.chunk.get(i);
+                if (data.cap != null) submitTriangles(collector, poses, BLOOD_RENDER_TYPE, data.cap, light);
             }
         };
     }
@@ -439,22 +445,41 @@ public class RigidBody {
                 Vec3 a = this.positions[this.indices[i]];
                 Vec3 b = this.positions[this.indices[i + 1]];
                 Vec3 c = this.positions[this.indices[i + 2]];
-                Vec3 normal = b.subtract(a).cross(c.subtract(a)).normalize();
-                this.writeVertex(vertices, pose, a, normal, i, light);
-                this.writeVertex(vertices, pose, b, normal, i + 1, light);
-                this.writeVertex(vertices, pose, c, normal, i + 2, light);
+                double abX = b.x - a.x;
+                double abY = b.y - a.y;
+                double abZ = b.z - a.z;
+                double acX = c.x - a.x;
+                double acY = c.y - a.y;
+                double acZ = c.z - a.z;
+                double cx = abY * acZ - abZ * acY;
+                double cy = abZ * acX - abX * acZ;
+                double cz = abX * acY - abY * acX;
+                double lenSq = cx * cx + cy * cy + cz * cz;
+                float nx = 0.0F;
+                float ny = 0.0F;
+                float nz = 0.0F;
+                if (lenSq >= 1.0E-8D) {
+                    double invLen = 1.0D / Math.sqrt(lenSq);
+                    nx = (float) (cx * invLen);
+                    ny = (float) (cy * invLen);
+                    nz = (float) (cz * invLen);
+                }
+                this.writeVertex(vertices, pose, a, nx, ny, nz, i, light);
+                this.writeVertex(vertices, pose, b, nx, ny, nz, i + 1, light);
+                this.writeVertex(vertices, pose, c, nx, ny, nz, i + 2, light);
                 // Entity pipelines use quads, so the fourth vertex makes the second triangle degenerate.
-                this.writeVertex(vertices, pose, c, normal, i + 2, light);
+                this.writeVertex(vertices, pose, c, nx, ny, nz, i + 2, light);
             }
         }
 
-        private void writeVertex(VertexConsumer vertices, PoseStack.Pose pose, Vec3 point, Vec3 normal, int index, int light) {
+        private void writeVertex(VertexConsumer vertices, PoseStack.Pose pose, Vec3 point,
+                                 float nx, float ny, float nz, int index, int light) {
             vertices.addVertex(pose, (float) point.x, (float) point.y, (float) point.z)
                     .setColor(this.color[index])
                     .setUv(this.uv[index * 2], this.uv[index * 2 + 1])
                     .setOverlay(OverlayTexture.NO_OVERLAY)
                     .setLight(light)
-                    .setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
+                    .setNormal(pose, nx, ny, nz);
         }
 
         public float[] vertices() {
