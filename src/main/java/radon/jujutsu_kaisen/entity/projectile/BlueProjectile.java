@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.Explosion;
 import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.ParticleAnimator;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
@@ -31,6 +33,9 @@ import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 import radon.jujutsu_kaisen.util.EntityUtil;
 import radon.jujutsu_kaisen.util.HelperMethods;
 import radon.jujutsu_kaisen.util.RotationUtil;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class BlueProjectile extends JujutsuProjectile {
     public static final double RANGE = 15.0D;
@@ -42,6 +47,8 @@ public class BlueProjectile extends JujutsuProjectile {
     private static final float MAX_RADIUS = 8.0F;
     private static final double OFFSET = 8.0D;
     private static final int PULL_RARITY = 10;
+
+    private final List<FallingBlockEntity> pulled = new ArrayList<>();
 
     public BlueProjectile(EntityType<? extends BlueProjectile> pType, Level level) {
         super(pType, level);
@@ -98,28 +105,41 @@ public class BlueProjectile extends JujutsuProjectile {
         double centerX = bounds.getCenter().x;
         double centerY = bounds.getCenter().y;
         double centerZ = bounds.getCenter().z;
+        double radiusSq = radius * radius;
+
+        ServerLevel level = (ServerLevel) this.level();
+        ServerExplosion explosion = this.createDestroyCheck(level, owner);
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
 
         for (int x = (int) bounds.minX; x <= bounds.maxX; x++) {
             for (int y = (int) bounds.minY; y <= bounds.maxY; y++) {
                 for (int z = (int) bounds.minZ; z <= bounds.maxZ; z++) {
-                    BlockPos pos = new BlockPos(x, y, z);
-                    BlockState state = this.level().getBlockState(pos);
+                    double dx = x - centerX;
+                    double dy = y - centerY;
+                    double dz = z - centerZ;
 
-                    double distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2) + Math.pow(z - centerZ, 2));
+                    if (dx * dx + dy * dy + dz * dz > radiusSq) continue;
 
-                    if (distance > radius) continue;
+                    mPos.set(x, y, z);
 
-                    if (!HelperMethods.isDestroyable((ServerLevel) this.level(), this, owner, pos)) continue;
+                    if (!HelperMethods.isDestroyable(level, this, owner, mPos, explosion)) continue;
 
-                    if (state.getFluidState().isEmpty()) {
-                        this.level().destroyBlock(pos, false);
+                    BlockPos pos = mPos.immutable();
+
+                    if (level.getBlockState(pos).getFluidState().isEmpty()) {
+                        level.destroyBlock(pos, false);
                     } else {
-                        this.level().setBlock(pos, Blocks.AIR.defaultBlockState(),
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(),
                                 Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }
                 }
             }
         }
+    }
+
+    private ServerExplosion createDestroyCheck(ServerLevel level, LivingEntity owner) {
+        return new ServerExplosion(level, owner, null, null, this.position(), this.getPower() * 20.0F,
+                false, Explosion.BlockInteraction.DESTROY);
     }
 
     private void hurtEntities() {
@@ -155,32 +175,58 @@ public class BlueProjectile extends JujutsuProjectile {
         double centerX = bounds.getCenter().x;
         double centerY = bounds.getCenter().y;
         double centerZ = bounds.getCenter().z;
+        double radiusSq = radius * radius;
+        int rarity = Math.round(radius * PULL_RARITY);
+
+        ServerLevel level = (ServerLevel) this.level();
+        ServerExplosion explosion = null;
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+
+        this.pulled.removeIf(Entity::isRemoved);
 
         for (int x = (int) bounds.minX; x <= bounds.maxX; x++) {
             for (int y = (int) bounds.minY; y <= bounds.maxY; y++) {
                 for (int z = (int) bounds.minZ; z <= bounds.maxZ; z++) {
-                    if (this.random.nextInt(Math.round(radius * PULL_RARITY)) != 0) continue;
+                    if (this.random.nextInt(rarity) != 0) continue;
 
-                    BlockPos pos = new BlockPos(x, y, z);
-                    BlockState state = this.level().getBlockState(pos);
+                    double dx = x - centerX;
+                    double dy = y - centerY;
+                    double dz = z - centerZ;
 
-                    double distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2) + Math.pow(z - centerZ, 2));
+                    if (dx * dx + dy * dy + dz * dz > radiusSq) continue;
 
-                    if (distance > radius) continue;
+                    mPos.set(x, y, z);
 
-                    if (!HelperMethods.isDestroyable((ServerLevel) this.level(), this, owner, pos)) continue;
+                    if (explosion == null) explosion = this.createDestroyCheck(level, owner);
 
-                    if (this.level().destroyBlock(pos, false)) {
-                        FallingBlockEntity entity = FallingBlockEntity.fall(this.level(), pos, state);
+                    if (!HelperMethods.isDestroyable(level, this, owner, mPos, explosion)) continue;
+
+                    BlockPos pos = mPos.immutable();
+                    BlockState state = level.getBlockState(pos);
+
+                    if (level.destroyBlock(pos, false)) {
+                        FallingBlockEntity entity = FallingBlockEntity.fall(level, pos, state);
                         entity.noPhysics = true;
-
-                        if (((ServerLevel) this.level()).getEntity(entity.getUUID()) == null) {
-                            this.level().addFreshEntity(entity);
-                        }
+                        // Blue destroys terrain without drops; a pulled block left over when Blue ends must not turn into an item.
+                        entity.dropItem = false;
+                        this.pulled.add(entity);
                     }
                 }
             }
         }
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+
+        if (this.level().isClientSide() || this.getRemovalReason() == null || !this.getRemovalReason().shouldDestroy()) return;
+
+        // Pulled blocks have no physics, so any not yet absorbed would otherwise drift through terrain for 30 seconds.
+        for (FallingBlockEntity entity : this.pulled) {
+            entity.discard();
+        }
+        this.pulled.clear();
     }
 
     private void spawnParticles() {
