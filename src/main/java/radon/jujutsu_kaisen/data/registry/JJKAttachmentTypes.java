@@ -1,7 +1,6 @@
 package radon.jujutsu_kaisen.data.registry;
 
 
-import com.mojang.serialization.Codec;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -70,8 +69,10 @@ public class JJKAttachmentTypes {
     public static final Supplier<AttachmentType<IMissionEntityData>> MISSION_ENTITY = ATTACHMENT_TYPES.register("mission_entity",
             AttachmentType.<IMissionEntityData>serializable(holder -> new MissionEntityData((LivingEntity) holder)).copyOnDeath()::build);
 
-    public static final Supplier<AttachmentType<Boolean>> CLEAVED = ATTACHMENT_TYPES.register("cleaved",
-            AttachmentType.builder(holder -> false).serialize(Codec.BOOL.fieldOf("value"))::build);
+    // Game time before which Malevolent Shrine will not start another cleave on the holder. Transient so an interrupted
+    // cleave (owner died or unloaded before its delayed damage ran) can never leave an entity permanently immune.
+    public static final Supplier<AttachmentType<Long>> CLEAVED = ATTACHMENT_TYPES.register("cleaved",
+            AttachmentType.builder(holder -> 0L)::build);
 
     public static final Supplier<AttachmentType<IJujutsuCapability>> CAPABILITY = ATTACHMENT_TYPES.register("capability",
             AttachmentType.builder(holder -> (IJujutsuCapability) new JujutsuCapability((LivingEntity) holder))::build);

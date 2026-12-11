@@ -165,7 +165,8 @@ public class MigrationSmokeTests {
         legacyEntity.put("neoforge:attachments", legacyAttachments);
         var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 2, 2);
         pig.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), legacyEntity));
-        helper.assertTrue(pig.getData(JJKAttachmentTypes.CLEAVED), "Legacy Cleaved attachment retains its value");
+        helper.assertTrue(pig.getData(JJKAttachmentTypes.CLEAVED) == 0L,
+                "Legacy Cleaved flag is dropped instead of leaving the entity permanently immune to Malevolent Shrine");
         helper.succeed();
     }
 

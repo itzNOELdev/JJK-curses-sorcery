@@ -19,11 +19,13 @@ public class MalevolentShrine extends DomainExpansion implements IOpenDomain {
     public void onHitLiving(DomainExpansionEntity domain, LivingEntity owner, LivingEntity entity, boolean instant) {
         super.onHitLiving(domain, owner, entity, instant);
 
-        if (!entity.getData(JJKAttachmentTypes.CLEAVED) && (instant || domain.getTime() >= DELAY)) {
+        long time = entity.level().getGameTime();
+
+        if (time >= entity.getData(JJKAttachmentTypes.CLEAVED) && (instant || domain.getTime() >= DELAY)) {
             Cleave cleave = JJKAbilities.CLEAVE.get();
             cleave.performEntity(owner, entity, domain, instant);
 
-            entity.setData(JJKAttachmentTypes.CLEAVED, true);
+            entity.setData(JJKAttachmentTypes.CLEAVED, time + Cleave.DURATION + 1);
         }
     }
 
