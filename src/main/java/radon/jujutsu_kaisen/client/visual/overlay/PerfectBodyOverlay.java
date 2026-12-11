@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -31,6 +32,21 @@ import top.theillusivec4.curios.api.CuriosApi;
 public class PerfectBodyOverlay implements IOverlay {
     public static final ContextKey<Boolean> PERFECT_BODY = new ContextKey<>(
             Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID, "perfect_body_arms"));
+    private static final RenderType[] MOUTH_RENDER_TYPES = new RenderType[4];
+
+    private static RenderType getMouthRenderType(int mouthIndex) {
+        if (mouthIndex >= 0 && mouthIndex < MOUTH_RENDER_TYPES.length) {
+            RenderType cached = MOUTH_RENDER_TYPES[mouthIndex];
+            if (cached == null) {
+                cached = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
+                        "textures/overlay/mouth_" + (mouthIndex + 1) + ".png"));
+                MOUTH_RENDER_TYPES[mouthIndex] = cached;
+            }
+            return cached;
+        }
+        return RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
+                "textures/overlay/mouth_" + (mouthIndex + 1) + ".png"));
+    }
 
     public static void extractPose(LivingEntity entity, HumanoidRenderState state) {
         ClientVisualHandler.ClientData client = ClientVisualHandler.get(entity);
@@ -54,8 +70,7 @@ public class PerfectBodyOverlay implements IOverlay {
 
     @Override
     public Submission extract(LivingEntity entity, ClientVisualHandler.ClientData client) {
-        var mouth = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(JujutsuKaisen.MOD_ID,
-                "textures/overlay/mouth_" + (client.mouth + 1) + ".png"));
+        var mouth = getMouthRenderType(client.mouth);
         var rightHand = new ItemStackRenderState();
         var leftHand = new ItemStackRenderState();
         var resolver = Minecraft.getInstance().getItemModelResolver();
