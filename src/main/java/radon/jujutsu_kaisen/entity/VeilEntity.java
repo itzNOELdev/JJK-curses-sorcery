@@ -4,6 +4,7 @@ package radon.jujutsu_kaisen.entity;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Mth;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -160,17 +161,26 @@ public class VeilEntity extends JJKEntity implements IVeil {
     @Override
     public boolean isBarrier(BlockPos pos) {
         int radius = this.getRadius();
-        BlockPos center = BlockPos.containing(this.position().add(0.0D, radius, 0.0D));
-        BlockPos relative = pos.subtract(center);
-        return Math.sqrt(relative.distSqr(Vec3i.ZERO)) >= radius - 1 && Math.sqrt(relative.distSqr(Vec3i.ZERO)) <= radius;
+        int dx = pos.getX() - Mth.floor(this.getX());
+        int dy = pos.getY() - Mth.floor(this.getY() + radius);
+        int dz = pos.getZ() - Mth.floor(this.getZ());
+        long distSq = (long) dx * dx + (long) dy * dy + (long) dz * dz;
+        long maxSq = (long) radius * radius;
+        if (radius <= 1) return distSq <= maxSq;
+        long inner = radius - 1L;
+        return distSq >= inner * inner && distSq <= maxSq;
     }
 
     @Override
     public boolean isInsideBarrier(BlockPos pos) {
         int radius = this.getRadius();
-        BlockPos center = BlockPos.containing(this.position().add(0.0D, radius, 0.0D));
-        BlockPos relative = pos.subtract(center);
-        return Math.sqrt(relative.distSqr(Vec3i.ZERO)) < radius - 1;
+        if (radius <= 1) return false;
+        int dx = pos.getX() - Mth.floor(this.getX());
+        int dy = pos.getY() - Mth.floor(this.getY() + radius);
+        int dz = pos.getZ() - Mth.floor(this.getZ());
+        long distSq = (long) dx * dx + (long) dy * dy + (long) dz * dz;
+        long inner = radius - 1L;
+        return distSq < inner * inner;
     }
 
     @Override

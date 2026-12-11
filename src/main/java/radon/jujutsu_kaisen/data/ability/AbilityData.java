@@ -108,7 +108,11 @@ public class AbilityData implements IAbilityData {
     }
 
     private void updateTickEvents() {
+        if (this.delayedTickEvents.isEmpty()) return;
+
         this.delayedTickEvents.removeIf(DelayedTickEvent::finished);
+
+        if (this.delayedTickEvents.isEmpty()) return;
 
         for (DelayedTickEvent current : new ArrayList<>(this.delayedTickEvents)) {
             current.tick();
@@ -120,7 +124,9 @@ public class AbilityData implements IAbilityData {
     }
 
     private void updateToggled() {
-        List<Ability> remove = new ArrayList<>();
+        if (this.toggled.isEmpty()) return;
+
+        List<Ability> remove = null;
 
         for (Ability ability : new ArrayList<>(this.toggled)) {
             if (this.disrupted.containsKey(ability)) continue;
@@ -132,12 +138,15 @@ public class AbilityData implements IAbilityData {
 
                 ((IToggled) ability).applyModifiers(this.owner);
             } else {
+                if (remove == null) remove = new ArrayList<>();
                 remove.add(ability);
             }
         }
 
-        for (Ability ability : remove) {
-            this.toggle(ability);
+        if (remove != null) {
+            for (Ability ability : remove) {
+                this.toggle(ability);
+            }
         }
     }
 

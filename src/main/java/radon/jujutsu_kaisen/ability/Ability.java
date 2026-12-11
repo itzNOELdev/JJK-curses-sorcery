@@ -374,7 +374,7 @@ public abstract class Ability {
         }
 
         float output = this.isScalable(owner) ? this.isChantable() ? ChantHandler.getOutput(owner, this) : sorcererData.getOutput() : 1.0F;
-        return Float.parseFloat(String.format(Locale.ROOT, "%.2f", cost * output));
+        return (float) (Math.round((double) (cost * output) * 100.0D) / 100.0D);
     }
 
     public enum ActivationType {
