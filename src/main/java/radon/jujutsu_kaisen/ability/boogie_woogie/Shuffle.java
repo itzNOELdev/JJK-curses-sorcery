@@ -44,7 +44,9 @@ public class Shuffle extends Ability implements IChanneled, IDurationable {
         if (data.isChanneling(this)) {
             return HelperMethods.RANDOM.nextInt(10) != 0;
         }
-        return this.getTargets(owner).contains(target) && HelperMethods.RANDOM.nextInt(40) == 0;
+        return HelperMethods.RANDOM.nextInt(40) == 0 && target != owner
+                && AABB.ofSize(owner.position(), RANGE, RANGE, RANGE).intersects(target.getBoundingBox())
+                && SwapSelf.canSwap(owner, target);
     }
 
     @Override
