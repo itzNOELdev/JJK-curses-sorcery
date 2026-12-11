@@ -15,6 +15,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -206,7 +208,9 @@ public class DismantleProjectile extends JujutsuProjectile {
 
         double depth = Math.max(1, Math.round(this.getDeltaMovement().length()));
 
-        List<Entity> entities = EntityUtil.getTouchableEntities(Entity.class, this.level(), owner, AABB.ofSize(center, 16.0D, 16.0D, 16.0D));
+        // Only living entities are acted on in tick(); querying every entity made each slash scan all other slashes nearby.
+        List<LivingEntity> entities = EntityUtil.getTouchableEntities(LivingEntity.class, this.level(), owner, AABB.ofSize(center, 16.0D, 16.0D, 16.0D));
+        ServerExplosion explosion = null;
 
         for (int z = 0; z < depth; z++) {
             for (int x = 0; x < length; x++) {
@@ -214,7 +218,7 @@ public class DismantleProjectile extends JujutsuProjectile {
 
                 AABB bounds = AABB.ofSize(Vec3.atCenterOf(current), 0.5D, 0.5D, 0.5D);
 
-                for (Entity entity : entities) {
+                for (LivingEntity entity : entities) {
                     if (entity.getBoundingBox().intersects(bounds)) {
                         hits.add(entity);
                     }
@@ -222,7 +226,12 @@ public class DismantleProjectile extends JujutsuProjectile {
 
                 if (!this.destroy) continue;
 
-                if (!HelperMethods.isDestroyable((ServerLevel) this.level(), this, owner, current)) continue;
+                if (explosion == null) {
+                    explosion = new ServerExplosion((ServerLevel) this.level(), owner, null, null, center,
+                            this.getPower() * 20.0F, false, Explosion.BlockInteraction.DESTROY);
+                }
+
+                if (!HelperMethods.isDestroyable((ServerLevel) this.level(), this, owner, current, explosion)) continue;
 
                 BlockState state = this.level().getBlockState(current);
 
