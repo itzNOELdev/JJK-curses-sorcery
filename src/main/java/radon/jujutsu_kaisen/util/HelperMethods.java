@@ -35,33 +35,44 @@ public class HelperMethods {
     }
 
     public static boolean isDestroyable(ServerLevel level, Entity direct, @Nullable LivingEntity source, BlockPos pos) {
+        return isDestroyable(level, direct, source, pos, null);
+    }
+
+    public static boolean isDestroyable(ServerLevel level, Entity direct, @Nullable LivingEntity source, BlockPos pos,
+                                        @Nullable ServerExplosion reusableExplosion) {
         if (!ConfigHolder.SERVER.destruction.get()) return false;
 
         if (source != null && !(source instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING))
             return false;
 
-        Vec3 center = Vec3.atCenterOf(pos);
-
-        if (!VeilHandler.canDestroy(source, level, center.x, center.y, center.z)) return false;
-
         BlockState state = level.getBlockState(pos);
-        boolean destroyable = !state.isAir() && state.getBlock().defaultDestroyTime() > Block.INDESTRUCTIBLE;
+        if (state.isAir()) return false;
+
+        double cx = pos.getX() + 0.5D;
+        double cy = pos.getY() + 0.5D;
+        double cz = pos.getZ() + 0.5D;
+
+        if (!VeilHandler.canDestroy(source, level, cx, cy, cz)) return false;
+
+        if (direct instanceof JujutsuProjectile jujutsu && jujutsu.isDomain() && level.getBlockEntity(pos) instanceof DomainBlockEntity be) {
+            UUID identifier = be.getIdentifier();
+            return identifier == null || !(level.getEntity(identifier) instanceof DomainExpansionEntity domain) ||
+                    !domain.isInsideBarrier(direct.blockPosition());
+        }
+
+        if (state.getBlock().defaultDestroyTime() <= Block.INDESTRUCTIBLE) return false;
 
         if (direct instanceof JujutsuProjectile jujutsu) {
-            if (jujutsu.isDomain() && level.getBlockEntity(pos) instanceof DomainBlockEntity be) {
-                UUID identifier = be.getIdentifier();
-                destroyable = identifier == null || !(level.getEntity(identifier) instanceof DomainExpansionEntity domain) ||
-                        !domain.isInsideBarrier(direct.blockPosition());
-            } else {
-                float power = jujutsu.getPower() * 20.0F;
+            float power = jujutsu.getPower() * 20.0F;
+            ServerExplosion explosion = reusableExplosion != null ? reusableExplosion :
+                    new ServerExplosion(level, source == null ? direct : source,
+                            null, null, new Vec3(cx, cy, cz), power, false, Explosion.BlockInteraction.DESTROY);
 
-                float resistance = state.getExplosionResistance(level, pos, new ServerExplosion(level, source == null ? direct : source,
-                        null, null, center, power, false, Explosion.BlockInteraction.DESTROY));
+            float resistance = state.getExplosionResistance(level, pos, explosion);
 
-                if (resistance > power) return false;
-            }
+            if (resistance > power) return false;
         }
-        return destroyable;
+        return true;
     }
 
     public static <E> E getWeightedRandom(Map<E, Double> weights, RandomSource random) {

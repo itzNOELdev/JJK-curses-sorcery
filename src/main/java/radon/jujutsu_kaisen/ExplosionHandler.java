@@ -43,14 +43,14 @@ import radon.jujutsu_kaisen.util.ParticleUtil;
 import radon.jujutsu_kaisen.util.EntityUtil;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class ExplosionHandler {
-    // We gotta use copy on write for thread safety
-    private static final List<ExplosionData> explosions = new CopyOnWriteArrayList<>();
+    private static final List<ExplosionData> explosions = new ArrayList<>();
+    private static final List<ExplosionData> pendingSpawns = new ArrayList<>();
 
     private static void addBlockDrops(ObjectArrayList<Pair<ItemStack, BlockPos>> pDropPositionArray, ItemStack pStack, BlockPos pPos) {
         int i = pDropPositionArray.size();
@@ -75,9 +75,20 @@ public class ExplosionHandler {
     public static void onLevelTickPre(LevelTickEvent.Pre event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
-        List<ExplosionData> remove = new ArrayList<>();
+        synchronized (pendingSpawns) {
+            if (!pendingSpawns.isEmpty()) {
+                explosions.addAll(pendingSpawns);
+                pendingSpawns.clear();
+            }
+        }
 
-        for (ExplosionData explosion : explosions) {
+        if (explosions.isEmpty()) return;
+
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+        Iterator<ExplosionData> iter = explosions.iterator();
+
+        while (iter.hasNext()) {
+            ExplosionData explosion = iter.next();
             if (level.dimension() != explosion.dimension) continue;
 
             ServerExplosion current = new ServerExplosion(level, explosion.instigator, explosion.source, explosion.calculator, explosion.position,
@@ -153,6 +164,8 @@ public class ExplosionHandler {
                 ObjectArrayList<Pair<ItemStack, BlockPos>> drops = new ObjectArrayList<>();
 
                 float radius = Math.min(explosion.radius, explosion.radius * (0.5F + ((float) explosion.age / explosion.duration)));
+                double radiusSq = radius * radius;
+                double prevInnerSq = explosion.prevRadius > 0.0F ? Math.pow(Math.max(0.0F, explosion.prevRadius - 1.5F), 2) : -1.0D;
 
                 int minX = Mth.floor(explosion.position.x - radius - 1.0F);
                 int maxX = Mth.floor(explosion.position.x + radius + 1.0F);
@@ -162,59 +175,63 @@ public class ExplosionHandler {
                 int maxZ = Mth.floor(explosion.position.z + radius + 1.0F);
 
                 for (int x = minX; x <= maxX; x++) {
+                    double dx = x - explosion.position.x;
+                    double dxSq = dx * dx;
+                    if (dxSq > radiusSq) continue;
                     for (int y = minY; y <= maxY; y++) {
+                        double dy = y - explosion.position.y;
+                        double dxySq = dxSq + dy * dy;
+                        if (dxySq > radiusSq) continue;
                         for (int z = minZ; z <= maxZ; z++) {
-                            double distance = (x - explosion.position.x) * (x - explosion.position.x) +
-                                    (y - explosion.position.y) * (y - explosion.position.y) +
-                                    (z - explosion.position.z) * (z - explosion.position.z);
+                            double dz = z - explosion.position.z;
+                            double distSq = dxySq + dz * dz;
 
-                            if (distance <= radius * radius) {
-                                BlockPos pos = new BlockPos(x, y, z);
-                                Vec3 center = Vec3.atCenterOf(pos);
+                            if (distSq <= radiusSq && distSq >= prevInnerSq) {
+                                mPos.set(x, y, z);
 
-                                if (!VeilHandler.canDestroy(explosion.instigator, level, center.x, center.y, center.z)) {
+                                BlockState block = level.getBlockState(mPos);
+                                if (block.isAir()) continue;
+
+                                if (!VeilHandler.canDestroy(explosion.instigator, level, x + 0.5D, y + 0.5D, z + 0.5D)) {
                                     continue;
                                 }
 
-                                BlockState block = level.getBlockState(pos);
-                                FluidState fluid = level.getFluidState(pos);
+                                FluidState fluid = block.getFluidState();
 
                                 float f = explosion.radius * 2.0F * (0.7F + HelperMethods.RANDOM.nextFloat() * 0.6F) * explosion.output;
 
-                                Optional<Float> optional = explosion.calculator.getBlockExplosionResistance(current, level, pos, block, fluid);
+                                Optional<Float> optional = explosion.calculator.getBlockExplosionResistance(current, level, mPos, block, fluid);
 
                                 if (optional.isPresent()) {
                                     f -= (optional.get() + 0.3F) * 0.3F;
                                 }
 
-                                if (f > 0.0F && explosion.calculator.shouldBlockExplode(current, level, pos, block, f)) {
-                                    if (!block.isAir()) {
-                                        BlockPos imm = pos.immutable();
+                                if (f > 0.0F && explosion.calculator.shouldBlockExplode(current, level, mPos, block, f)) {
+                                    BlockPos imm = mPos.immutable();
 
-                                        if (block.canDropFromExplosion(level, pos, current)) {
-                                            BlockEntity be = block.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+                                    if (block.canDropFromExplosion(level, imm, current)) {
+                                        BlockEntity be = block.hasBlockEntity() ? level.getBlockEntity(imm) : null;
 
-                                            LootParams.Builder params = (new LootParams.Builder(level))
-                                                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
-                                                    .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
-                                                    .withOptionalParameter(LootContextParams.BLOCK_ENTITY, be)
-                                                    .withOptionalParameter(LootContextParams.THIS_ENTITY, explosion.instigator)
-                                                    .withParameter(LootContextParams.EXPLOSION_RADIUS, explosion.radius);
-                                            block.spawnAfterBreak(level, pos, ItemStack.EMPTY, explosion.instigator instanceof Player);
-                                            block.getDrops(params).forEach(stack -> addBlockDrops(drops, stack, imm));
-                                        }
-                                        block.onBlockExploded(level, pos, current);
+                                        LootParams.Builder params = (new LootParams.Builder(level))
+                                                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(imm))
+                                                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                                                .withOptionalParameter(LootContextParams.BLOCK_ENTITY, be)
+                                                .withOptionalParameter(LootContextParams.THIS_ENTITY, explosion.instigator)
+                                                .withParameter(LootContextParams.EXPLOSION_RADIUS, explosion.radius);
+                                        block.spawnAfterBreak(level, imm, ItemStack.EMPTY, explosion.instigator instanceof Player);
+                                        block.getDrops(params).forEach(stack -> addBlockDrops(drops, stack, imm));
+                                    }
+                                    block.onBlockExploded(level, imm, current);
 
-                                        if (HelperMethods.RANDOM.nextInt(10) == 0) {
-                                            ParticleUtil.sendParticles(level, ParticleTypes.EXPLOSION, true, x, y, z,
-                                                    0.0D, 0.0D, 0.0D);
-                                        }
+                                    if (HelperMethods.RANDOM.nextInt(10) == 0) {
+                                        ParticleUtil.sendParticles(level, ParticleTypes.EXPLOSION, true, x, y, z,
+                                                0.0D, 0.0D, 0.0D);
+                                    }
 
-                                        if (explosion.fire) {
-                                            if (HelperMethods.RANDOM.nextInt(3) == 0 && level.getBlockState(pos).isAir() &&
-                                                    level.getBlockState(pos.below()).isSolidRender()) {
-                                                level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
-                                            }
+                                    if (explosion.fire) {
+                                        if (HelperMethods.RANDOM.nextInt(3) == 0 && level.getBlockState(imm).isAir() &&
+                                                level.getBlockState(imm.below()).isSolidRender()) {
+                                            level.setBlockAndUpdate(imm, BaseFireBlock.getState(level, imm));
                                         }
                                     }
                                 }
@@ -222,6 +239,7 @@ public class ExplosionHandler {
                         }
                     }
                 }
+                explosion.prevRadius = radius;
 
                 for (Pair<ItemStack, BlockPos> pair : drops) {
                     Block.popResource(level, pair.getSecond(), pair.getFirst());
@@ -230,14 +248,15 @@ public class ExplosionHandler {
             explosion.age++;
 
             if (explosion.age >= explosion.duration) {
-                remove.add(explosion);
+                iter.remove();
             }
         }
-        explosions.removeAll(remove);
     }
 
     public static void spawn(ResourceKey<Level> dimension, Vec3 position, float radius, int duration, float output, @Nullable LivingEntity instigator, DamageSource source, boolean causesFire) {
-        explosions.add(new ExplosionData(dimension, position, radius, duration, output, instigator, source, causesFire));
+        synchronized (pendingSpawns) {
+            pendingSpawns.add(new ExplosionData(dimension, position, radius, duration, output, instigator, source, causesFire));
+        }
     }
 
     private static class ExplosionData {
@@ -251,6 +270,7 @@ public class ExplosionHandler {
         private final DamageSource source;
         private final boolean fire;
         private int age;
+        private float prevRadius = -1.0F;
 
         public ExplosionData(ResourceKey<Level> dimension, Vec3 position, float radius, int duration, float output, @Nullable LivingEntity instigator, DamageSource source, boolean fire) {
             this.calculator = instigator == null ? new ExplosionDamageCalculator() : new EntityBasedExplosionDamageCalculator(instigator);

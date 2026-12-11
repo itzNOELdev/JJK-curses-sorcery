@@ -16,6 +16,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -49,6 +51,8 @@ public class MeteorEntity extends JujutsuProjectile implements IUnculledEntity {
     private static final double SPEED = 3.0D;
     private static final int DURATION = 5 * 20;
     private static final float DAMAGE = 10.0F;
+
+    private int cachedDimensionSize = -1;
 
     public MeteorEntity(EntityType<? extends Projectile> pType, Level pLevel) {
         super(pType, pLevel);
@@ -273,26 +277,41 @@ public class MeteorEntity extends JujutsuProjectile implements IUnculledEntity {
 
     private void evaporateWater() {
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
 
         float radius = this.getSize();
+        double radiusSq = radius * radius;
         AABB bounds = AABB.ofSize(this.position(), radius * 2, radius * 2, radius * 2);
+        Vec3 center = bounds.getCenter();
+        double cx = center.x;
+        double cy = center.y;
+        double cz = center.z;
+
+        ServerExplosion explosion = new ServerExplosion(serverLevel, owner, null, null,
+                center, this.getPower() * 20.0F, false, Explosion.BlockInteraction.DESTROY);
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
 
         for (int x = (int) bounds.minX; x <= bounds.maxX; x++) {
+            double dx = x - cx;
+            double dxSq = dx * dx;
+            if (dxSq > radiusSq) continue;
             for (int y = (int) bounds.minY; y <= bounds.maxY; y++) {
+                double dy = y - cy;
+                double dxySq = dxSq + dy * dy;
+                if (dxySq > radiusSq) continue;
                 for (int z = (int) bounds.minZ; z <= bounds.maxZ; z++) {
-                    BlockPos pos = new BlockPos(x, y, z);
-                    BlockState state = this.level().getBlockState(pos);
+                    double dz = z - cz;
+                    if (dxySq + dz * dz > radiusSq) continue;
 
-                    double distance = Math.sqrt(x * x + y * y + z * z);
+                    mPos.set(x, y, z);
+                    BlockState state = serverLevel.getBlockState(mPos);
+                    if (state.getFluidState().isEmpty()) continue;
 
-                    if (distance > radius) continue;
+                    if (!HelperMethods.isDestroyable(serverLevel, this, owner, mPos, explosion)) continue;
 
-                    if (!HelperMethods.isDestroyable((ServerLevel) this.level(), this, owner, pos)) continue;
-
-                    if (!state.getFluidState().isEmpty()) {
-                        this.level().setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-                        this.level().levelEvent(LevelEvent.LAVA_FIZZ, pos, 0);
-                    }
+                    BlockPos pos = mPos.immutable();
+                    serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    serverLevel.levelEvent(LevelEvent.LAVA_FIZZ, pos, 0);
                 }
             }
         }
@@ -300,28 +319,39 @@ public class MeteorEntity extends JujutsuProjectile implements IUnculledEntity {
 
     private void breakBlocks() {
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
 
         float radius = this.getSize();
+        double radiusSq = radius * radius;
         AABB bounds = AABB.ofSize(this.position().add(0.0D, this.getBbHeight() / 2, 0.0D), radius * 2, radius * 2, radius * 2);
-        double centerX = bounds.getCenter().x;
-        double centerY = bounds.getCenter().y;
-        double centerZ = bounds.getCenter().z;
+        Vec3 center = bounds.getCenter();
+        double centerX = center.x;
+        double centerY = center.y;
+        double centerZ = center.z;
+
+        ServerExplosion explosion = new ServerExplosion(serverLevel, owner, null, null,
+                center, this.getPower() * 20.0F, false, Explosion.BlockInteraction.DESTROY);
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
 
         for (int x = (int) bounds.minX; x <= bounds.maxX; x++) {
+            double dx = x - centerX;
+            double dxSq = dx * dx;
+            if (dxSq > radiusSq) continue;
             for (int y = (int) bounds.minY; y <= bounds.maxY; y++) {
+                double dy = y - centerY;
+                double dxySq = dxSq + dy * dy;
+                if (dxySq > radiusSq) continue;
                 for (int z = (int) bounds.minZ; z <= bounds.maxZ; z++) {
-                    BlockPos pos = new BlockPos(x, y, z);
-                    BlockState state = this.level().getBlockState(pos);
+                    double dz = z - centerZ;
+                    if (dxySq + dz * dz > radiusSq) continue;
 
-                    double distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2) + Math.pow(z - centerZ, 2));
+                    mPos.set(x, y, z);
+                    BlockState state = serverLevel.getBlockState(mPos);
+                    if (state.isAir() || !state.getFluidState().isEmpty()) continue;
 
-                    if (distance > radius) continue;
+                    if (!HelperMethods.isDestroyable(serverLevel, this, owner, mPos, explosion)) continue;
 
-                    if (!HelperMethods.isDestroyable((ServerLevel) this.level(), this, owner, pos)) continue;
-
-                    if (state.getFluidState().isEmpty()) {
-                        this.level().destroyBlock(pos, false);
-                    }
+                    serverLevel.destroyBlock(mPos.immutable(), false);
                 }
             }
         }
@@ -348,7 +378,11 @@ public class MeteorEntity extends JujutsuProjectile implements IUnculledEntity {
     public void tick() {
         super.tick();
 
-        this.refreshDimensions();
+        int currentSize = this.getSize();
+        if (this.cachedDimensionSize != currentSize) {
+            this.cachedDimensionSize = currentSize;
+            this.refreshDimensions();
+        }
 
         if (this.getExplosionTime() == 0 && this.getTime() - DELAY >= DURATION) {
             this.discard();

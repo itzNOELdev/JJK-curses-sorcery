@@ -10,7 +10,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -75,32 +77,51 @@ public class HollowPurpleProjectile extends JujutsuProjectile {
 
     private void breakBlocks() {
         if (!(this.getOwner() instanceof LivingEntity owner)) return;
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
 
-        for (int i = 0; i < SPEED; i++) {
-            double radius = this.getRadius();
-            AABB bounds = this.getBoundingBox().inflate(radius);
+        double radius = this.getRadius();
+        double radiusSq = radius * radius;
+        AABB bounds = this.getBoundingBox().inflate(radius);
 
-            double centerX = bounds.getCenter().x;
-            double centerY = bounds.getCenter().y;
-            double centerZ = bounds.getCenter().z;
+        Vec3 center = bounds.getCenter();
+        double centerX = center.x;
+        double centerY = center.y;
+        double centerZ = center.z;
 
-            for (int x = (int) bounds.minX; x <= bounds.maxX; x++) {
-                for (int y = (int) bounds.minY; y <= bounds.maxY; y++) {
-                    for (int z = (int) bounds.minZ; z <= bounds.maxZ; z++) {
-                        BlockPos pos = new BlockPos(x, y, z);
-                        BlockState state = this.level().getBlockState(pos);
+        int minX = (int) bounds.minX;
+        int minY = (int) bounds.minY;
+        int minZ = (int) bounds.minZ;
+        int maxX = (int) bounds.maxX;
+        int maxY = (int) bounds.maxY;
+        int maxZ = (int) bounds.maxZ;
 
-                        double distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2) + Math.pow(z - centerZ, 2));
+        ServerExplosion explosion = new ServerExplosion(serverLevel, owner, null, null,
+                center, this.getPower() * 20.0F, false, Explosion.BlockInteraction.DESTROY);
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
 
-                        if (distance > radius) continue;
+        for (int x = minX; x <= maxX; x++) {
+            double dx = x - centerX;
+            double dxSq = dx * dx;
+            if (dxSq > radiusSq) continue;
+            for (int y = minY; y <= maxY; y++) {
+                double dy = y - centerY;
+                double dxySq = dxSq + dy * dy;
+                if (dxySq > radiusSq) continue;
+                for (int z = minZ; z <= maxZ; z++) {
+                    double dz = z - centerZ;
+                    if (dxySq + dz * dz > radiusSq) continue;
 
-                        if (HelperMethods.isDestroyable((ServerLevel) this.level(), this, owner, pos)) {
-                            if (state.getFluidState().isEmpty()) {
-                                this.level().destroyBlock(pos, false);
-                            } else {
-                                this.level().setBlock(pos, Blocks.AIR.defaultBlockState(),
-                                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-                            }
+                    mPos.set(x, y, z);
+                    BlockState state = serverLevel.getBlockState(mPos);
+                    if (state.isAir()) continue;
+
+                    if (HelperMethods.isDestroyable(serverLevel, this, owner, mPos, explosion)) {
+                        BlockPos pos = mPos.immutable();
+                        if (state.getFluidState().isEmpty()) {
+                            serverLevel.destroyBlock(pos, false);
+                        } else {
+                            serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(),
+                                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         }
                     }
                 }
