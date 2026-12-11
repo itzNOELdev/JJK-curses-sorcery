@@ -51,6 +51,9 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
     );
     private static final int SEARCH_RADIUS = 8;
     private static final int LIMIT = 16;
+    private static final long SEARCH_COOLDOWN_TICKS = 20L;
+    private static final Set<MissionGrade> EXCLUDED_GRADES = Set.of(MissionGrade.S);
+    private static final Map<ServerPlayer, Long> LAST_SEARCH_TICK = new WeakHashMap<>();
 
     private SearchForMissionsC2SPacket() {
     }
@@ -67,6 +70,11 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
     public void handle(IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sender)) return;
+
+            long gameTime = sender.level().getGameTime();
+            Long lastSearch = LAST_SEARCH_TICK.get(sender);
+            if (lastSearch != null && gameTime - lastSearch < SEARCH_COOLDOWN_TICKS) return;
+            LAST_SEARCH_TICK.put(sender, gameTime);
 
             IMissionLevelData data = sender.level().getData(JJKAttachmentTypes.MISSION_LEVEL);
 
@@ -128,6 +136,7 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
                     structures.put(pair.getFirst(), pair.getSecond());
 
                     found++;
+                    if (found >= LIMIT) break;
                 }
             }
 
@@ -150,7 +159,7 @@ public class SearchForMissionsC2SPacket implements CustomPacketPayload {
 
                 RandomSource random = RandomSource.create(Mth.getSeed(center));
                 data.register(HelperMethods.randomEnum(MissionType.class, random),
-                        HelperMethods.randomEnum(MissionGrade.class, Set.of(MissionGrade.S), random), center);
+                        HelperMethods.randomEnum(MissionGrade.class, EXCLUDED_GRADES, random), center);
 
                 registered++;
             }

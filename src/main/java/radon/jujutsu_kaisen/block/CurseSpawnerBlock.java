@@ -2,6 +2,8 @@ package radon.jujutsu_kaisen.block;
 
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -30,14 +32,30 @@ import radon.jujutsu_kaisen.tags.JJKEntityTypeTags;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class CurseSpawnerBlock extends Block implements EntityBlock {
     public static final BooleanProperty IS_BOSS = BooleanProperty.create("is_boss");
+    private static final Map<EntityType<?>, Integer> CURSE_GRADE_CACHE = new HashMap<>();
 
     public CurseSpawnerBlock(Properties pProperties) {
         super(pProperties);
+    }
+
+    private static int getCurseGradeOrdinal(ServerLevel level, EntityType<?> type) {
+        Integer cached = CURSE_GRADE_CACHE.get(type);
+        if (cached != null) return cached;
+
+        int ordinal = -1;
+        Entity created = type.create(level, EntitySpawnReason.TRIGGERED);
+        if (created instanceof CursedSpirit curse) {
+            ordinal = curse.getGrade().ordinal();
+        }
+        CURSE_GRADE_CACHE.put(type, ordinal);
+        return ordinal;
     }
 
     @Override
@@ -54,22 +72,26 @@ public class CurseSpawnerBlock extends Block implements EntityBlock {
 
         List<EntityType<?>> spawnsPool = new ArrayList<>();
         List<EntityType<?>> bossesPool = new ArrayList<>();
+        int missionGrade = mission.getGrade().toSorcererGrade().ordinal();
 
-        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (!type.builtInRegistryHolder().is(JJKEntityTypeTags.SPAWNABLE_CURSE)) continue;
+        Optional<HolderSet.Named<EntityType<?>>> spawnable = BuiltInRegistries.ENTITY_TYPE.get(JJKEntityTypeTags.SPAWNABLE_CURSE);
+        if (spawnable.isPresent()) {
+            for (Holder<EntityType<?>> holder : spawnable.get()) {
+                EntityType<?> type = holder.value();
+                int gradeOrdinal = getCurseGradeOrdinal(pLevel, type);
+                if (gradeOrdinal < 0) continue;
 
-            if (!((type.create(pLevel, EntitySpawnReason.TRIGGERED)) instanceof CursedSpirit curse)) continue;
+                int diff = gradeOrdinal - missionGrade;
 
-            int diff = curse.getGrade().ordinal() - mission.getGrade().toSorcererGrade().ordinal();
+                if (diff >= 1 && diff < 3) {
+                    bossesPool.add(type);
+                    continue;
+                }
 
-            if (diff >= 1 && diff < 3) {
-                bossesPool.add(type);
-                continue;
+                if (gradeOrdinal > missionGrade) continue;
+
+                spawnsPool.add(type);
             }
-
-            if (curse.getGrade().ordinal() > mission.getGrade().toSorcererGrade().ordinal()) continue;
-
-            spawnsPool.add(type);
         }
 
         List<EntityType<?>> pool = pState.getValue(IS_BOSS) && !bossesPool.isEmpty() ? bossesPool : spawnsPool;
