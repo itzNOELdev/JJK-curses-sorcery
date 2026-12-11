@@ -31,6 +31,16 @@ public abstract class TransfiguredSoul<T extends Entity> extends Summon<T> imple
     }
 
     @Override
+    public Status isTriggerable(LivingEntity owner) {
+        // JJKAbilities.hasAbility skips isValid for owners granted every ability, so check the soul cost here as well.
+        IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
+
+        if (cap == null || cap.getIdleTransfigurationData().getTransfiguredSouls() < this.getSoulCost()) return Status.FAILURE;
+
+        return super.isTriggerable(owner);
+    }
+
+    @Override
     public boolean isValid(LivingEntity owner) {
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
