@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.cursed_technique.registry.JJKCursedTechniques;
 
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,18 +19,26 @@ public class CursedTechnique {
     @Nullable
     private final Holder<Ability> domain;
 
+    @Nullable
+    private volatile Set<Ability> cachedAbilities;
+
     public CursedTechnique(Set<Holder<Ability>> abilities, @Nullable Holder<Ability> domain) {
         this.abilities = abilities;
         this.domain = domain;
     }
 
     public Set<Ability> getAbilities() {
-        Set<Ability> abilities = new LinkedHashSet<>();
+        Set<Ability> cached = this.cachedAbilities;
+        if (cached == null) {
+            Set<Ability> abilities = new LinkedHashSet<>();
 
-        for (Holder<Ability> holder : this.abilities) {
-            abilities.add(holder.value());
+            for (Holder<Ability> holder : this.abilities) {
+                abilities.add(holder.value());
+            }
+            cached = Collections.unmodifiableSet(abilities);
+            this.cachedAbilities = cached;
         }
-        return abilities;
+        return cached;
     }
 
     @Nullable

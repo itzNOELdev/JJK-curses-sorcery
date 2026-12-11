@@ -24,6 +24,8 @@ import java.util.List;
 public class AbilityOverlay {
     private static int selected;
     private static List<Ability> abilities = new ArrayList<>();
+    private static int lastRefreshTick = Integer.MIN_VALUE;
+    private static int lastPlayerId = Integer.MIN_VALUE;
     public static GuiLayer OVERLAY = (pGuiGraphics, pPartialTick) -> {
         Minecraft mc = Minecraft.getInstance();
 
@@ -32,8 +34,12 @@ public class AbilityOverlay {
         if (mc.player == null) return;
 
         if (ConfigHolder.CLIENT.meleeMenuType.get() == MeleeMenuType.SCROLL) {
-            abilities = JJKAbilities.getAbilities(mc.player);
-            abilities.removeIf(ability -> ability.getMenuType(mc.player) != MenuType.MELEE);
+            if (mc.player.getId() != lastPlayerId || mc.player.tickCount != lastRefreshTick) {
+                abilities = JJKAbilities.getAbilities(mc.player);
+                abilities.removeIf(ability -> ability.getMenuType(mc.player) != MenuType.MELEE);
+                lastRefreshTick = mc.player.tickCount;
+                lastPlayerId = mc.player.getId();
+            }
 
             if (!abilities.isEmpty()) {
                 renderScroll(pGuiGraphics, getIndex());

@@ -53,6 +53,17 @@ public class SorcererGoal extends Goal {
 
     private long nextChantTime;
 
+    private List<Ability> cachedAbilities;
+    private int cachedAbilityTick = -20;
+    @Nullable
+    private CursedTechnique cachedTechnique;
+    @Nullable
+    private CursedTechnique cachedAdditional;
+    @Nullable
+    private CursedTechnique cachedCopied;
+    private boolean cachedBurnout;
+    private boolean cachedDA;
+
     public SorcererGoal(PathfinderMob mob) {
         this.mob = mob;
     }
@@ -83,8 +94,6 @@ public class SorcererGoal extends Goal {
 
     @Override
     public void tick() {
-        List<Ability> abilities = JJKAbilities.getAbilities(this.mob);
-
         IJujutsuCapability ownerCap = this.mob.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
         if (ownerCap == null) return;
@@ -94,6 +103,25 @@ public class SorcererGoal extends Goal {
         ICurseManipulationData ownerCurseManipulationData = ownerCap.getCurseManipulationData();
         IMimicryData ownerMimicryData = ownerCap.getMimicryData();
         ISkillData ownerSkillData = ownerCap.getSkillData();
+
+        CursedTechnique mainTech = ownerSorcererData.getTechnique();
+        CursedTechnique addTech = ownerSorcererData.getCurrentAdditional();
+        CursedTechnique copiedTech = ownerMimicryData.getCurrentCopied();
+        boolean burnout = ownerSorcererData.hasBurnout();
+        boolean da = ownerAbilityData.hasToggled(JJKAbilities.DOMAIN_AMPLIFICATION.get());
+
+        if (this.cachedAbilities == null || (this.mob.tickCount - this.cachedAbilityTick) >= 10
+                || mainTech != this.cachedTechnique || addTech != this.cachedAdditional
+                || copiedTech != this.cachedCopied || burnout != this.cachedBurnout || da != this.cachedDA) {
+            this.cachedAbilities = JJKAbilities.getAbilities(this.mob);
+            this.cachedAbilityTick = this.mob.tickCount;
+            this.cachedTechnique = mainTech;
+            this.cachedAdditional = addTech;
+            this.cachedCopied = copiedTech;
+            this.cachedBurnout = burnout;
+            this.cachedDA = da;
+        }
+        List<Ability> abilities = this.cachedAbilities;
 
         int points = ownerSorcererData.getSkillPoints();
 

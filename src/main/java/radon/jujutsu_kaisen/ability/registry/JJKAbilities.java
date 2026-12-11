@@ -232,6 +232,77 @@ public class JJKAbilities {
         return ABILITY_REGISTRY.getValue(key);
     }
 
+    private static volatile List<Ability> cachedNonTechniqueAbilities;
+    private static volatile Set<Ability> cachedJogoatAbilities;
+
+    private static List<Ability> getNonTechniqueAbilities() {
+        List<Ability> cached = cachedNonTechniqueAbilities;
+        if (cached == null) {
+            List<Ability> list = new ArrayList<>();
+            for (DeferredHolder<Ability, ? extends Ability> entry : ABILITIES.getEntries()) {
+                Ability ability = entry.get();
+                if (!ability.isTechnique()) {
+                    list.add(ability);
+                }
+            }
+            cached = List.copyOf(list);
+            cachedNonTechniqueAbilities = cached;
+        }
+        return cached;
+    }
+
+    private static Set<Ability> getJogoatAbilities() {
+        Set<Ability> cached = cachedJogoatAbilities;
+        if (cached == null) {
+            Set<Ability> set = new LinkedHashSet<>();
+            for (DeferredHolder<CursedTechnique, ? extends CursedTechnique> entry : JJKCursedTechniques.CURSED_TECHNIQUES.getEntries()) {
+                CursedTechnique technique = entry.get();
+                set.addAll(technique.getAbilities());
+                Ability domain = technique.getDomain();
+                if (domain != null) {
+                    set.add(domain);
+                }
+            }
+            cached = java.util.Collections.unmodifiableSet(set);
+            cachedJogoatAbilities = cached;
+        }
+        return cached;
+    }
+
+    public static boolean hasAbility(LivingEntity owner, Ability target) {
+        IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
+
+        if (cap == null) return false;
+
+        ISorcererData data = cap.getSorcererData();
+
+        if (data == null) return false;
+
+        if (owner instanceof JogoatEntity) {
+            return getJogoatAbilities().contains(target);
+        }
+
+        if (owner instanceof ISorcerer sorcerer && sorcerer.getCustom().contains(target)) {
+            return true;
+        }
+
+        if (!target.isValid(owner)) return false;
+
+        if (!target.isTechnique()) {
+            return !data.hasTrait(Trait.HEAVENLY_RESTRICTION_BODY) || target.isPhysical();
+        }
+
+        if (data.hasTrait(Trait.HEAVENLY_RESTRICTION_BODY)) return false;
+
+        CursedTechnique main = data.getTechnique();
+        if (main != null && target == main.getDomain()) return true;
+
+        for (CursedTechnique technique : data.getActiveTechniques()) {
+            if (technique.getAbilities().contains(target)) return true;
+        }
+        return false;
+    }
+
     public static List<Ability> getAbilities(LivingEntity owner) {
         IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
 
@@ -241,36 +312,28 @@ public class JJKAbilities {
 
         if (data == null) return List.of();
 
+        if (owner instanceof JogoatEntity) {
+            return new ArrayList<>(getJogoatAbilities());
+        }
+
         Set<Ability> abilities = new LinkedHashSet<>();
 
-        if (owner instanceof JogoatEntity) {
-            for (DeferredHolder<CursedTechnique, ? extends CursedTechnique> entry : JJKCursedTechniques.CURSED_TECHNIQUES.getEntries()) {
-                CursedTechnique technique = entry.get();
-
-                abilities.addAll(technique.getAbilities());
-
-                Ability domain = technique.getDomain();
-
-                if (domain != null) {
-                    abilities.add(domain);
-                }
-            }
-            return new ArrayList<>(abilities);
+        List<Ability> custom = owner instanceof ISorcerer sorcerer ? sorcerer.getCustom() : List.of();
+        if (!custom.isEmpty()) {
+            abilities.addAll(custom);
         }
 
-        if (owner instanceof ISorcerer sorcerer) {
-            abilities.addAll(sorcerer.getCustom());
-        }
+        boolean hrBody = data.hasTrait(Trait.HEAVENLY_RESTRICTION_BODY);
 
-        for (DeferredHolder<Ability, ? extends Ability> entry : ABILITIES.getEntries()) {
-            Ability ability = entry.get();
-
-            if (!ability.isTechnique() && (!data.hasTrait(Trait.HEAVENLY_RESTRICTION_BODY) || ability.isPhysical())) {
+        List<Ability> nonTech = getNonTechniqueAbilities();
+        for (int i = 0, size = nonTech.size(); i < size; i++) {
+            Ability ability = nonTech.get(i);
+            if (!hrBody || ability.isPhysical()) {
                 abilities.add(ability);
             }
         }
 
-        if (!data.hasTrait(Trait.HEAVENLY_RESTRICTION_BODY)) {
+        if (!hrBody) {
             for (CursedTechnique technique : data.getActiveTechniques()) {
                 abilities.addAll(technique.getAbilities());
             }
@@ -281,7 +344,7 @@ public class JJKAbilities {
                 abilities.add(technique.getDomain());
             }
         }
-        abilities.removeIf(ability -> !ability.isValid(owner) && !(owner instanceof ISorcerer sorcerer && sorcerer.getCustom().contains(ability)));
+        abilities.removeIf(ability -> !ability.isValid(owner) && !custom.contains(ability));
 
         return new ArrayList<>(abilities);
     }

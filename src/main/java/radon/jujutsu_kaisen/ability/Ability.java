@@ -288,7 +288,7 @@ public abstract class Ability {
     }
 
     public Status isTriggerable(LivingEntity owner) {
-        if (!JJKAbilities.getAbilities(owner).contains(this)) return Status.UNUSUABLE;
+        if (!JJKAbilities.hasAbility(owner, this)) return Status.UNUSUABLE;
 
         if (this.getActivationType(owner) == ActivationType.INSTANT) {
             MobEffectInstance instance = owner.getEffect(JJKEffects.STUN);
@@ -299,7 +299,7 @@ public abstract class Ability {
     }
 
     public Status isStillUsable(LivingEntity owner) {
-        if (!JJKAbilities.getAbilities(owner).contains(this)) return Status.UNUSUABLE;
+        if (!JJKAbilities.hasAbility(owner, this)) return Status.UNUSUABLE;
 
         if (this instanceof IAttack || this instanceof ICharged) {
             return this.getStatus(owner);
