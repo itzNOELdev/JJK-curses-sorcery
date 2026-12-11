@@ -26,9 +26,14 @@ import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.effect.registry.JJKEffects;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 public class ProjectionFrameEntity extends JJKEntity implements IUnculledEntity {
+    private static final Set<ProjectionFrameEntity> CLIENT_ACTIVE_FRAMES = Collections.newSetFromMap(new WeakHashMap<>());
     private static final EntityDataAccessor<Integer> DATA_TIME = SynchedEntityData.defineId(ProjectionFrameEntity.class, EntityDataSerializers.INT);
 
     private static final int DURATION = 3 * 20;
@@ -188,6 +193,14 @@ public class ProjectionFrameEntity extends JJKEntity implements IUnculledEntity 
     }
 
     @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (this.level().isClientSide()) {
+            CLIENT_ACTIVE_FRAMES.add(this);
+        }
+    }
+
+    @Override
     public void recreateFromPacket(@NotNull ClientboundAddEntityPacket pPacket) {
         super.recreateFromPacket(pPacket);
 
@@ -196,5 +209,34 @@ public class ProjectionFrameEntity extends JJKEntity implements IUnculledEntity 
         if (victim != null) {
             this.setVictim(victim);
         }
+        if (this.level().isClientSide()) {
+            CLIENT_ACTIVE_FRAMES.add(this);
+        }
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        if (this.level().isClientSide()) {
+            CLIENT_ACTIVE_FRAMES.remove(this);
+        }
+        super.onRemovedFromLevel();
+    }
+
+    public static boolean isVictimClientSide(LivingEntity entity) {
+        if (CLIENT_ACTIVE_FRAMES.isEmpty()) return false;
+
+        Level level = entity.level();
+        Iterator<ProjectionFrameEntity> iterator = CLIENT_ACTIVE_FRAMES.iterator();
+        while (iterator.hasNext()) {
+            ProjectionFrameEntity frame = iterator.next();
+            if (frame.isRemoved() || frame.level() != level) {
+                iterator.remove();
+                continue;
+            }
+            if (frame.getVictim() == entity) {
+                return true;
+            }
+        }
+        return false;
     }
 }

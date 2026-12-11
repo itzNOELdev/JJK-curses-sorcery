@@ -22,12 +22,14 @@ public class MinecraftMixin {
     public boolean isCurrentlyGlowing(Entity instance) {
         if (instance.isCurrentlyGlowing()) return true;
 
-        LocalPlayer player = Minecraft.getInstance().player;
-
-        if (player == null || !player.hasLineOfSight(instance)) return false;
-
         ClientVisualHandler.ClientData client = ClientVisualHandler.get(instance);
 
-        return client != null && client.toggled.contains(JJKAbilities.DOMAIN_AMPLIFICATION.get());
+        if (client == null || !client.toggled.contains(JJKAbilities.DOMAIN_AMPLIFICATION.get())) {
+            return false;
+        }
+
+        LocalPlayer player = Minecraft.getInstance().player;
+
+        return player != null && player.hasLineOfSight(instance);
     }
 }

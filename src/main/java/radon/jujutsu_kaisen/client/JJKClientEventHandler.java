@@ -108,8 +108,11 @@ public class JJKClientEventHandler {
                 }
             }
 
-            if (event.getAction() == InputConstants.PRESS) {
-                if (mc.options.keyJump.consumeClick()) {
+            if (mc.gui.screen() == null && event.getAction() == InputConstants.PRESS && mc.options.keyJump.matches(event.getKeyEvent())) {
+                if (mc.options.keyJump.consumeClick()
+                        && !mc.player.onGround()
+                        && !mc.player.getAbilities().flying
+                        && JJKAbilities.AIR_JUMP.get().isUnlocked(mc.player)) {
                     ClientPacketDistributor.sendToServer(new TriggerAbilityC2SPacket(JJKAbilities.AIR_JUMP.get()));
                 }
             }
