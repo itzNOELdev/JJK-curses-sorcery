@@ -2,6 +2,8 @@ package radon.jujutsu_kaisen.block.domain;
 
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -44,9 +46,16 @@ public class DomainAirBlock extends Block implements EntityBlock {
         return JJKBlockEntities.DOMAIN.get().create(pPos, pState);
     }
 
+    @Override
+    public void tick(@NotNull BlockState pState, @NotNull ServerLevel pLevel, @NotNull BlockPos pPos, @NotNull RandomSource pRandom) {
+        if (pLevel.getBlockEntity(pPos) instanceof DomainBlockEntity be && be.isParentMissing(pLevel)) {
+            be.destroy();
+        }
+    }
+
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level pLevel, @NotNull BlockState pState, @NotNull BlockEntityType<T> pBlockEntityType) {
-        return pLevel.isClientSide() ? null : JJKBlocks.createTickerHelper(pBlockEntityType, JJKBlockEntities.DOMAIN.get(), DomainBlockEntity::tick);
+        return null;
     }
 }

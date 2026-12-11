@@ -2,6 +2,8 @@ package radon.jujutsu_kaisen.block.domain;
 
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -27,9 +29,18 @@ public class FakeWaterDomainBlock extends LiquidBlock implements EntityBlock {
         return JJKBlockEntities.DOMAIN.get().create(pPos, pState);
     }
 
+    @Override
+    public void tick(@NotNull BlockState pState, @NotNull ServerLevel pLevel, @NotNull BlockPos pPos, @NotNull RandomSource pRandom) {
+        if (pLevel.getBlockEntity(pPos) instanceof DomainBlockEntity be && be.isParentMissing(pLevel)) {
+            be.destroy();
+            return;
+        }
+        super.tick(pState, pLevel, pPos, pRandom);
+    }
+
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level pLevel, @NotNull BlockState pState, @NotNull BlockEntityType<T> pBlockEntityType) {
-        return pLevel.isClientSide() ? null : JJKBlocks.createTickerHelper(pBlockEntityType, JJKBlockEntities.DOMAIN.get(), DomainBlockEntity::tick);
+        return null;
     }
 }

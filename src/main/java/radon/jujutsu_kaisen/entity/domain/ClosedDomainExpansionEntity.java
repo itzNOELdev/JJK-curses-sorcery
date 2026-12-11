@@ -1,7 +1,10 @@
 package radon.jujutsu_kaisen.entity.domain;
 
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.ValueInput;
@@ -30,10 +33,13 @@ import org.jetbrains.annotations.NotNull;
 import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.ability.DomainExpansion;
 import radon.jujutsu_kaisen.ability.IClosedDomain;
+import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
 import radon.jujutsu_kaisen.block.JJKBlocks;
+import radon.jujutsu_kaisen.block.base.DomainTeardownScheduler;
 import radon.jujutsu_kaisen.block.base.ITemporaryBlockEntity;
 import radon.jujutsu_kaisen.block.base.TemporaryBlockEntity;
 import radon.jujutsu_kaisen.block.entity.DomainBlockEntity;
+import radon.jujutsu_kaisen.block.entity.DomainSkyBlockEntity;
 import radon.jujutsu_kaisen.config.ConfigHolder;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
@@ -52,6 +58,12 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     private static final EntityDataAccessor<Integer> DATA_RADIUS = SynchedEntityData.defineId(ClosedDomainExpansionEntity.class, EntityDataSerializers.INT);
 
     private final Map<UUID, Vec3> positions = new HashMap<>();
+    private final LongArrayList placedPositions = new LongArrayList();
+    @javax.annotation.Nullable
+    private Int2ObjectOpenHashMap<LongArrayList> pendingBuild;
+    private int buildCenterX;
+    private int buildCenterY;
+    private int buildCenterZ;
 
     public ClosedDomainExpansionEntity(EntityType<?> pType, Level pLevel) {
         super(pType, pLevel);
@@ -186,7 +198,9 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
             saved = existing.saveWithFullMetadata(this.registryAccess());
         }
 
-        BlockPos center = BlockPos.containing(this.position().add(0.0D, radius, 0.0D));
+        boolean alreadyOwned = existing instanceof DomainBlockEntity dbe && this.uuid.equals(dbe.getIdentifier());
+
+        int centerY = Mth.floor(this.getY() + radius);
 
         IClosedDomain closed = ((IClosedDomain) this.ability);
 
@@ -196,11 +210,13 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
         if (distance >= radius - 1) block = JJKBlocks.DOMAIN.get();
         else if (distance >= radius - 2) block = JJKBlocks.DOMAIN_SKY.get();
-        else if (pos.getY() < center.getY()) block = blocks.get(HelperMethods.RANDOM.nextInt(blocks.size()));
+        else if (pos.getY() < centerY) block = blocks.get(HelperMethods.RANDOM.nextInt(blocks.size()));
         else block = JJKBlocks.DOMAIN_AIR.get();
 
-        TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, block.defaultBlockState(),
-                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE, existing);
+        if (TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, block.defaultBlockState(),
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE, existing) && !alreadyOwned) {
+            this.placedPositions.add(pos.asLong());
+        }
 
         if (existing instanceof ITemporaryBlockEntity tmp) {
             previous = tmp.getOriginal();
@@ -209,6 +225,12 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
         if (this.level().getBlockEntity(pos) instanceof DomainBlockEntity be) {
             be.create(this.uuid, delay, previous, saved);
+            if (be instanceof DomainSkyBlockEntity sky && sky.getDomain() == null && this.ability != null) {
+                Identifier abilityKey = JJKAbilities.getKey(this.ability);
+                if (abilityKey != null) {
+                    sky.setDomain(abilityKey);
+                }
+            }
         }
     }
 
@@ -219,35 +241,47 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
         int radius = this.getRadius();
 
-        BlockPos center = BlockPos.containing(this.position().add(0.0D, radius, 0.0D));
+        this.buildCenterX = Mth.floor(this.getX());
+        this.buildCenterY = Mth.floor(this.getY() + radius);
+        this.buildCenterZ = Mth.floor(this.getZ());
 
         Vec3 direction = this.getLookAngle();
         Vec3 behind = this.position().subtract(direction.scale(radius - OFFSET)).add(0.0D, radius, 0.0D);
 
+        if (instant) {
+            this.pendingBuild = null;
+        } else {
+            this.pendingBuild = new Int2ObjectOpenHashMap<>(radius * 2 + 1);
+        }
+
+        int rSq = radius * radius;
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+
         for (int x = -radius; x <= radius; x++) {
+            int x2 = x * x;
+            if (x2 > rSq) continue;
             for (int y = -radius; y <= radius; y++) {
+                int xy2 = x2 + y * y;
+                if (xy2 > rSq) continue;
                 for (int z = -radius; z <= radius; z++) {
-                    double distance = Math.sqrt(x * x + y * y + z * z);
+                    int distSq = xy2 + z * z;
+                    if (distSq > rSq) continue;
 
-                    if (distance > radius) continue;
+                    double distance = Math.sqrt(distSq);
+                    int px = this.buildCenterX + x;
+                    int py = this.buildCenterY + y;
+                    int pz = this.buildCenterZ + z;
+                    mPos.set(px, py, pz);
 
-                    BlockPos pos = center.offset(x, y, z);
+                    double bx = (px + 0.5D) - behind.x;
+                    double by = (py + 0.5D) - behind.y;
+                    double bz = (pz + 0.5D) - behind.z;
+                    int delay = (int) Math.round(Math.sqrt(bx * bx + by * by + bz * bz)) / 2;
 
-                    int delay = (int) Math.round(Vec3.atCenterOf(pos).distanceTo(behind)) / 2;
-
-                    IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
-
-                    if (cap == null) return;
-
-                    if (instant) {
-                        this.createBlock(radius - delay, pos, radius, distance);
+                    if (instant || delay == 0) {
+                        this.createBlock(radius - delay, mPos.immutable(), radius, distance);
                     } else {
-                        if (delay == 0) {
-                            this.createBlock(radius - delay, pos, radius, distance);
-                        } else {
-                            IAbilityData data = cap.getAbilityData();
-                            data.delayTickEvent(() -> this.createBlock(radius - delay, pos, radius, distance), delay);
-                        }
+                        this.pendingBuild.computeIfAbsent(delay, ignored -> new LongArrayList()).add(mPos.asLong());
                     }
                 }
             }
@@ -417,26 +451,59 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     public void remove(@NotNull RemovalReason pReason) {
         super.remove(pReason);
 
-        Set<IDomain> domains = VeilHandler.getDomains((ServerLevel) this.level(), this.getBounds());
+        this.pendingBuild = null;
 
-        for (IDomain domain : domains) {
-            if (domain == this || !(domain instanceof ClosedDomainExpansionEntity closed)) continue;
+        if (this.level() instanceof ServerLevel serverLevel) {
+            if (this.placedPositions.isEmpty()) {
+                int radius = this.getRadius();
+                int cx = Mth.floor(this.getX());
+                int cy = Mth.floor(this.getY() + radius);
+                int cz = Mth.floor(this.getZ());
+                int rSq = radius * radius;
+                BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+                LongArrayList fallback = new LongArrayList();
+                for (int x = -radius; x <= radius; x++) {
+                    int x2 = x * x;
+                    if (x2 > rSq) continue;
+                    for (int y = -radius; y <= radius; y++) {
+                        int xy2 = x2 + y * y;
+                        if (xy2 > rSq) continue;
+                        for (int z = -radius; z <= radius; z++) {
+                            if (xy2 + z * z > rSq) continue;
+                            mPos.set(cx + x, cy + y, cz + z);
+                            if (serverLevel.isLoaded(mPos) && serverLevel.getBlockEntity(mPos) instanceof DomainBlockEntity be
+                                    && this.uuid.equals(be.getIdentifier())) {
+                                fallback.add(mPos.asLong());
+                            }
+                        }
+                    }
+                }
+                DomainTeardownScheduler.enqueue(serverLevel, this.uuid, fallback);
+            } else {
+                DomainTeardownScheduler.enqueue(serverLevel, this.uuid, this.placedPositions);
+            }
 
-            closed.createBarrier(true);
-        }
+            Set<IDomain> domains = VeilHandler.getDomains(serverLevel, this.getBounds());
 
-        for (Map.Entry<UUID, Vec3> entry : this.positions.entrySet()) {
-            UUID identifier = entry.getKey();
+            for (IDomain domain : domains) {
+                if (domain == this || !(domain instanceof ClosedDomainExpansionEntity closed)) continue;
 
-            Entity entity = ((ServerLevel) this.level()).getEntity(identifier);
+                closed.createBarrier(true);
+            }
 
-            if (entity == null) continue;
+            for (Map.Entry<UUID, Vec3> entry : this.positions.entrySet()) {
+                UUID identifier = entry.getKey();
 
-            if (!this.isInsideBarrier(entity.blockPosition())) continue;
+                Entity entity = serverLevel.getEntity(identifier);
 
-            Vec3 pos = entry.getValue();
+                if (entity == null) continue;
 
-            entity.teleportTo(pos.x, pos.y, pos.z);
+                if (!this.isInsideBarrier(entity.blockPosition())) continue;
+
+                Vec3 pos = entry.getValue();
+
+                entity.teleportTo(pos.x, pos.y, pos.z);
+            }
         }
     }
 
@@ -480,8 +547,29 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
 
         if (this.getTime() - 1 == 0) {
             this.createBarrier(false);
-        } else if (this.isCompleted() && !this.isInsideBarrier(owner.blockPosition())) {
-            this.discard();
+        } else {
+            if (this.pendingBuild != null) {
+                int stepDelay = this.getTime() - 1;
+                LongArrayList batch = this.pendingBuild.remove(stepDelay);
+                if (batch != null) {
+                    int blockDelay = radius - stepDelay;
+                    for (int i = 0, size = batch.size(); i < size; i++) {
+                        BlockPos pos = BlockPos.of(batch.getLong(i));
+                        int dx = pos.getX() - this.buildCenterX;
+                        int dy = pos.getY() - this.buildCenterY;
+                        int dz = pos.getZ() - this.buildCenterZ;
+                        double distance = Math.sqrt((double) dx * dx + (double) dy * dy + (double) dz * dz);
+                        this.createBlock(blockDelay, pos, radius, distance);
+                    }
+                }
+                if (this.pendingBuild.isEmpty()) {
+                    this.pendingBuild = null;
+                }
+            }
+
+            if (this.isCompleted() && !this.isInsideBarrier(owner.blockPosition())) {
+                this.discard();
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 package radon.jujutsu_kaisen.entity;
 
 
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.ExtraCodecs;
@@ -32,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.block.JJKBlocks;
 import radon.jujutsu_kaisen.block.VeilBlock;
+import radon.jujutsu_kaisen.block.base.DomainTeardownScheduler;
 import radon.jujutsu_kaisen.block.base.ITemporaryBlockEntity;
 import radon.jujutsu_kaisen.block.base.TemporaryBlockEntity;
 import radon.jujutsu_kaisen.block.entity.VeilBlockEntity;
@@ -68,6 +70,7 @@ public class VeilEntity extends JJKEntity implements IVeil {
     private BlockPos center;
 
     private int total;
+    private final LongArrayList placedPositions = new LongArrayList();
 
     public VeilEntity(EntityType<?> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -296,7 +299,10 @@ public class VeilEntity extends JJKEntity implements IVeil {
                             if (!this.charge(owner)) continue;
 
                             if (TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, replacement,
-                                    Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS, existing)) this.total++;
+                                    Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS, existing)) {
+                                this.total++;
+                                this.placedPositions.add(pos.asLong());
+                            }
                         }
 
                         if (existing instanceof ITemporaryBlockEntity tmp) {
@@ -359,6 +365,43 @@ public class VeilEntity extends JJKEntity implements IVeil {
     public @NotNull EntityDimensions getDimensions(@NotNull Pose pPose) {
         int radius = this.getRadius() * 2;
         return EntityDimensions.fixed(radius, radius);
+    }
+
+    @Override
+    public void remove(@NotNull RemovalReason pReason) {
+        super.remove(pReason);
+
+        if (this.level() instanceof ServerLevel serverLevel) {
+            if (this.placedPositions.isEmpty()) {
+                int radius = this.getRadius();
+                int cx = Mth.floor(this.getX());
+                int cy = Mth.floor(this.getY() + radius);
+                int cz = Mth.floor(this.getZ());
+                int rSq = radius * radius;
+                int minSq = radius <= 1 ? 0 : (radius - 1) * (radius - 1);
+                BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+                LongArrayList fallback = new LongArrayList();
+                for (int x = -radius; x <= radius; x++) {
+                    int x2 = x * x;
+                    for (int y = -radius; y <= radius; y++) {
+                        int xy2 = x2 + y * y;
+                        if (xy2 > rSq) continue;
+                        for (int z = -radius; z <= radius; z++) {
+                            int distSq = xy2 + z * z;
+                            if (distSq < minSq || distSq >= rSq) continue;
+                            mPos.set(cx + x, cy + y, cz + z);
+                            if (serverLevel.isLoaded(mPos) && serverLevel.getBlockEntity(mPos) instanceof VeilBlockEntity be
+                                    && this.getUUID().equals(be.getParentUUID())) {
+                                fallback.add(mPos.asLong());
+                            }
+                        }
+                    }
+                }
+                DomainTeardownScheduler.enqueue(serverLevel, this.getUUID(), fallback);
+            } else {
+                DomainTeardownScheduler.enqueue(serverLevel, this.getUUID(), this.placedPositions);
+            }
+        }
     }
 
     @Override

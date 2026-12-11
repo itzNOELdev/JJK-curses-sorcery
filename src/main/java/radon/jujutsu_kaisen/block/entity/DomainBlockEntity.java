@@ -33,13 +33,26 @@ public class DomainBlockEntity extends TemporaryBlockEntity {
     }
 
     public static void tick(Level pLevel, BlockPos pPos, BlockState pState, DomainBlockEntity pBlockEntity) {
-        if (pBlockEntity.identifier == null || !(((ServerLevel) pLevel).getEntity(pBlockEntity.identifier) instanceof DomainExpansionEntity domain) ||
-                domain.isRemoved()) {
+        if (pBlockEntity.isParentMissing((ServerLevel) pLevel)) {
             pBlockEntity.death--;
         }
 
         if (pBlockEntity.death <= 0) {
             pBlockEntity.destroy();
+        }
+    }
+
+    public boolean isParentMissing(ServerLevel level) {
+        return this.identifier == null || !(level.getEntity(this.identifier) instanceof DomainExpansionEntity domain) ||
+                domain.isRemoved();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+        if (this.initialized && this.level instanceof ServerLevel serverLevel && this.isParentMissing(serverLevel)) {
+            serverLevel.scheduleTick(this.worldPosition, this.getBlockState().getBlock(), Math.max(1, this.death));
         }
     }
 

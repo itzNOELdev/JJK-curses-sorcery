@@ -50,12 +50,25 @@ public class VeilBlockEntity extends TemporaryBlockEntity {
     }
 
     public static void tick(Level pLevel, BlockPos pPos, BlockState pState, VeilBlockEntity pBlockEntity) {
-        if (pBlockEntity.parentUUID == null || !(((ServerLevel) pLevel).getEntity(pBlockEntity.parentUUID) instanceof VeilEntity veil) || veil.isRemoved() || !veil.isAlive()) {
+        if (pBlockEntity.isParentMissing((ServerLevel) pLevel)) {
             --pBlockEntity.death;
         }
 
         if (pBlockEntity.death <= 0) {
             pBlockEntity.destroy();
+        }
+    }
+
+    public boolean isParentMissing(ServerLevel level) {
+        return this.parentUUID == null || !(level.getEntity(this.parentUUID) instanceof VeilEntity veil) || veil.isRemoved() || !veil.isAlive();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+        if (this.initialized && this.level instanceof ServerLevel serverLevel && this.isParentMissing(serverLevel)) {
+            serverLevel.scheduleTick(this.worldPosition, this.getBlockState().getBlock(), Math.max(1, this.death));
         }
     }
 
