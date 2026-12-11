@@ -188,8 +188,9 @@ public class PerfRegressionTests {
         ServerLevel level = helper.getLevel();
         BlockPos localExposed = new BlockPos(1, 3, 1);
         BlockPos localExposedAbove = new BlockPos(1, 4, 1);
-        BlockPos localVeiled = new BlockPos(6, 3, 6);
-        BlockPos localVeiledAbove = new BlockPos(6, 4, 6);
+        BlockPos localVeiled = new BlockPos(10, 3, 10);
+        BlockPos localVeiledAbove = new BlockPos(10, 4, 10);
+        BlockPos localVeilOwnerFloor = new BlockPos(40, 2, 40);
         BlockPos exposedPos = helper.absolutePos(localExposed);
         BlockPos exposedAbovePos = helper.absolutePos(localExposedAbove);
         BlockPos veiledPos = helper.absolutePos(localVeiled);
@@ -198,6 +199,7 @@ public class PerfRegressionTests {
         helper.setBlock(localExposedAbove, JJKBlocks.DOMAIN.get());
         helper.setBlock(localVeiled, JJKBlocks.DOMAIN.get());
         helper.setBlock(localVeiledAbove, JJKBlocks.DOMAIN.get());
+        helper.setBlock(localVeilOwnerFloor, Blocks.STONE);
 
         LivingEntity shrineOwner = helper.spawnWithNoFreeWill(JJKEntities.SATORU_GOJO.get(), 2, 3, 2);
         IJujutsuCapability shrineCap = shrineOwner.getCapability(JujutsuCapabilityHandler.INSTANCE);
@@ -207,7 +209,7 @@ public class PerfRegressionTests {
         shrineCap.getSorcererData().setTechnique(JJKCursedTechniques.SHRINE.get());
         shrineCap.getSorcererData().unlock(JJKAbilities.MALEVOLENT_SHRINE.get());
 
-        LivingEntity veilOwner = helper.spawnWithNoFreeWill(JJKEntities.SATORU_GOJO.get(), 50, 3, 50);
+        LivingEntity veilOwner = helper.spawnWithNoFreeWill(JJKEntities.SATORU_GOJO.get(), 40, 3, 40);
         IJujutsuCapability veilCap = veilOwner.getCapability(JujutsuCapabilityHandler.INSTANCE);
         veilCap.getSorcererData().setEnergy(20000.0F);
         veilCap.getSkillData().setSkill(Skill.BARRIER, 5000);
