@@ -108,6 +108,14 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     }
 
     @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> pKey) {
+        super.onSyncedDataUpdated(pKey);
+        if (DATA_RADIUS.equals(pKey)) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.@NotNull Builder pBuilder) {
         super.defineSynchedData(pBuilder);
 
@@ -407,18 +415,28 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
             this.ability.onHitLiving(this, owner, entity, this.instant);
         }
 
-        int virtualRadius = ConfigHolder.SERVER.domainRadius.getAsInt();
-        BlockPos center = BlockPos.ZERO.offset(0, virtualRadius / 2, 0);
+        int interval = this.ability.getNonLivingBlockInterval(this, owner);
+        if (interval <= 0) return;
 
-        for (int x = -virtualRadius; x <= virtualRadius; x++) {
-            for (int y = -virtualRadius; y <= virtualRadius; y++) {
-                for (int z = -virtualRadius; z <= virtualRadius; z++) {
-                    double distance = Math.sqrt(x * x + y * y + z * z);
+        int radius = this.getRadius();
+        int rSq = radius <= 1 ? 0 : (radius - 1) * (radius - 1);
+        int cx = Mth.floor(this.getX());
+        int cy = Mth.floor(this.getY() + radius);
+        int cz = Mth.floor(this.getZ());
+        long time = this.getTime();
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
 
-                    if (distance < virtualRadius - 1) {
-                        BlockPos pos = center.offset(x, y, z);
-                        this.ability.onHitNonLiving(this, owner, pos, false, this.instant);
-                    }
+        for (int x = -radius; x <= radius; x++) {
+            int x2 = x * x;
+            if (x2 >= rSq) continue;
+            for (int y = -radius; y <= radius; y++) {
+                int xy2 = x2 + y * y;
+                if (xy2 >= rSq) continue;
+                for (int z = -radius; z <= radius; z++) {
+                    if (xy2 + z * z >= rSq) continue;
+                    mPos.set(cx + x, cy + y, cz + z);
+                    if ((time + mPos.asLong()) % interval != 0) continue;
+                    this.ability.onHitNonLiving(this, owner, mPos.immutable(), false, this.instant);
                 }
             }
         }
@@ -603,8 +621,6 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     @Override
     public void tick() {
         super.tick();
-
-        this.refreshDimensions();
 
         LivingEntity owner = this.getOwner();
 

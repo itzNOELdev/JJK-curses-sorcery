@@ -233,12 +233,26 @@ public class VeilEntity extends JJKEntity implements IVeil {
         return true;
     }
 
-    private void createBarrier() {
-        this.total = 0;
+    private void createBarrier(boolean heal) {
+        if (heal) {
+            this.total = 0;
+        } else if (this.getTime() - 1 == 0) {
+            this.total = 0;
+        }
 
         LivingEntity owner = this.getOwner();
 
         if (owner == null) return;
+
+        boolean free = owner instanceof Player player && player.getAbilities().instabuild;
+        ISorcererData energyData = null;
+        float blockCost = 0.0F;
+        if (!free) {
+            IJujutsuCapability cap = owner.getCapability(JujutsuCapabilityHandler.INSTANCE);
+            if (cap == null) return;
+            energyData = cap.getSorcererData();
+            blockCost = COST * (energyData.hasTrait(Trait.SIX_EYES) ? 0.5F : 1.0F);
+        }
 
         BlockState replacement = JJKBlocks.VEIL.get().defaultBlockState();
 
@@ -251,10 +265,15 @@ public class VeilEntity extends JJKEntity implements IVeil {
         }
 
         int radius = this.getRadius();
+        int rSq = radius * radius;
+        int minSq = radius <= 1 ? 0 : (radius - 1) * (radius - 1);
 
-        BlockPos center = BlockPos.containing(this.position().add(0.0D, radius, 0.0D));
+        int cx = Mth.floor(this.getX());
+        int cy = Mth.floor(this.getY() + radius);
+        int cz = Mth.floor(this.getZ());
 
-        if (this.getTime() - 1 == 0) {
+        int time = this.getTime();
+        if (time - 1 == 0) {
             int diameter = radius * 2;
 
             for (CursedSpirit curse : this.level().getEntitiesOfClass(CursedSpirit.class,
@@ -263,26 +282,35 @@ public class VeilEntity extends JJKEntity implements IVeil {
             }
         }
 
+        float spentEnergy = 0.0F;
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+
         for (int y = radius; y >= -radius; y--) {
             int delay = Math.abs(y - radius);
 
-            if (this.getTime() < delay) break;
+            if (!heal) {
+                if (time < delay) break;
+                if (time > 1 && delay != time) continue;
+            }
 
+            int ySq = y * y;
             for (int x = -radius; x <= radius; x++) {
+                int xySq = x * x + ySq;
+                if (xySq >= rSq) continue;
                 for (int z = -radius; z <= radius; z++) {
-                    double distance = Math.sqrt(x * x + y * y + z * z);
+                    int distSq = xySq + z * z;
+                    if (distSq >= minSq && distSq < rSq) {
+                        mPos.set(cx + x, cy + y, cz + z);
 
-                    if (distance < radius && distance >= radius - 1) {
-                        BlockPos pos = center.offset(x, y, z);
+                        if (!this.level().isInWorldBounds(mPos)) continue;
 
-                        if (!this.level().isInWorldBounds(pos)) continue;
-
-                        BlockState state = this.level().getBlockState(pos);
+                        BlockState state = this.level().getBlockState(mPos);
 
                         if (state.is(Blocks.BEDROCK)) continue;
 
-                        if (!this.isOwned(pos)) continue;
+                        if (!this.isOwned(mPos)) continue;
 
+                        BlockPos pos = mPos.immutable();
                         BlockEntity existing = this.level().getBlockEntity(pos);
 
                         CompoundTag saved = null;
@@ -296,10 +324,13 @@ public class VeilEntity extends JJKEntity implements IVeil {
 
                             if (be.getParentUUID() != null && be.getParentUUID().equals(this.getUUID())) continue;
                         } else {
-                            if (!this.charge(owner)) continue;
+                            if (!free && (energyData.getEnergy() - spentEnergy) < blockCost) continue;
 
                             if (TemporaryBlockEntity.replacePreservingInventory(this.level(), pos, replacement,
                                     Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS, existing)) {
+                                if (!free) {
+                                    spentEnergy += blockCost;
+                                }
                                 this.total++;
                                 this.placedPositions.add(pos.asLong());
                             }
@@ -317,6 +348,13 @@ public class VeilEntity extends JJKEntity implements IVeil {
                 }
             }
         }
+
+        if (!free && spentEnergy > 0.0F) {
+            energyData.useEnergy(spentEnergy);
+            if (owner instanceof ServerPlayer player) {
+                PacketDistributor.sendToPlayer(player, new SyncSorcererDataS2CPacket(energyData.serializeNBT(player.registryAccess())));
+            }
+        }
     }
 
     private void check() {
@@ -330,31 +368,46 @@ public class VeilEntity extends JJKEntity implements IVeil {
         int count = 0;
 
         int radius = this.getRadius();
+        int rSq = radius * radius;
+        int minSq = radius <= 1 ? 0 : (radius - 1) * (radius - 1);
 
-        BlockPos center = BlockPos.containing(this.position().add(0.0D, radius, 0.0D));
+        int cx = Mth.floor(this.getX());
+        int cy = Mth.floor(this.getY() + radius);
+        int cz = Mth.floor(this.getZ());
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
 
         for (int x = -radius; x <= radius; x++) {
+            int xSq = x * x;
             for (int y = -radius; y <= radius; y++) {
+                int xySq = xSq + y * y;
+                if (xySq >= rSq) continue;
                 for (int z = -radius; z <= radius; z++) {
-                    double distance = Math.sqrt(x * x + y * y + z * z);
-
-                    if (distance < radius && distance >= radius - 1) {
-                        BlockPos pos = center.offset(x, y, z);
-
-                        if (this.level().getBlockEntity(pos) instanceof VeilBlockEntity) count++;
+                    int distSq = xySq + z * z;
+                    if (distSq >= minSq && distSq < rSq) {
+                        mPos.set(cx + x, cy + y, cz + z);
+                        if (this.level().getBlockEntity(mPos) instanceof VeilBlockEntity) count++;
                     }
                 }
             }
         }
 
-        if ((float) count / this.total < 0.75F) {
+        if (this.total > 0 && (float) count / this.total < 0.75F) {
             this.discard();
+        }
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> pKey) {
+        super.onSyncedDataUpdated(pKey);
+        if (DATA_RADIUS.equals(pKey)) {
+            this.refreshDimensions();
         }
     }
 
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
+        this.refreshDimensions();
 
         if (!this.level().isClientSide()) {
             VeilHandler.barrier(this.level().dimension(), this.getUUID());
@@ -408,14 +461,12 @@ public class VeilEntity extends JJKEntity implements IVeil {
     public void tick() {
         super.tick();
 
-        this.refreshDimensions();
-
         this.setTime(this.getTime() + 1);
 
         if (this.level().isClientSide()) return;
 
         int radius = this.getRadius();
-        boolean completed = this.getTime() >= radius * 2;
+        boolean completed = this.getTime() > radius * 2;
 
         if (completed) {
             if (this.getTime() % CHECK_INTERVAL == 0) {
@@ -423,10 +474,10 @@ public class VeilEntity extends JJKEntity implements IVeil {
             }
 
             if (this.getTime() % HEAL_INTERVAL == 0) {
-                this.createBarrier();
+                this.createBarrier(true);
             }
         } else {
-            this.createBarrier();
+            this.createBarrier(false);
         }
     }
 }
