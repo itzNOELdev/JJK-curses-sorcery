@@ -8,7 +8,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
+import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.ability.DomainExpansion;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
@@ -28,6 +31,13 @@ import radon.jujutsu_kaisen.util.RotationUtil;
 public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
     private static final EntityDataAccessor<Integer> DATA_DIAMETER = SynchedEntityData.defineId(OpenDomainExpansionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HEIGHT = SynchedEntityData.defineId(OpenDomainExpansionEntity.class, EntityDataSerializers.INT);
+
+    private AABB cachedBounds;
+    private double cachedX = Double.NaN;
+    private double cachedY = Double.NaN;
+    private double cachedZ = Double.NaN;
+    private int cachedDiameter = -1;
+    private int cachedHeight = -1;
 
     public OpenDomainExpansionEntity(EntityType<?> pType, Level pLevel) {
         super(pType, pLevel);
@@ -47,12 +57,23 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
 
     @Override
     public AABB getBounds() {
-        double radius = (double) this.getDiameter() / 2;
-        double height = (double) this.getHeight() / 2;
-        return new AABB(
-                this.getX() - radius, this.getY() - height, this.getZ() - radius,
-                this.getX() + radius, this.getY() + height, this.getZ() + radius
-        );
+        double x = this.getX();
+        double y = this.getY();
+        double z = this.getZ();
+        int diameter = this.getDiameter();
+        int height = this.getHeight();
+        if (this.cachedBounds == null || x != this.cachedX || y != this.cachedY || z != this.cachedZ
+                || diameter != this.cachedDiameter || height != this.cachedHeight) {
+            double radius = (double) diameter / 2;
+            double halfH = (double) height / 2;
+            this.cachedBounds = new AABB(x - radius, y - halfH, z - radius, x + radius, y + halfH, z + radius);
+            this.cachedX = x;
+            this.cachedY = y;
+            this.cachedZ = z;
+            this.cachedDiameter = diameter;
+            this.cachedHeight = height;
+        }
+        return this.cachedBounds;
     }
 
     @Override
@@ -138,13 +159,45 @@ public abstract class OpenDomainExpansionEntity extends DomainExpansionEntity {
             this.ability.onHitLiving(this, owner, entity, this.instant);
         }
 
+        int interval = this.ability.getNonLivingBlockInterval(this, owner);
+        if (interval <= 0 || !(this.level() instanceof ServerLevel serverLevel)) return;
+
         AABB bounds = this.getBounds();
+        java.util.List<VeilHandler.BarrierSnapshot> intersecting = VeilHandler.getIntersectingSnapshots(serverLevel, bounds);
+        boolean soleBarrier = intersecting.size() == 1 && intersecting.get(0).barrier() == this;
 
-        BlockPos.betweenClosedStream(bounds).forEach(pos -> {
-            if (!this.isAffected(pos)) return;
+        double cx = this.getX();
+        double cy = this.getY();
+        double cz = this.getZ();
+        double radius = (double) this.getDiameter() / 2;
+        double halfH = (double) this.getHeight() / 2;
+        double radiusSq = radius * radius;
+        long time = this.getTime();
 
-            this.ability.onHitNonLiving(this, owner, pos, false, this.instant);
-        });
+        int minX = Mth.floor(bounds.minX);
+        int minY = Mth.floor(bounds.minY);
+        int minZ = Mth.floor(bounds.minZ);
+        int maxX = Mth.floor(bounds.maxX);
+        int maxY = Mth.floor(bounds.maxY);
+        int maxZ = Mth.floor(bounds.maxZ);
+
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+        for (int x = minX; x <= maxX; x++) {
+            double dx = x - cx;
+            double dxSq = dx * dx;
+            if (dxSq > radiusSq) continue;
+            for (int z = minZ; z <= maxZ; z++) {
+                double dz = z - cz;
+                if (dxSq + dz * dz > radiusSq) continue;
+                for (int y = minY; y <= maxY; y++) {
+                    if (Math.abs(y - cy) > halfH) continue;
+                    mPos.set(x, y, z);
+                    if ((time + mPos.asLong()) % interval != 0) continue;
+                    if (!soleBarrier && VeilHandler.getOwner(intersecting, mPos) != this) continue;
+                    this.ability.onHitNonLiving(this, owner, mPos.immutable(), false, this.instant);
+                }
+            }
+        }
     }
 
     @Override

@@ -35,6 +35,17 @@ public class AuthenticMutualLove extends DomainExpansion implements IClosedDomai
     }
 
     @Override
+    public int getNonLivingBlockInterval(DomainExpansionEntity domain, LivingEntity owner) {
+        CursedTechnique technique = ((AuthenticMutualLoveEntity) domain).getTechnique();
+
+        if (technique == null) return -1;
+
+        if (!(technique.getDomain() instanceof DomainExpansion copied)) return -1;
+
+        return copied.getNonLivingBlockInterval(domain, owner);
+    }
+
+    @Override
     public void onHitNonLiving(DomainExpansionEntity domain, LivingEntity owner, BlockPos pos, boolean force, boolean instant) {
         CursedTechnique technique = ((AuthenticMutualLoveEntity) domain).getTechnique();
 

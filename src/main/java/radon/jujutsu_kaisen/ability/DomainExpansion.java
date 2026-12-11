@@ -196,6 +196,10 @@ public abstract class DomainExpansion extends Ability implements IToggled {
     public void onHitNonLiving(DomainExpansionEntity domain, LivingEntity owner, BlockPos pos, boolean force, boolean instant) {
     }
 
+    public int getNonLivingBlockInterval(DomainExpansionEntity domain, LivingEntity owner) {
+        return -1;
+    }
+
     protected abstract DomainExpansionEntity summon(LivingEntity owner);
 
     @Override

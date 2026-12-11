@@ -28,14 +28,15 @@ public class MalevolentShrine extends DomainExpansion implements IOpenDomain {
     }
 
     @Override
+    public int getNonLivingBlockInterval(DomainExpansionEntity domain, LivingEntity owner) {
+        return 5 * 20;
+    }
+
+    @Override
     public void onHitNonLiving(DomainExpansionEntity domain, LivingEntity owner, BlockPos pos, boolean force, boolean instant) {
-        boolean perform = false;
+        if ((domain.getTime() + pos.asLong()) % (5 * 20) != 0) return;
 
-        if (force || domain.level().getBlockState(pos).is(JJKBlocks.DOMAIN)) {
-            perform = (domain.getTime() + pos.asLong()) % (5 * 20) == 0;
-        }
-
-        if (!perform) return;
+        if (!force && !domain.level().getBlockState(pos).is(JJKBlocks.DOMAIN)) return;
 
         Dismantle dismantle = JJKAbilities.DISMANTLE.get();
         dismantle.performBlock(owner, domain, pos, false);
