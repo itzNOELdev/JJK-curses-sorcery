@@ -29,22 +29,21 @@ import radon.jujutsu_kaisen.entity.curse.PackCursedSpirit;
 import radon.jujutsu_kaisen.entity.ten_shadows.TenShadowsSummon;
 import radon.jujutsu_kaisen.network.packet.s2c.SyncSorcererDataS2CPacket;
 import java.util.*;
-import java.util.concurrent.CopyOnWriteArraySet;
 
 @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
 public class ExperienceHandler {
-    private static final Map<UUID, CopyOnWriteArraySet<BattleData>> battles = new HashMap<>();
+    private static final Map<UUID, Set<BattleData>> battlesByOwner = new HashMap<>();
+    private static final Map<UUID, BattleData> battlesByTarget = new HashMap<>();
 
-    private static void addBattle(UUID ownerUUID, BattleData data) {
-        if (!battles.containsKey(ownerUUID)) {
-            battles.put(ownerUUID, new CopyOnWriteArraySet<>());
-        }
-        battles.get(ownerUUID).add(data);
+    private static void addBattle(BattleData data) {
+        battlesByOwner.computeIfAbsent(data.getOwnerUUID(), ignored -> new HashSet<>()).add(data);
+        battlesByTarget.put(data.getTargetUUID(), data);
     }
 
     @SubscribeEvent
     public static void onLivingDamage(JJKDamageEvent.BeforeHealth event) {
         LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide()) return;
 
         // Tames do not give experience
         if (victim instanceof TamableAnimal tamable && tamable.isTame()) return;
@@ -53,17 +52,10 @@ public class ExperienceHandler {
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
             if (!victim.isAlive() || victim.isRemoved() || !attacker.isAlive() || attacker.isRemoved()) return;
 
-            Iterator<Map.Entry<UUID, CopyOnWriteArraySet<BattleData>>> iter = battles.entrySet().iterator();
-
-            boolean existing = false;
-
-            // Find battles where the target is the victim and increase the total damage
-            while (iter.hasNext()) {
-                for (BattleData battle : iter.next().getValue()) {
-                    if (battle.getTargetUUID() != victim.getUUID()) continue;
-                    battle.attack(attacker.getUUID(), event.getAmount());
-                    existing = true;
-                }
+            BattleData existing = battlesByTarget.get(victim.getUUID());
+            if (existing != null) {
+                existing.attack(attacker.getUUID(), event.getAmount());
+                return;
             }
 
             while (attacker instanceof TamableAnimal tamable && tamable.isTame()) {
@@ -72,18 +64,33 @@ public class ExperienceHandler {
                 if (attacker == null) return;
             }
 
-            if (!existing) {
-                BattleData battle = new BattleData(attacker.getUUID(), victim.getUUID());
-                addBattle(attacker.getUUID(), battle);
-                battle.attack(attacker.getUUID(), event.getAmount());
-            }
+            BattleData battle = new BattleData(attacker.getUUID(), victim.getUUID());
+            addBattle(battle);
+            battle.attack(attacker.getUUID(), event.getAmount());
         }
     }
 
     @SubscribeEvent
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
-        Entity owner = event.getEntity();
-        battles.remove(owner.getUUID());
+        if (event.getLevel().isClientSide()) return;
+
+        UUID entityId = event.getEntity().getUUID();
+        Set<BattleData> owned = battlesByOwner.remove(entityId);
+        if (owned != null) {
+            for (BattleData battle : owned) {
+                battlesByTarget.remove(battle.getTargetUUID(), battle);
+            }
+        }
+        BattleData targeted = battlesByTarget.remove(entityId);
+        if (targeted != null) {
+            Set<BattleData> ownerSet = battlesByOwner.get(targeted.getOwnerUUID());
+            if (ownerSet != null) {
+                ownerSet.remove(targeted);
+                if (ownerSet.isEmpty()) {
+                    battlesByOwner.remove(targeted.getOwnerUUID());
+                }
+            }
+        }
     }
 
     @SubscribeEvent
@@ -109,23 +116,24 @@ public class ExperienceHandler {
             }
         }
 
-        Iterator<Map.Entry<UUID, CopyOnWriteArraySet<BattleData>>> battleIter = battles.entrySet().iterator();
-
-        while (battleIter.hasNext()) {
-            Set<BattleData> current = battleIter.next().getValue();
-            List<BattleData> battlesToRemove = new ArrayList<>();
-
-            for (BattleData battle : current) {
-                if (battle.getOwnerUUID() == entity.getUUID() || battle.getTargetUUID().equals(entity.getUUID())) {
-                    battle.end(level);
-                    battlesToRemove.add(battle);
+        UUID entityId = entity.getUUID();
+        BattleData targeted = battlesByTarget.remove(entityId);
+        if (targeted != null) {
+            Set<BattleData> ownerSet = battlesByOwner.get(targeted.getOwnerUUID());
+            if (ownerSet != null) {
+                ownerSet.remove(targeted);
+                if (ownerSet.isEmpty()) {
+                    battlesByOwner.remove(targeted.getOwnerUUID());
                 }
             }
+            targeted.end(level);
+        }
 
-            battlesToRemove.forEach(current::remove);
-
-            if (current.isEmpty()) {
-                battleIter.remove();
+        Set<BattleData> owned = battlesByOwner.remove(entityId);
+        if (owned != null) {
+            for (BattleData battle : owned) {
+                battlesByTarget.remove(battle.getTargetUUID(), battle);
+                battle.end(level);
             }
         }
     }
