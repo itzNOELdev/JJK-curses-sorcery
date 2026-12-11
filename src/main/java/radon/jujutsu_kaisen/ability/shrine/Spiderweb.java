@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -72,6 +73,8 @@ public class Spiderweb extends Ability implements ICharged {
         owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
         owner.addEffect(new MobEffectInstance(JJKEffects.STUN, 2, 1, false, false, false));
+
+        if (!(owner instanceof Player) || !owner.level().isClientSide()) return;
 
         ClientWrapper.setOverlayMessage(Component.translatable(String.format("chat.%s.charge", JujutsuKaisen.MOD_ID),
                 Math.round(((float) Math.min(MAX_CHARGE, this.getCharge(owner)) / MAX_CHARGE) * 100)), false);
