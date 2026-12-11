@@ -21,7 +21,7 @@ public class ServerVisualHandler {
         ISorcererData sorcererData = cap.getSorcererData();
         IAbilityData abilityData = cap.getAbilityData();
 
-        ClientVisualHandler.ClientData client = new ClientVisualHandler.ClientData(abilityData.getToggled(), abilityData.getChanneled(), sorcererData.getTraits(),
+        ClientVisualHandler.ClientData client = ClientVisualHandler.ClientData.snapshot(abilityData.getToggled(), abilityData.getChanneled(), sorcererData.getTraits(),
                 sorcererData.getActiveTechniques(), sorcererData.getType(), sorcererData.getExperience(), sorcererData.getCursedEnergyColor());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new SyncVisualDataS2CPacket(entity.getUUID(), client));
     }

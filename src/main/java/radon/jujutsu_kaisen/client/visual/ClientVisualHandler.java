@@ -208,6 +208,14 @@ public class ClientVisualHandler {
             this.cursedEnergyColor = cursedEnergyColor;
         }
 
+        public static ClientData snapshot(Set<Ability> toggled, @Nullable Ability channeled, Set<Trait> traits,
+                                          Set<CursedTechnique> techniques, JujutsuType type, float experience, int cursedEnergyColor) {
+            Set<Ability> toggledCopy = toggled.isEmpty() ? Set.of() : new HashSet<>(toggled);
+            Set<Trait> traitsCopy = traits.isEmpty() ? EnumSet.noneOf(Trait.class) : EnumSet.copyOf(traits);
+            Set<CursedTechnique> techniquesCopy = techniques.isEmpty() ? Set.of() : new HashSet<>(techniques);
+            return new ClientData(toggledCopy, channeled, traitsCopy, techniquesCopy, type, experience, cursedEnergyColor);
+        }
+
         public void copyFrom(ClientData other) {
             this.toggled.clear();
             this.toggled.addAll(other.toggled);
