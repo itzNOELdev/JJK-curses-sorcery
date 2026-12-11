@@ -33,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import radon.jujutsu_kaisen.VeilHandler;
 import radon.jujutsu_kaisen.ability.DomainExpansion;
 import radon.jujutsu_kaisen.ability.IClosedDomain;
@@ -70,6 +71,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
     private int buildCenterX;
     private int buildCenterY;
     private int buildCenterZ;
+    private int buildStart;
 
     public ClosedDomainExpansionEntity(EntityType<?> pType, Level pLevel) {
         super(pType, pLevel);
@@ -335,7 +337,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
         }
     }
 
-    private void createBarrier(boolean instant) {
+    private void createBarrier(boolean instant, @Nullable AABB region) {
         LivingEntity owner = this.getOwner();
 
         if (owner == null) return;
@@ -353,6 +355,7 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
             this.pendingBuild = null;
         } else {
             this.pendingBuild = new Int2ObjectOpenHashMap<>(radius * 2 + 1);
+            this.buildStart = this.getTime();
         }
 
         int rSq = radius * radius;
@@ -372,6 +375,9 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
                     int px = this.buildCenterX + x;
                     int py = this.buildCenterY + y;
                     int pz = this.buildCenterZ + z;
+
+                    if (region != null && !region.contains(px + 0.5D, py + 0.5D, pz + 0.5D)) continue;
+
                     mPos.set(px, py, pz);
 
                     double bx = (px + 0.5D) - behind.x;
@@ -599,7 +605,9 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
             for (IDomain domain : domains) {
                 if (domain == this || !(domain instanceof ClosedDomainExpansionEntity closed)) continue;
 
-                closed.createBarrier(true);
+                // Re-place the survivor's blocks over several ticks instead of rebuilding its whole sphere in this tick
+                // (a ~2 s server freeze at radius 32). Only the overlap needs it, unless the survivor is still building.
+                closed.createBarrier(false, closed.pendingBuild == null ? this.getBounds() : null);
             }
 
             for (Map.Entry<UUID, Vec3> entry : this.positions.entrySet()) {
@@ -648,17 +656,17 @@ public class ClosedDomainExpansionEntity extends DomainExpansionEntity {
             this.performAttack();
         }
 
-        if (this.isCompleted()) {
+        if (this.isCompleted() && this.pendingBuild == null) {
             if (this.getTime() % 20 == 0) {
                 this.check();
             }
         }
 
         if (this.getTime() - 1 == 0) {
-            this.createBarrier(false);
+            this.createBarrier(false, null);
         } else {
             if (this.pendingBuild != null) {
-                int stepDelay = this.getTime() - 1;
+                int stepDelay = this.getTime() - this.buildStart;
                 LongArrayList batch = this.pendingBuild.remove(stepDelay);
                 if (batch != null) {
                     int blockDelay = radius - stepDelay;
