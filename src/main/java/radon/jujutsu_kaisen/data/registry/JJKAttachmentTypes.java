@@ -8,6 +8,8 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import radon.jujutsu_kaisen.JujutsuKaisen;
+import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
+import radon.jujutsu_kaisen.data.capability.JujutsuCapability;
 import radon.jujutsu_kaisen.data.ability.AbilityData;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.chant.ChantData;
@@ -70,4 +72,7 @@ public class JJKAttachmentTypes {
 
     public static final Supplier<AttachmentType<Boolean>> CLEAVED = ATTACHMENT_TYPES.register("cleaved",
             AttachmentType.builder(holder -> false).serialize(Codec.BOOL.fieldOf("value"))::build);
+
+    public static final Supplier<AttachmentType<IJujutsuCapability>> CAPABILITY = ATTACHMENT_TYPES.register("capability",
+            AttachmentType.builder(holder -> (IJujutsuCapability) new JujutsuCapability((LivingEntity) holder))::build);
 }

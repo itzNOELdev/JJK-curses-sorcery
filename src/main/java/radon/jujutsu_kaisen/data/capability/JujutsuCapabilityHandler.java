@@ -11,6 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import radon.jujutsu_kaisen.JujutsuKaisen;
+import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 import radon.jujutsu_kaisen.entity.ISorcerer;
 
 @EventBusSubscriber(modid = JujutsuKaisen.MOD_ID)
@@ -24,7 +25,7 @@ public class JujutsuCapabilityHandler {
             event.registerEntity(INSTANCE, type, (entity, ctx) -> {
                 if (!(entity instanceof ISorcerer) && !(entity instanceof Player)) return null;
 
-                return new JujutsuCapability((LivingEntity) entity);
+                return entity.getData(JJKAttachmentTypes.CAPABILITY);
             });
         }
     }
