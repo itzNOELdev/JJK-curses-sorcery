@@ -8,13 +8,18 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import radon.jujutsu_kaisen.client.layer.SukunaMarkingsLayer;
 import radon.jujutsu_kaisen.entity.sorcerer.SukunaEntity;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public class SukunaRenderer extends SkinRenderer<SukunaEntity, PlayerModel> {
+    private final Map<SukunaEntity, LivingEntity> vessels = new WeakHashMap<>();
+
     public SukunaRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false),
                 new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), 0.5F);
@@ -25,14 +30,20 @@ public class SukunaRenderer extends SkinRenderer<SukunaEntity, PlayerModel> {
     @Override
     protected Identifier getTexture(SukunaEntity entity, AvatarRenderState state) {
         var profile = entity.getPlayer();
+        EntityType<?> type = entity.getEntity();
         if (profile.isPresent()) {
             state.skin = getPlayerSkin(profile.get());
-        } else if (entity.getEntity() != entity.getType()) {
-            Entity vessel = entity.getEntity().create(entity.level(), EntitySpawnReason.LOAD);
-            if (vessel instanceof LivingEntity living) {
-                EntityRenderer<? super LivingEntity, ?> renderer = this.entityRenderDispatcher.getRenderer(living);
+        } else if (type != null && type != entity.getType()) {
+            LivingEntity vessel = this.vessels.get(entity);
+            if (vessel == null || vessel.getType() != type) {
+                // Built once per Sukuna rather than every frame: constructing a mob also builds its goals and data.
+                vessel = type.create(entity.level(), EntitySpawnReason.LOAD) instanceof LivingEntity living ? living : null;
+                if (vessel != null) this.vessels.put(entity, vessel);
+            }
+            if (vessel != null) {
+                EntityRenderer<? super LivingEntity, ?> renderer = this.entityRenderDispatcher.getRenderer(vessel);
                 if (renderer instanceof LivingEntityRenderer<?, ?, ?> livingRenderer) {
-                    return getVesselTexture(livingRenderer, living, state);
+                    return getVesselTexture(livingRenderer, vessel, state);
                 }
             }
         }

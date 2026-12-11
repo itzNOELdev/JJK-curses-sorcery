@@ -139,8 +139,10 @@ public class SukunaEntity extends SorcererEntity {
         }
     }
 
+    @Nullable
     public EntityType<?> getEntity() {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(this.entityData.get(DATA_ENTITY))).orElseThrow();
+        Identifier key = Identifier.tryParse(this.entityData.get(DATA_ENTITY));
+        return key == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
     }
 
     public void setEntity(EntityType<?> type) {
@@ -234,7 +236,7 @@ public class SukunaEntity extends SorcererEntity {
             output.putInt("original", this.original.ordinal());
         }
 
-        output.putString("entity", BuiltInRegistries.ENTITY_TYPE.getKey(this.getEntity()).toString());
+        output.putString("entity", this.entityData.get(DATA_ENTITY));
 
         this.getPlayer().ifPresent(player -> output.store("player", ExtraCodecs.AUTHLIB_GAME_PROFILE, player));
     }
