@@ -8,12 +8,15 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,6 +25,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import radon.jujutsu_kaisen.ability.Ability;
 import radon.jujutsu_kaisen.ability.AbilityHandler;
 import radon.jujutsu_kaisen.ability.registry.JJKAbilities;
+import radon.jujutsu_kaisen.ability.shrine.Cleave;
+import radon.jujutsu_kaisen.ability.shrine.MalevolentShrine;
 import radon.jujutsu_kaisen.block.JJKBlocks;
 import radon.jujutsu_kaisen.block.entity.DomainBlockEntity;
 import radon.jujutsu_kaisen.config.ConfigHolder;
@@ -30,12 +35,14 @@ import radon.jujutsu_kaisen.damage.JJKDamageSources;
 import radon.jujutsu_kaisen.data.ability.IAbilityData;
 import radon.jujutsu_kaisen.data.capability.IJujutsuCapability;
 import radon.jujutsu_kaisen.data.capability.JujutsuCapabilityHandler;
+import radon.jujutsu_kaisen.data.registry.JJKAttachmentTypes;
 import radon.jujutsu_kaisen.data.sorcerer.ISorcererData;
 import radon.jujutsu_kaisen.data.stat.Skill;
 import radon.jujutsu_kaisen.entity.VeilEntity;
 import radon.jujutsu_kaisen.item.veil.modifier.GriefingModifier;
 import radon.jujutsu_kaisen.item.veil.modifier.Modifier;
 import radon.jujutsu_kaisen.entity.domain.ClosedDomainExpansionEntity;
+import radon.jujutsu_kaisen.entity.domain.MalevolentShrineEntity;
 import radon.jujutsu_kaisen.entity.domain.OpenDomainExpansionEntity;
 import radon.jujutsu_kaisen.entity.registry.JJKEntities;
 
@@ -51,7 +58,9 @@ public class PerfRegressionTests {
             "closed_domain_restores_terrain_and_barrel", PerfRegressionTests::closedDomainRestoresTerrainAndBarrel,
             "open_domain_hits_domain_blocks_and_respects_veil", PerfRegressionTests::openDomainHitsDomainBlocksAndRespectsVeil,
             "veil_completes_and_restores_blocks", PerfRegressionTests::veilCompletesAndRestoresBlocks,
-            "explosion_handler_destroys_uncovered_stone", PerfRegressionTests::explosionHandlerDestroysUncoveredStone
+            "explosion_handler_destroys_uncovered_stone", PerfRegressionTests::explosionHandlerDestroysUncoveredStone,
+            "sukuna_without_vessel_type_saves", PerfRegressionTests::sukunaWithoutVesselTypeSaves,
+            "malevolent_shrine_recleaves_after_blocked_hit", PerfRegressionTests::malevolentShrineRecleavesAfterBlockedHit
     );
 
     @SubscribeEvent
@@ -312,6 +321,38 @@ public class PerfRegressionTests {
             helper.assertTrue(!level.getBlockState(exposedPos).is(Blocks.STONE), "Explosion destroys uncovered stone");
             helper.assertBlockPresent(Blocks.STONE, localProtected);
             veil.discard();
+        });
+    }
+
+    public static void sukunaWithoutVesselTypeSaves(GameTestHelper helper) {
+        LivingEntity sukuna = helper.spawnWithNoFreeWill(JJKEntities.SUKUNA.get(), 1, 2, 1);
+
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(JujutsuKaisen.LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, helper.getLevel().registryAccess());
+            sukuna.saveWithoutId(output);
+            helper.assertTrue(output.buildResult().getStringOr("entity", "missing").isEmpty(),
+                    "Sukuna summoned without a vessel saves an empty entity type");
+        }
+        helper.succeed();
+    }
+
+    public static void malevolentShrineRecleavesAfterBlockedHit(GameTestHelper helper) {
+        LivingEntity owner = helper.spawnWithNoFreeWill(JJKEntities.SUKUNA.get(), 1, 2, 1);
+        LivingEntity target = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, 3, 2, 1);
+        target.setPermanentlyInvulnerable(true);
+
+        MalevolentShrine shrine = JJKAbilities.MALEVOLENT_SHRINE.get();
+        MalevolentShrineEntity domain = new MalevolentShrineEntity(owner, shrine, shrine.getDiameter(), shrine.getHeight());
+
+        shrine.onHitLiving(domain, owner, target, true);
+        long first = target.getData(JJKAttachmentTypes.CLEAVED);
+        helper.assertTrue(first > 0L, "Domain hit starts a cleave");
+
+        helper.runAfterDelay(Cleave.DURATION + 5, () -> {
+            shrine.onHitLiving(domain, owner, target, true);
+            helper.assertTrue(target.getData(JJKAttachmentTypes.CLEAVED) > first,
+                    "A blocked cleave does not leave the target permanently immune");
+            helper.succeed();
         });
     }
 }
